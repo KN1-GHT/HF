@@ -32,7 +32,7 @@ export function HeroSection({ onExplore }: HeroSectionProps) {
         className="absolute inset-0 will-change-transform"
       >
         <img
-          src="/images/hero-spring.jpg"
+          src={`${import.meta.env.BASE_URL}images/hero-spring.jpg`}
           alt="Spring botanical perfumery flatlay with cedarwood, iris, and apothecary glass"
           className="h-full w-full object-cover object-center brightness-[0.82]"
         />

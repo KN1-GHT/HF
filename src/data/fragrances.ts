@@ -5,6 +5,9 @@ import type {
   MemberTier,
 } from '../types/fragrance';
 
+const publicImage = (filename: string) =>
+  `${import.meta.env.BASE_URL}images/${filename}`;
+
 export interface NavDropdownItem {
   label: string;
   subItems?: string[];
@@ -53,7 +56,7 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '50 ml',
     priceNpr: 24500,
-    image: '/images/bottle-noir.jpg',
+    image: publicImage('bottle-noir.jpg'),
     badge: 'LIMITED',
     notes: [
       { name: 'Lilac', color: '#E6DDF0', accent: '#7E57A3', kind: 'floral' },
@@ -79,7 +82,7 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     concentration: 'Extrait de Parfum',
     volume: '50 ml',
     priceNpr: 32000,
-    image: '/images/bottle-amber-gold.jpg',
+    image: publicImage('bottle-amber-gold.jpg'),
     badge: 'NEW',
     notes: [
       { name: 'Pimento', color: '#F8DFD8', accent: '#B5382C', kind: 'spice' },
@@ -105,7 +108,7 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     concentration: 'Extrait de Parfum',
     volume: '50 ml',
     priceNpr: 28900,
-    image: '/images/bottle-azure.jpg',
+    image: publicImage('bottle-azure.jpg'),
     badge: 'NEW',
     notes: [
       { name: 'Neroli', color: '#DCE8F5', accent: '#2C5C8F', kind: 'marine' },
@@ -131,7 +134,7 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '50 ml',
     priceNpr: 22800,
-    image: '/images/bottle-noir.jpg',
+    image: publicImage('bottle-noir.jpg'),
     notes: [
       { name: 'Cypress', color: '#E2ECDC', accent: '#4C7A42', kind: 'herb' },
       { name: 'Nutmeg', color: '#F3E5CE', accent: '#A66E2E', kind: 'spice' },
@@ -156,7 +159,7 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     concentration: 'Parfum',
     volume: '50 ml',
     priceNpr: 31500,
-    image: '/images/bottle-amber-gold.jpg',
+    image: publicImage('bottle-amber-gold.jpg'),
     badge: 'NEW',
     notes: [
       { name: 'Saffron', color: '#F8DFD8', accent: '#B5382C', kind: 'spice' },
@@ -185,7 +188,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Toilette',
     volume: '90 ml',
     priceNpr: 14800,
-    image: '/images/bottle-crystal-pink.jpg',
+    image: publicImage('bottle-crystal-pink.jpg'),
     notes: [
       { name: 'Yuzu', color: '#F2DCE0', accent: '#A8485C', kind: 'fruit' },
       { name: 'Peony', color: '#F7DFEC', accent: '#BF4E82', kind: 'floral' },
@@ -209,7 +212,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Extrait de Parfum',
     volume: '50 ml',
     priceNpr: 34500,
-    image: '/images/bottle-amber-gold.jpg',
+    image: publicImage('bottle-amber-gold.jpg'),
     badge: 'NEW',
     notes: [
       { name: 'Jasmine', color: '#F3EFEA', accent: '#8F8272', kind: 'floral' },
@@ -234,7 +237,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '90 ml',
     priceNpr: 38900,
-    image: '/images/bottle-midnight-oud.jpg',
+    image: publicImage('bottle-midnight-oud.jpg'),
     badge: 'NEW',
     notes: [
       { name: 'Lavender', color: '#ECE8F3', accent: '#6B5997', kind: 'floral' },
@@ -259,7 +262,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '100 ml',
     priceNpr: 29500,
-    image: '/images/bottle-azure.jpg',
+    image: publicImage('bottle-azure.jpg'),
     notes: [
       { name: 'Juniper', color: '#E7ECE4', accent: '#56724D', kind: 'herb' },
       { name: 'Incense', color: '#EFE6D8', accent: '#8F714A', kind: 'resin' },
@@ -283,7 +286,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '90 ml',
     priceNpr: 18400,
-    image: '/images/bottle-amber-gold.jpg',
+    image: publicImage('bottle-amber-gold.jpg'),
     badge: 'BESTSELLER',
     notes: [
       { name: 'Mandora', color: '#F9E1DD', accent: '#B83D32', kind: 'citrus' },
@@ -308,7 +311,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '100 ml',
     priceNpr: 21500,
-    image: '/images/bottle-rose-ribbon.jpg',
+    image: publicImage('bottle-rose-ribbon.jpg'),
     notes: [
       { name: 'Iris', color: '#F4F1EC', accent: '#8E8374', kind: 'floral' },
       { name: 'Lily', color: '#E9EFE4', accent: '#587948', kind: 'floral' },
@@ -335,7 +338,7 @@ export const FRAGRANCE_FAMILIES: FragranceFamilySlide[] = [
     description:
       'Bright, zesty, and uplifting. Citrus scents burst with crisp energy, pairing sunlit Mediterranean bergamot, bitter neroli, and yuzu peel with aromatic herbs for effortless clarity.',
     ctaLabel: 'EXPLORE CITRUS',
-    image: '/images/family-citrus.jpg',
+    image: publicImage('family-citrus.jpg'),
     notes: [
       { name: 'Bergamot', color: '#F9E6CD', accent: '#B76F25', kind: 'citrus' },
       { name: 'Petitgrain', color: '#E3EEDB', accent: '#437338', kind: 'herb' },
@@ -352,7 +355,7 @@ export const FRAGRANCE_FAMILIES: FragranceFamilySlide[] = [
     description:
       'Grounded, meditative, and richly textured. Himalayan cedar, sacred hinoki, smoked vetiver, and creamy sandalwood anchor compositions with timeless depth.',
     ctaLabel: 'EXPLORE WOODY',
-    image: '/images/hero-spring.jpg',
+    image: publicImage('hero-spring.jpg'),
     notes: [
       { name: 'Cedarwood', color: '#EDE1D4', accent: '#7B4E2B', kind: 'wood' },
       { name: 'Hinoki', color: '#E5EBDF', accent: '#4C6F41', kind: 'wood' },
@@ -369,7 +372,7 @@ export const FRAGRANCE_FAMILIES: FragranceFamilySlide[] = [
     description:
       'Luminous, expressive, and endlessly nuanced. From dew-kissed Damask rose and night-blooming lilac to velvety iris butter and magnolia.',
     ctaLabel: 'EXPLORE FLORAL',
-    image: '/images/hero-spring.jpg',
+    image: publicImage('hero-spring.jpg'),
     notes: [
       { name: 'Rose', color: '#F6DFE6', accent: '#AC3657', kind: 'floral' },
       { name: 'Peony', color: '#F7DFEC', accent: '#BF4E82', kind: 'floral' },
@@ -386,7 +389,7 @@ export const FRAGRANCE_FAMILIES: FragranceFamilySlide[] = [
     description:
       'Opulent, warm, and intoxicating. Molten benzoin, spiced Himalayan saffron, Madagascar vanilla, and resinous agarwood built for unforgettable sillage.',
     ctaLabel: 'EXPLORE AMBER',
-    image: '/images/family-citrus.jpg',
+    image: publicImage('family-citrus.jpg'),
     notes: [
       { name: 'Saffron', color: '#F8DFD8', accent: '#B5382C', kind: 'spice' },
       { name: 'Ambergris', color: '#F3E5CE', accent: '#B07D3C', kind: 'resin' },
@@ -403,7 +406,7 @@ export const FRAGRANCE_FAMILIES: FragranceFamilySlide[] = [
     description:
       'Crisp, invigorating, and modern. Alpine lavender, crushed juniper berry, fir balsam, and wild thyme evoke high-altitude clarity.',
     ctaLabel: 'EXPLORE AROMATIC',
-    image: '/images/hero-spring.jpg',
+    image: publicImage('hero-spring.jpg'),
     notes: [
       { name: 'Lavender', color: '#ECE8F3', accent: '#6B5997', kind: 'floral' },
       { name: 'Juniper', color: '#E2EBDF', accent: '#456B45', kind: 'herb' },

@@ -97,7 +97,7 @@ export function BrandIntroSection() {
             className="relative w-64 overflow-hidden rounded-sm border border-[#D9B063]/30 shadow-[0_30px_70px_rgba(0,0,0,0.55)] sm:w-80 will-change-transform"
           >
             <img
-              src="/images/hf-signature-bottle.jpg"
+              src={`${import.meta.env.BASE_URL}images/hf-signature-bottle.jpg`}
               alt="Himalayan Fragrance Signature Amber Bottle"
               className="h-auto w-full object-cover"
             />
