@@ -29,10 +29,10 @@ import type {
 const PAGE_SECTIONS: SectionDefinition[] = [
   { id: 'top', label: 'Spring' },
   { id: 'spring-curation', label: 'Highlights' },
-  { id: 'brand-marquee', label: 'Brands' },
   { id: 'fragrance-family', label: 'Families' },
   { id: 'curated-essentials', label: 'Essentials' },
   { id: 'members', label: 'Members' },
+  { id: 'brand-marquee', label: 'Brands' },
   { id: 'brand-story', label: 'Our Story' },
   { id: 'closing', label: 'Connect' },
 ];
@@ -188,8 +188,6 @@ export function App() {
             onQuickView={setQuickViewItem}
           />
 
-          <BrandMarquee onSelectBrand={handleSelectBrand} />
-
           <FragranceFamilySpotlight onExploreFamily={handleExploreFamily} />
 
           <CuratedEssentials
@@ -206,6 +204,8 @@ export function App() {
           />
 
           <MembersSection />
+
+          <BrandMarquee onSelectBrand={handleSelectBrand} />
 
           <BrandIntroSection />
 
