@@ -15,7 +15,6 @@ import { ProductModal } from './components/ProductModal';
 import { ScentQuizModal } from './components/ScentQuizModal';
 import { ScrollProgress } from './components/ScrollProgress';
 import { SearchModal } from './components/SearchModal';
-import { SectionDots } from './components/SectionDots';
 import { Toast, type ToastMessage } from './components/Toast';
 import { TrustBar } from './components/TrustBar';
 import { useSectionScroll, type SectionDefinition } from './hooks/useSectionScroll';
@@ -75,7 +74,7 @@ export function App() {
   const hasOverlayOpen =
     cartOpen || searchOpen || quizOpen || quickViewItem !== null;
 
-  const { activeIndex, scrollToIndex, scrollToId } = useSectionScroll({
+  const { activeIndex, scrollToId } = useSectionScroll({
     sections: PAGE_SECTIONS,
     headerOffset: 64,
     disabled: hasOverlayOpen,
@@ -168,12 +167,6 @@ export function App() {
         <FloatingActions
           onOpenQuiz={() => setQuizOpen(true)}
           onBackToTop={() => scrollToId('top')}
-        />
-
-        <SectionDots
-          sections={PAGE_SECTIONS}
-          activeIndex={activeIndex}
-          onSelect={scrollToIndex}
         />
 
         <main>

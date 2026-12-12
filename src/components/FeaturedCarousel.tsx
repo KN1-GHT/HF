@@ -45,7 +45,7 @@ export function FeaturedCarousel({
   return (
     <section
       id="spring-curation"
-      className="relative bg-white py-12 sm:py-16"
+      className="relative bg-white py-9 sm:py-12"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <Reveal className="mb-6 flex items-end justify-between">
@@ -92,6 +92,7 @@ export function FeaturedCarousel({
               <ProductCard
                 fragrance={fragrance}
                 isWishlisted={wishlist.includes(fragrance.id)}
+                editorial
                 onToggleWishlist={onToggleWishlist}
                 onAddToBag={onAddToBag}
                 onQuickView={onQuickView}

@@ -1,117 +1,122 @@
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowDown, Sparkles } from 'lucide-react';
-import { useRef } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 
 interface HeroSectionProps {
   onExplore: () => void;
 }
 
+const HERO_SLIDES = [
+  {
+    title: 'EXPERIENCE PARADISE IN EVERY SPRAY',
+    brand: 'HIMALAYAN FRAGRANCE',
+    copy: 'Discover a fragrance that feels entirely your own.',
+  },
+  {
+    title: 'FIND YOUR NEXT SIGNATURE SCENT',
+    brand: 'THE SPRING EDIT',
+    copy: 'Rare compositions, thoughtfully curated for every day.',
+  },
+  {
+    title: 'LET EVERY NOTE TELL A STORY',
+    brand: 'SCENT, REIMAGINED',
+    copy: 'Explore a world of expressive, unforgettable fragrances.',
+  },
+];
+
 export function HeroSection({ onExplore }: HeroSectionProps) {
-  const containerRef = useRef<HTMLElement>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
   const prefersReduced = useReducedMotion();
+  const slide = HERO_SLIDES[activeSlide];
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end start'],
-  });
-
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.12]);
-  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '35%']);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const changeSlide = (direction: -1 | 1) => {
+    setActiveSlide((current) =>
+      (current + direction + HERO_SLIDES.length) % HERO_SLIDES.length,
+    );
+  };
 
   return (
     <section
       id="top"
-      ref={containerRef}
-      className="relative h-[calc(100svh-4rem)] min-h-[540px] max-h-[760px] w-full overflow-hidden bg-[#0E0F11]"
+      className="relative isolate flex h-[460px] min-h-[430px] items-center overflow-hidden bg-[#10243B] text-white"
     >
-      {/* Parallax Backdrop */}
-      <motion.div
-        style={prefersReduced ? undefined : { y: bgY, scale: bgScale }}
-        className="absolute inset-0 will-change-transform"
+      <img
+        src={`${import.meta.env.BASE_URL}images/hero-spring.jpg`}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-y-0 left-[33%] -z-10 h-full w-[34%] max-w-[520px] object-cover object-center opacity-75 [mask-image:linear-gradient(to_right,transparent,black_18%,black_82%,transparent)]"
+      />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0C1A2B] via-[#10243B]/35 to-[#0C1A2B]" />
+
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-12 py-16 sm:px-16 md:grid-cols-[1.05fr_0.8fr] lg:grid-cols-[1.1fr_0.9fr_0.9fr] lg:gap-10 lg:px-20">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={slide.title}
+            initial={prefersReduced ? false : { opacity: 0, x: -18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, x: 18 }}
+            transition={{ duration: 0.3 }}
+            className="relative z-10"
+          >
+            <p className="mb-4 text-[10px] font-semibold tracking-[0.3em] text-[#E8C9D8] uppercase sm:text-xs">
+              {slide.brand}
+            </p>
+            <h1 className="max-w-[440px] font-serif text-4xl leading-[0.9] font-normal tracking-[0.015em] text-white sm:text-5xl lg:text-[3.6rem]">
+              {slide.title}
+            </h1>
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="hidden lg:block" aria-hidden="true" />
+
+        <div className="relative z-10 max-w-sm lg:justify-self-end">
+          <p className="font-sans text-xl leading-snug tracking-[0.08em] text-[#F0DCE6] sm:text-2xl">
+            {slide.copy}
+          </p>
+          <button
+            type="button"
+            onClick={onExplore}
+            className="mt-8 inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-white uppercase transition-colors hover:text-[#E8C9D8]"
+          >
+            <span>Explore the collection</span>
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => changeSlide(-1)}
+        aria-label="Previous featured fragrance"
+        className="absolute top-1/2 left-5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 text-white/85 transition hover:bg-white/10 hover:text-white sm:left-7"
       >
-        <img
-          src={`${import.meta.env.BASE_URL}images/hero-spring.jpg`}
-          alt="Spring botanical perfumery flatlay with cedarwood, iris, and apothecary glass"
-          className="h-full w-full object-cover object-center brightness-[0.82]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/20 to-black/65" />
-      </motion.div>
-
-      {/* Center Display Headline */}
-      <motion.div
-        style={prefersReduced ? undefined : { y: textY, opacity: textOpacity }}
-        className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center"
+        <ChevronLeft className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => changeSlide(1)}
+        aria-label="Next featured fragrance"
+        className="absolute top-1/2 right-5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 text-white/85 transition hover:bg-white/10 hover:text-white sm:right-7"
       >
-        <motion.span
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="mb-3 text-[11px] font-medium tracking-[0.38em] text-[#E6D7BA] uppercase"
-        >
-          Seasonal Curation • Kathmandu
-        </motion.span>
+        <ChevronRight className="h-4 w-4" />
+      </button>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 24, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="font-serif text-[72px] leading-none font-normal tracking-tight text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.45)] sm:text-[108px] lg:text-[132px]"
-        >
-          Spring
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.28 }}
-          className="mt-4 max-w-md text-[12px] tracking-[0.26em] text-white/85 uppercase sm:text-[13px]"
-        >
-          Cedar, Velvet Iris &amp; Crisp Botanical Air
-        </motion.p>
-      </motion.div>
-
-      {/* Bottom-left Action Pills */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, delay: 0.4 }}
-        className="absolute bottom-6 left-5 z-20 flex flex-wrap items-center gap-2.5 sm:bottom-8 sm:left-10"
-      >
-        <a
-          href="#spring-curation"
-          onClick={(e) => {
-            e.preventDefault();
-            onExplore();
-          }}
-          className="inline-flex items-center gap-2 rounded-sm border border-white/25 bg-black/55 px-4 py-2 text-[11px] font-medium tracking-[0.14em] text-white uppercase backdrop-blur-md transition-all hover:border-[#D9B063] hover:bg-black/75"
-        >
-          <Sparkles className="h-3.5 w-3.5 text-[#D9B063]" />
-          <span>Explore Spring</span>
-        </a>
-
-      </motion.div>
-
-      {/* Subtle Scroll Cue */}
-      <a
-        href="#spring-curation"
-        onClick={(e) => {
-          e.preventDefault();
-          onExplore();
-        }}
-        aria-label="Scroll to seasonal highlights"
-        className="absolute right-6 bottom-6 z-20 hidden items-center gap-2 text-[11px] tracking-[0.2em] text-white/75 uppercase transition-colors hover:text-white sm:inline-flex"
-      >
-        <span>Scroll</span>
-        <motion.span
-          animate={prefersReduced ? undefined : { y: [0, 5, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-        >
-          <ArrowDown className="h-3.5 w-3.5" />
-        </motion.span>
-      </a>
+      <div className="absolute right-0 bottom-6 left-0 flex justify-center gap-2">
+        {HERO_SLIDES.map((item, index) => (
+          <button
+            key={item.brand}
+            type="button"
+            aria-label={`Show featured slide ${index + 1}`}
+            aria-current={index === activeSlide}
+            onClick={() => setActiveSlide(index)}
+            className={`h-1.5 rounded-full transition-all ${
+              index === activeSlide
+                ? 'w-5 bg-[#E8C9D8]'
+                : 'w-1.5 bg-white/50 hover:bg-white/80'
+            }`}
+          />
+        ))}
+      </div>
     </section>
   );
 }
-
