@@ -1,8 +1,11 @@
+import { SmartImage } from './fx/SmartImage';
+
 interface BottleVisualProps {
   src: string;
   alt: string;
   brand: string;
   name: string;
+  fit?: 'contain' | 'cover';
 }
 
 function VectorBottle({ variant, brand, name }: { variant: string; brand: string; name: string }) {
@@ -120,25 +123,23 @@ function VectorBottle({ variant, brand, name }: { variant: string; brand: string
   );
 }
 
-export function BottleVisual({ src, alt, brand, name }: BottleVisualProps) {
-  const isGeneratedPhoto =
-    src.endsWith('bottle-azure.jpg') || src.endsWith('bottle-crystal-pink.jpg');
+/** Artwork keys that have no photo yet and are drawn as vectors instead. */
+const VECTOR_ARTWORK = /bottle-(noir|amber-gold|midnight-oud|rose-ribbon)\.jpg$/;
 
-  if (isGeneratedPhoto) {
+export function BottleVisual({ src, alt, brand, name, fit = 'contain' }: BottleVisualProps) {
+  if (VECTOR_ARTWORK.test(src)) {
     return (
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
-      />
+      <span className="flex h-full w-full items-center justify-center p-2">
+        <VectorBottle variant={src} brand={brand} name={name} />
+      </span>
     );
   }
 
   return (
-    <div className="flex h-full w-full items-center justify-center p-2 transition-transform duration-500 group-hover:scale-105">
-      <VectorBottle variant={src} brand={brand} name={name} />
-    </div>
+    <SmartImage
+      src={src}
+      alt={alt}
+      className={fit === 'cover' ? 'object-cover' : 'object-contain'}
+    />
   );
 }
-

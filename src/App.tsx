@@ -1,12 +1,13 @@
 import { MotionConfig } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { BrandIntroSection } from './components/BrandIntroSection';
 import { BrandMarquee } from './components/BrandMarquee';
 import { CartDrawer } from './components/CartDrawer';
 import { CuratedEssentials } from './components/CuratedEssentials';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { FloatingActions } from './components/FloatingActions';
-import { Footer } from './components/Footer';
+import { Footer, type FooterAction } from './components/Footer';
 import { FragranceFamilySpotlight } from './components/FragranceFamilySpotlight';
 import { HeroSection } from './components/HeroSection';
 import { MembersSection } from './components/MembersSection';
@@ -31,13 +32,13 @@ const PAGE_SECTIONS: SectionDefinition[] = [
   { id: 'fragrance-family', label: 'Families' },
   { id: 'curated-essentials', label: 'Essentials' },
   { id: 'members', label: 'Members' },
-  { id: 'brand-marquee', label: 'Brands' },
+  { id: 'brands', label: 'Brands' },
   { id: 'brand-story', label: 'Our Story' },
   { id: 'closing', label: 'Connect' },
 ];
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<EssentialCategory>('everything');
+  const [activeTab, setActiveTab] = useState<EssentialCategory>('best-sellers');
   const [activeFamilyFilter, setActiveFamilyFilter] =
     useState<FragranceFamilyId | null>(null);
   const [activeBrandFilter, setActiveBrandFilter] = useState<string | null>(null);
@@ -76,21 +77,22 @@ export function App() {
 
   const { activeIndex, scrollToId } = useSectionScroll({
     sections: PAGE_SECTIONS,
-    headerOffset: 64,
+    headerOffset: 84,
     disabled: hasOverlayOpen,
   });
 
-  const handleToggleWishlist = (id: string) => {
-    setWishlist((prev) => {
-      const exists = prev.includes(id);
-      showToast(
-        exists ? 'Removed from saved scents.' : 'Saved to your scent wishlist.',
+  const handleToggleWishlist = useCallback(
+    (id: string) => {
+      const exists = wishlist.includes(id);
+      setWishlist((prev) =>
+        exists ? prev.filter((item) => item !== id) : [...prev, id],
       );
-      return exists ? prev.filter((item) => item !== id) : [...prev, id];
-    });
-  };
+      showToast(exists ? 'Removed from your wishlist.' : 'Saved to your wishlist.');
+    },
+    [showToast, wishlist],
+  );
 
-  const handleAddToBag = (fragrance: Fragrance) => {
+  const handleAddToBag = useCallback((fragrance: Fragrance) => {
     setCart((prev) => {
       const existing = prev.find((entry) => entry.fragrance.id === fragrance.id);
       if (existing) {
@@ -102,10 +104,10 @@ export function App() {
       }
       return [...prev, { fragrance, quantity: 1 }];
     });
-    showToast(`Added ${fragrance.name} to your bag.`, 'View Bag', () =>
+    showToast(`Added ${fragrance.name} to your bag.`, 'View bag', () =>
       setCartOpen(true),
     );
-  };
+  }, [showToast]);
 
   const handleUpdateQty = (id: string, delta: number) => {
     setCart((prev) =>
@@ -126,7 +128,7 @@ export function App() {
   const handleCheckout = () => {
     setCartOpen(false);
     setCart([]);
-    showToast('Concierge order request received — thank you for exploring Himalayan Fragrance.');
+    showToast('Order request received. Thank you for choosing Himalayan Fragrance.');
   };
 
   const handleExploreFamily = (family: FragranceFamilyId) => {
@@ -143,15 +145,56 @@ export function App() {
     scrollToId('curated-essentials');
   };
 
+  const handleResetFilters = () => {
+    setActiveFamilyFilter(null);
+    setActiveBrandFilter(null);
+    setActiveTab('best-sellers');
+  };
+
+  const handleSelectTab = (tab: EssentialCategory) => {
+    setActiveFamilyFilter(null);
+    setActiveBrandFilter(null);
+    setActiveTab(tab);
+  };
+
+  const showTab = (tab: EssentialCategory) => {
+    handleSelectTab(tab);
+    scrollToId('curated-essentials');
+  };
+
   const handleSubscribe = (email: string) => {
-    showToast(`Welcome to Scent Dispatch, ${email}.`);
+    showToast(`Welcome to our weekly news, ${email}.`);
+  };
+
+  const handleFooterAction = (action: FooterAction) => {
+    switch (action) {
+      case 'bag':
+        setCartOpen(true);
+        break;
+      case 'new-arrivals':
+      case 'unisex':
+        showTab(action);
+        break;
+      case 'directory':
+        showTab('everything');
+        break;
+      case 'season':
+        scrollToId('spring-curation');
+        break;
+      case 'about':
+        scrollToId('brand-story');
+        break;
+      case 'rewards':
+        scrollToId('members');
+        break;
+    }
   };
 
   const totalCartItems = cart.reduce((sum, entry) => sum + entry.quantity, 0);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-white text-[#1C1A17]">
+      <div className="min-h-screen bg-navy text-ink">
         <ScrollProgress />
 
         <Navbar
@@ -166,6 +209,7 @@ export function App() {
 
         <FloatingActions
           onOpenQuiz={() => setQuizOpen(true)}
+          onOpenSearch={() => setSearchOpen(true)}
           onBackToTop={() => scrollToId('top')}
         />
 
@@ -185,15 +229,15 @@ export function App() {
 
           <CuratedEssentials
             activeTab={activeTab}
-            onSelectTab={setActiveTab}
+            onSelectTab={handleSelectTab}
             activeFamilyFilter={activeFamilyFilter}
-            onClearFamilyFilter={() => setActiveFamilyFilter(null)}
             activeBrandFilter={activeBrandFilter}
-            onClearBrandFilter={() => setActiveBrandFilter(null)}
+            onResetFilters={handleResetFilters}
             wishlist={wishlist}
             onToggleWishlist={handleToggleWishlist}
             onAddToBag={handleAddToBag}
             onQuickView={setQuickViewItem}
+            onOpenQuiz={() => setQuizOpen(true)}
           />
 
           <MembersSection />
@@ -202,12 +246,9 @@ export function App() {
 
           <BrandIntroSection />
 
-          <div id="closing" className="bg-[#0B192C]">
+          <div id="closing">
             <TrustBar />
-            <Footer
-              onBackToTop={() => scrollToId('top')}
-              onSubscribe={handleSubscribe}
-            />
+            <Footer onAction={handleFooterAction} onSubscribe={handleSubscribe} />
           </div>
         </main>
 
@@ -218,6 +259,11 @@ export function App() {
           onUpdateQty={handleUpdateQty}
           onRemove={handleRemoveFromCart}
           onCheckout={handleCheckout}
+          onBrowse={() => {
+            // Scrolling is paused while the bag is open, so close it first.
+            flushSync(() => setCartOpen(false));
+            showTab('best-sellers');
+          }}
         />
 
         <ProductModal

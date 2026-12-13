@@ -1,78 +1,83 @@
-import { CURATED_ESSENTIALS, SPRING_HIGHLIGHTS } from '../data/fragrances';
-import diorLogo from '../assets/brands/Dior.png';
-import gucciLogo from '../assets/brands/Gucci.png';
-import versaceLogo from '../assets/brands/Versace.png';
+import { useRef } from 'react';
+import { useInView } from 'framer-motion';
+import { TextReveal } from './fx/TextReveal';
+import { Reveal } from './Reveal';
 
 interface BrandMarqueeProps {
   onSelectBrand: (brand: string) => void;
 }
 
-const BRANDS = Array.from(
-  new Set([...CURATED_ESSENTIALS, ...SPRING_HIGHLIGHTS].map((item) => item.brand)),
-);
+const BRANDS = [
+  { name: 'Le Labo', logo: 'le-labo' },
+  { name: 'Calvin Klein', logo: 'calvin-klein' },
+  { name: 'Guerlain', logo: 'guerlain' },
+  { name: 'Maison 21G', logo: 'maison-21g' },
+  { name: 'Amouage', logo: 'amouage' },
+  { name: 'Sospiro', logo: 'sospiro' },
+  { name: 'Xerjoff', logo: 'xerjoff' },
+  { name: 'Afnan', logo: 'afnan' },
+];
 
-const BRAND_LOGOS: Record<string, string> = {
-  DIOR: diorLogo,
-  GUCCI: gucciLogo,
-  VERSACE: versaceLogo,
-};
+// Enough repeats to fill very wide screens while one set scrolls away.
+const COPIES = [0, 1, 2, 3];
 
 export function BrandMarquee({ onSelectBrand }: BrandMarqueeProps) {
-  const renderBrands = (duplicate = false) => (
-    <div
-      className="flex shrink-0 items-center gap-16 px-8 sm:gap-24 sm:px-12"
-      aria-hidden={duplicate || undefined}
-    >
-      {BRANDS.map((brand) => {
-        const logo = BRAND_LOGOS[brand.toUpperCase()];
-
-        return (
-          <a
-            key={`${duplicate ? 'duplicate-' : ''}${brand}`}
-            href="#curated-essentials"
-            tabIndex={duplicate ? -1 : undefined}
-            aria-label={`Shop ${brand} fragrances`}
-            onClick={(event) => {
-              event.preventDefault();
-              onSelectBrand(brand);
-            }}
-            className={`flex h-20 shrink-0 items-center justify-center transition-opacity hover:opacity-70 sm:h-24 ${
-              logo
-                ? 'w-40 sm:w-48'
-                : 'whitespace-nowrap px-4 font-serif text-xl font-semibold tracking-[0.12em] text-[#29251F] sm:text-2xl'
-            }`}
-          >
-            {logo ? (
-              <img
-                src={logo}
-                alt=""
-                aria-hidden="true"
-                className="max-h-full max-w-full object-contain mix-blend-multiply"
-              />
-            ) : (
-              brand
-            )}
-          </a>
-        );
-      })}
-    </div>
-  );
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(marqueeRef);
 
   return (
-    <section
-      id="brand-marquee"
-      aria-label="Shop by fragrance house"
-      className="flex min-h-[calc(100svh-4rem)] flex-col justify-center border-y border-[#EBE4D9] bg-[#FAF8F5] py-14 sm:py-16"
-    >
-      <p className="mb-8 text-center text-[11px] font-semibold tracking-[0.24em] text-[#8F6523] uppercase">
-        Explore Our Fragrance Houses
-      </p>
-      <div className="brand-marquee overflow-hidden">
-        <div className="brand-marquee-track flex w-max">
-          {renderBrands()}
-          {renderBrands(true)}
+    <section id="brands" className="bg-navy py-[60px]">
+      <div className="page-shell">
+        <div className="text-center">
+          <h2 className="font-display text-[26px] leading-tight font-bold text-ink sm:text-[30px]">
+            <TextReveal lines={['Brands we carry']} />
+          </h2>
+          <p className="mt-3 text-[13px] font-medium text-ink">
+            Clear, direct, and high-trust for everyday shoppers
+          </p>
         </div>
       </div>
+
+      <Reveal y={14} className="mt-[30px]">
+        <div
+          ref={marqueeRef}
+          className={`marquee ${inView ? '' : 'marquee-offscreen'}`}
+          // Tabbing to a logo can scroll the strip; put it back afterwards.
+          onBlur={(event) => {
+            event.currentTarget.scrollLeft = 0;
+          }}
+        >
+          <div className="marquee-track">
+            {COPIES.map((copy) => (
+              <ul
+                key={copy}
+                aria-hidden={copy > 0 || undefined}
+                className={`flex shrink-0 ${copy > 0 ? 'marquee-copy' : ''}`}
+              >
+                {BRANDS.map((brand) => (
+                  <li key={brand.name} className="w-[138px] shrink-0 pr-[18px] sm:w-[168px]">
+                    <button
+                      type="button"
+                      tabIndex={copy > 0 ? -1 : undefined}
+                      onClick={() => onSelectBrand(brand.name)}
+                      aria-label={`Shop ${brand.name} fragrances`}
+                      className="grid aspect-square w-full place-items-center overflow-hidden rounded-md border-2 border-paper bg-paper p-1.5 -outline-offset-4 transition-colors duration-300 hover:border-sand"
+                    >
+                      <img
+                        src={`${import.meta.env.BASE_URL}images/figma/brands/${brand.logo}.webp`}
+                        alt=""
+                        width={411}
+                        height={411}
+                        className="h-full w-full object-contain"
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </Reveal>
     </section>
   );
 }

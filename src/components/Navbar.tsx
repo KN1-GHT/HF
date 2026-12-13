@@ -1,7 +1,19 @@
-import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { ChevronRight, Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ChevronRight,
+  Heart,
+  Menu,
+  MessageCircleQuestionMark,
+  Search,
+  ShoppingBag,
+  UserRound,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 import { NAV_ITEMS } from '../data/fragrances';
+import { useEscape } from '../hooks/useEscape';
+import { IconSwap } from './fx/TextSwap';
+import { PopNumber } from './fx/PopNumber';
 
 interface NavbarProps {
   cartCount: number;
@@ -13,6 +25,34 @@ interface NavbarProps {
   onOpenQuiz: () => void;
 }
 
+const dropdownGroups = NAV_ITEMS.find((item) => item.dropdown)?.dropdown ?? [];
+
+const ICON_BUTTON =
+  'relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition-colors hover:bg-white/10 hover:text-sand';
+
+/** Reserves the bold width, so the bar does not shift when the weight changes. */
+function NavLabel({ label, bold }: { label: string; bold: boolean }) {
+  return (
+    <span className="inline-grid">
+      <span aria-hidden="true" className="invisible font-bold [grid-area:1/1]">
+        {label}
+      </span>
+      <span className={`[grid-area:1/1] ${bold ? 'font-bold' : 'font-medium'}`}>
+        {label}
+      </span>
+    </span>
+  );
+}
+
+function CountBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span className="absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#C42318] px-1 text-[11px] leading-none font-bold text-white">
+      <PopNumber value={count} />
+    </span>
+  );
+}
+
 export function Navbar({
   cartCount,
   wishlistCount,
@@ -22,112 +62,152 @@ export function Navbar({
   onOpenSearch,
   onOpenQuiz,
 }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
   const [perfumesOpen, setPerfumesOpen] = useState(false);
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { scrollY } = useScroll();
 
-  useMotionValueEvent(scrollY, 'change', (latest) => {
-    setScrolled(latest > 24);
+  useEscape(perfumesOpen || mobileOpen, () => {
+    setPerfumesOpen(false);
+    setMobileOpen(false);
   });
 
-  const perfumesItem = NAV_ITEMS.find((item) => item.dropdown);
-  const dropdownGroups = perfumesItem?.dropdown ?? [];
+  const linkClass = (isCurrent: boolean) =>
+    `py-2 text-[13px] transition-colors ${
+      isCurrent ? 'text-white' : 'text-white/75 hover:text-white'
+    }`;
 
   return (
-    <header
-      className={`sticky top-0 z-40 w-full transition-all duration-300 ${
-        scrolled
-          ? 'border-b border-white/10 bg-black shadow-[0_6px_24px_rgba(0,0,0,0.24)]'
-          : 'border-b border-white/10 bg-black'
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
-        {/* Brand mark (mobile + compact) */}
+    <header className="sticky top-0 z-40 w-full border-b border-line bg-navy">
+      <div className="page-shell flex h-[84px] items-center justify-between gap-4 xl:grid xl:grid-cols-[1fr_auto_1fr]">
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('#top');
           }}
-          className="flex items-center gap-2.5 text-left focus:outline-none lg:mr-6"
+          className="shrink-0 justify-self-start rounded-full"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#C49343]/40 bg-[#0B192C] text-[11px] font-semibold tracking-wider text-[#D9B063]">
-            HF
-          </span>
-          <span className="hidden font-serif text-base font-semibold tracking-wide text-white sm:inline">
-            Himalayan Fragrance
-          </span>
+          <img
+            src={`${import.meta.env.BASE_URL}images/figma/hf-logo.webp`}
+            alt="Himalayan Fragrance, home"
+            width={258}
+            height={258}
+            className="h-[58px] w-[58px]"
+          />
         </a>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
+        <nav
+          className="hidden items-center gap-6 xl:flex min-[1400px]:gap-9"
+          aria-label="Main navigation"
+        >
           {NAV_ITEMS.map((item) => {
             if (item.dropdown) {
               return (
                 <div
                   key={item.label}
                   className="relative"
-                  onMouseEnter={() => setPerfumesOpen(true)}
-                  onMouseLeave={() => setPerfumesOpen(false)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === 'mouse') setPerfumesOpen(true);
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === 'mouse') setPerfumesOpen(false);
+                  }}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) {
+                      setPerfumesOpen(false);
+                    }
+                  }}
                 >
                   <button
                     type="button"
-                    onClick={() => setPerfumesOpen((prev) => !prev)}
+                    onClick={(e) => {
+                      // Mouse users already opened it by hovering.
+                      const viaMouse =
+                        (e.nativeEvent as globalThis.PointerEvent).pointerType === 'mouse';
+                      setPerfumesOpen((prev) => (viaMouse ? true : !prev));
+                    }}
                     aria-expanded={perfumesOpen}
-                    className="relative py-2 text-[13px] font-medium tracking-[0.03em] text-white transition-colors hover:text-[#D9B063]"
+                    className={linkClass(perfumesOpen)}
                   >
-                    {item.label}
+                    <NavLabel label={item.label} bold={false} />
                   </button>
 
                   <AnimatePresence>
                     {perfumesOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 6 }}
-                        transition={{ duration: 0.18, ease: 'easeOut' }}
-                        className="absolute top-full left-0 z-50 mt-1 flex overflow-hidden rounded-sm border border-white/15 bg-[#111111] shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
-                      >
-                        {/* Level 1 */}
-                        <div className="w-40 border-r border-white/10 bg-[#151515] py-2">
-                          {dropdownGroups.map((group, idx) => (
-                            <button
-                              key={group.label}
-                              type="button"
-                              onMouseEnter={() => setActiveCategoryIdx(idx)}
-                              onClick={() => setActiveCategoryIdx(idx)}
-                              className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-[12.5px] transition-colors ${
-                                activeCategoryIdx === idx
-                                  ? 'bg-white/10 font-medium text-[#D9B063]'
-                                  : 'text-white/85 hover:bg-white/5'
-                              }`}
-                            >
-                              <span>{group.label}</span>
-                              <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-                            </button>
-                          ))}
-                        </div>
-
-                        {/* Level 2 */}
-                        <div className="w-48 bg-[#111111] py-2">
-                          {dropdownGroups[activeCategoryIdx]?.subItems?.map((sub) => (
-                            <a
-                              key={sub}
-                              href="#curated-essentials"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setPerfumesOpen(false);
-                                onNavigate('#curated-essentials');
-                              }}
-                              className="block px-4 py-2 text-[12.5px] text-white/85 transition-colors hover:bg-white/5 hover:text-[#D9B063]"
-                            >
-                              {sub}
-                            </a>
-                          ))}
-                        </div>
-                      </motion.div>
+                      <div className="absolute top-full -left-4 z-50 pt-1">
+                        {/* Grows out of the button that opened it. */}
+                        <motion.div
+                          initial={{
+                            opacity: 0,
+                            scaleX: 0.28,
+                            scaleY: 0.12,
+                            filter: 'blur(6px)',
+                            borderRadius: 28,
+                          }}
+                          animate={{
+                            opacity: 1,
+                            scaleX: 1,
+                            scaleY: 1,
+                            filter: 'blur(0px)',
+                            transitionEnd: { filter: 'none' },
+                            borderRadius: 12,
+                          }}
+                          exit={{
+                            opacity: 0,
+                            scaleX: 0.4,
+                            scaleY: 0.2,
+                            filter: 'blur(6px)',
+                            transition: { duration: 0.14, ease: 'easeIn' },
+                          }}
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          style={{ transformOrigin: '40px 0px' }}
+                          className="flex overflow-hidden border border-white/15 bg-raised shadow-overlay"
+                        >
+                          <div className="w-36 border-r border-white/10 py-2">
+                            {dropdownGroups.map((group, idx) => (
+                              <motion.button
+                                key={group.label}
+                                type="button"
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.07 + idx * 0.035 }}
+                                onPointerEnter={() => setActiveCategoryIdx(idx)}
+                                onFocus={() => setActiveCategoryIdx(idx)}
+                                onClick={() => setActiveCategoryIdx(idx)}
+                                className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-[13px] font-medium transition-colors ${
+                                  activeCategoryIdx === idx
+                                    ? 'bg-white/10 text-sand'
+                                    : 'text-white/85'
+                                }`}
+                              >
+                                {group.label}
+                                <ChevronRight className="h-3.5 w-3.5 opacity-70" />
+                              </motion.button>
+                            ))}
+                          </div>
+                          <div className="w-48 py-2">
+                            {dropdownGroups[activeCategoryIdx]?.subItems?.map(
+                              (sub, idx) => (
+                                <motion.a
+                                  key={sub}
+                                  href="#curated-essentials"
+                                  initial={{ opacity: 0, y: 6 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{ delay: 0.07 + idx * 0.035 }}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    setPerfumesOpen(false);
+                                    onNavigate('#curated-essentials');
+                                  }}
+                                  className="block px-4 py-2 text-[13px] font-medium text-white/85 transition-colors -outline-offset-2 hover:bg-white/5 hover:text-sand"
+                                >
+                                  {sub}
+                                </motion.a>
+                              ),
+                            )}
+                          </div>
+                        </motion.div>
+                      </div>
                     )}
                   </AnimatePresence>
                 </div>
@@ -140,105 +220,100 @@ export function Navbar({
                   key={item.label}
                   type="button"
                   onClick={onOpenQuiz}
-                  className="relative py-2 text-[13px] font-medium tracking-[0.03em] text-white transition-colors hover:text-[#D9B063]"
+                  className={linkClass(false)}
                 >
-                  {item.label}
+                  <NavLabel label={item.label} bold={false} />
                 </button>
               );
             }
 
             const isCurrent = `#${activeSectionId}` === item.href;
-
             return (
               <a
                 key={item.label}
                 href={item.href}
+                aria-current={isCurrent ? 'true' : undefined}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(item.href);
                 }}
-                className={`relative py-2 text-[13px] tracking-[0.03em] transition-colors ${
-                  isCurrent
-                    ? 'font-semibold text-[#8F6523]'
-                    : 'font-medium text-white hover:text-[#D9B063]'
-                }`}
+                className={linkClass(isCurrent)}
               >
-                {item.label}
-                {isCurrent && (
-                  <motion.span
-                    layoutId="navbar-active-underline"
-                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#C49343]"
-                  />
-                )}
+                <NavLabel label={item.label} bold={isCurrent} />
               </a>
             );
           })}
         </nav>
 
-        {/* Right utility actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center justify-self-end lg:-mr-2.5">
+          <button
+            type="button"
+            onClick={onOpenQuiz}
+            aria-label="Find your scent with the quiz"
+            className={`${ICON_BUTTON} max-sm:hidden`}
+          >
+            <MessageCircleQuestionMark className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </button>
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Search fragrances"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 hover:text-[#D9B063]"
+            className={ICON_BUTTON}
           >
-            <Search className="h-[18px] w-[18px]" strokeWidth={1.7} />
+            <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </button>
-
-          <a
-            href="#curated-essentials"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('#curated-essentials');
-            }}
-            aria-label="Saved fragrances"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 hover:text-[#D9B063]"
+          <span aria-hidden="true" className="mx-3 h-7 w-px bg-white/80 max-sm:hidden" />
+          <button
+            type="button"
+            onClick={() => onNavigate('#members')}
+            aria-label="Membership"
+            className={`${ICON_BUTTON} max-sm:hidden`}
           >
-            <Heart className="h-[18px] w-[18px]" strokeWidth={1.7} />
-            {wishlistCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C49343] px-1 text-[10px] font-semibold text-white">
-                {wishlistCount}
-              </span>
-            )}
-          </a>
-
+            <UserRound className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('#curated-essentials')}
+            aria-label={`Saved fragrances, ${wishlistCount}`}
+            className={ICON_BUTTON}
+          >
+            <Heart className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            <CountBadge count={wishlistCount} />
+          </button>
           <button
             type="button"
             onClick={onOpenCart}
-            aria-label="Open shopping bag"
-            className="relative flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-3.5 py-1.5 text-[12px] font-medium text-white transition-all hover:border-[#C49343] hover:bg-white/10 hover:shadow-sm"
+            aria-label={`Open shopping bag, ${cartCount} items`}
+            className={ICON_BUTTON}
           >
-            <ShoppingBag className="h-4 w-4 text-[#8F6523]" strokeWidth={1.8} />
-            <span className="hidden sm:inline">Bag</span>
-            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C49343] px-1 text-[10px] font-semibold text-[#0B192C]">
-              {cartCount}
-            </span>
+            <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            <CountBadge count={cartCount} />
           </button>
-
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Toggle menu"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-white hover:bg-white/10 lg:hidden"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            className={`${ICON_BUTTON} xl:hidden`}
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <IconSwap swapKey={mobileOpen ? 'close' : 'open'}>
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </IconSwap>
           </button>
         </div>
       </div>
 
-      {/* Mobile Nav Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
+          <motion.nav
+            aria-label="Mobile navigation"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.24 }}
-            className="overflow-hidden border-t border-white/10 bg-black lg:hidden"
+            className="absolute inset-x-0 top-full overflow-hidden border-t border-white/10 bg-navy shadow-overlay xl:hidden"
           >
-            <div className="space-y-1 px-5 py-4">
+            <div className="max-h-[calc(100svh-84px)] space-y-1 overflow-y-auto px-2 py-4 sm:px-5">
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.label}
@@ -252,16 +327,15 @@ export function Navbar({
                       onNavigate(item.href);
                     }
                   }}
-                  className="block rounded px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-white/10 hover:text-[#D9B063]"
+                  className="block rounded-md px-3 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-white/10 hover:text-sand"
                 >
                   {item.label}
                 </a>
               ))}
             </div>
-          </motion.div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </header>
   );
 }
-

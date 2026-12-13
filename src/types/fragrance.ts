@@ -2,8 +2,9 @@ export type EssentialCategory =
   | 'everything'
   | 'new-arrivals'
   | 'best-sellers'
-  | 'signature'
-  | 'niche';
+  | 'feminine'
+  | 'masculine'
+  | 'unisex';
 
 export type FragranceFamilyId =
   | 'citrus'
@@ -14,8 +15,6 @@ export type FragranceFamilyId =
 
 export interface ScentNote {
   name: string;
-  color: string;
-  accent: string;
   kind: 'citrus' | 'floral' | 'wood' | 'spice' | 'resin' | 'marine' | 'herb' | 'fruit';
 }
 
@@ -27,7 +26,6 @@ export interface Fragrance {
   volume: string;
   priceNpr: number;
   image: string;
-  badge?: 'NEW' | 'LIMITED' | 'BESTSELLER';
   notes: ScentNote[];
   pyramid: {
     top: string[];
@@ -37,16 +35,15 @@ export interface Fragrance {
   description: string;
   categories: EssentialCategory[];
   family: FragranceFamilyId;
-  featuredSpring?: boolean;
 }
 
 export interface FragranceFamilySlide {
   id: FragranceFamilyId;
-  label: string;
   title: string;
   description: string;
-  ctaLabel: string;
   image: string;
+  /** Which side of the photo to keep when it is cropped. */
+  imagePosition?: 'left' | 'right';
   notes: ScentNote[];
 }
 

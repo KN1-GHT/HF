@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ShoppingBag, X } from 'lucide-react';
 import { formatNpr } from '../data/fragrances';
+import { useEscape } from '../hooks/useEscape';
 import type { Fragrance } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
 import { ScentNoteBadge } from './ScentNoteBadge';
@@ -16,6 +17,8 @@ export function ProductModal({
   onClose,
   onAddToBag,
 }: ProductModalProps) {
+  useEscape(fragrance !== null, onClose);
+
   return (
     <AnimatePresence>
       {fragrance && (
@@ -25,7 +28,7 @@ export function ProductModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-navy-deep/70"
           />
 
           <motion.div
@@ -36,19 +39,21 @@ export function ProductModal({
             role="dialog"
             aria-modal="true"
             aria-label={`${fragrance.brand} ${fragrance.name}`}
-            className="relative z-10 grid w-full max-w-2xl grid-cols-1 overflow-hidden bg-[#FAF8F5] shadow-2xl sm:grid-cols-12"
+            data-lenis-prevent
+            className="relative z-10 grid max-h-[calc(100svh-2rem)] w-full max-w-3xl grid-cols-1 overflow-y-auto rounded-xl border border-line bg-raised shadow-overlay sm:grid-cols-12"
           >
             <button
               type="button"
+              autoFocus
               onClick={onClose}
-              aria-label="Close product modal"
-              className="absolute top-3 right-3 z-20 rounded-full bg-white/85 p-1.5 text-[#3E3933] transition hover:bg-white hover:text-[#1C1A17]"
+              aria-label="Close product details"
+              className="absolute top-3 right-3 z-20 rounded-full bg-navy-deep/70 p-1.5 text-ink transition hover:bg-navy"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="flex items-center justify-center bg-[#F3EDE3] p-8 sm:col-span-5">
-              <div className="h-64 w-48">
+            <div className="flex items-center justify-center bg-well p-5 sm:col-span-5">
+              <div className="h-48 w-full sm:h-64">
                 <BottleVisual
                   src={fragrance.image}
                   alt={fragrance.name}
@@ -60,40 +65,40 @@ export function ProductModal({
 
             <div className="flex flex-col justify-between p-6 sm:col-span-7 sm:p-8">
               <div>
-                <p className="text-[11px] font-semibold tracking-[0.16em] text-[#A87628] uppercase">
+                <p className="text-xs font-semibold text-ochre uppercase">
                   {fragrance.brand}
                 </p>
-                <h3 className="mt-1 font-serif text-3xl font-medium text-[#1C1A17]">
+                <h3 className="mt-1 font-display text-3xl font-bold text-ink">
                   {fragrance.name}
                 </h3>
-                <p className="mt-1 text-xs text-[#756D63]">
+                <p className="mt-1 text-xs text-muted">
                   {fragrance.concentration} • {fragrance.volume}
                 </p>
-                <p className="mt-3 text-lg font-semibold text-[#1C1A17]">
+                <p className="mt-3 text-lg font-semibold text-ink">
                   {formatNpr(fragrance.priceNpr)}
                 </p>
 
-                <p className="mt-3 text-[12.5px] leading-relaxed text-[#575047]">
+                <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
                   {fragrance.description}
                 </p>
 
                 {/* Scent Pyramid */}
-                <div className="mt-5 space-y-2 border-t border-[#E6DDD0] pt-4 text-[11.5px]">
+                <div className="mt-5 space-y-2 border-t border-line pt-4 text-xs">
                   <p>
-                    <span className="font-semibold text-[#1C1A17]">Top:</span>{' '}
-                    <span className="text-[#5C554C]">
+                    <span className="font-semibold text-ink">Top:</span>{' '}
+                    <span className="text-muted">
                       {fragrance.pyramid.top.join(', ')}
                     </span>
                   </p>
                   <p>
-                    <span className="font-semibold text-[#1C1A17]">Heart:</span>{' '}
-                    <span className="text-[#5C554C]">
+                    <span className="font-semibold text-ink">Heart:</span>{' '}
+                    <span className="text-muted">
                       {fragrance.pyramid.heart.join(', ')}
                     </span>
                   </p>
                   <p>
-                    <span className="font-semibold text-[#1C1A17]">Base:</span>{' '}
-                    <span className="text-[#5C554C]">
+                    <span className="font-semibold text-ink">Base:</span>{' '}
+                    <span className="text-muted">
                       {fragrance.pyramid.base.join(', ')}
                     </span>
                   </p>
@@ -101,7 +106,7 @@ export function ProductModal({
 
                 <div className="mt-5 grid grid-cols-4 gap-2">
                   {fragrance.notes.slice(0, 4).map((note) => (
-                    <ScentNoteBadge key={note.name} note={note} compact />
+                    <ScentNoteBadge key={note.name} note={note} />
                   ))}
                 </div>
               </div>
@@ -112,10 +117,10 @@ export function ProductModal({
                   onAddToBag(fragrance);
                   onClose();
                 }}
-                className="mt-6 flex w-full items-center justify-center gap-2 bg-[#171614] py-3 text-[11px] font-semibold tracking-[0.18em] text-white uppercase transition hover:bg-[#8F6523]"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-action py-3 text-xs font-semibold text-action-text uppercase transition hover:bg-action-hover"
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
-                <span>Add to Bag</span>
+                <span>Add to collection</span>
               </button>
             </div>
           </motion.div>

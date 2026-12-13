@@ -1,133 +1,102 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { FlaskRound } from 'lucide-react';
 import { useState } from 'react';
 import { FRAGRANCE_FAMILIES } from '../data/fragrances';
 import type { FragranceFamilyId } from '../types/fragrance';
-import { Reveal } from './Reveal';
-import { ScentNoteBadge } from './ScentNoteBadge';
+import { ArrowButtons } from './fx/ArrowButtons';
+import { ChevronOpen } from './fx/ChevronOpen';
+import { SmartImage } from './fx/SmartImage';
+import { TextReveal } from './fx/TextReveal';
+import { NoteRow } from './ScentNoteBadge';
 
 interface FragranceFamilySpotlightProps {
   onExploreFamily: (family: FragranceFamilyId) => void;
 }
 
+const SLIDE_WIDTH = 'min(885px, calc(100vw - 40px))';
+const SLIDE_GAP = 30;
+
+const PHOTO_POSITION = { left: 'object-left', right: 'object-right' };
+
 export function FragranceFamilySpotlight({
   onExploreFamily,
 }: FragranceFamilySpotlightProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeSlide = FRAGRANCE_FAMILIES[activeIndex];
-
-  const handleNext = () =>
-    setActiveIndex((prev) => (prev + 1) % FRAGRANCE_FAMILIES.length);
-  const handlePrev = () =>
-    setActiveIndex(
-      (prev) => (prev - 1 + FRAGRANCE_FAMILIES.length) % FRAGRANCE_FAMILIES.length,
-    );
+  // Opens on the second slide so a neighbour shows on both sides.
+  const [activeIndex, setActiveIndex] = useState(1);
 
   return (
-    <section
-      id="fragrance-family"
-      className="bg-white py-10 sm:py-16"
-    >
-      <div className="mx-auto max-w-5xl px-4 sm:px-8">
-        <Reveal>
-          <div className="relative overflow-hidden bg-[#12110F] shadow-[0_24px_60px_rgba(18,16,12,0.16)]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeSlide.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.45, ease: 'easeInOut' }}
-                className="relative grid min-h-[380px] grid-cols-1 md:grid-cols-12"
-              >
-                {/* Left / Background Editorial Image */}
-                <div className="relative h-64 md:col-span-7 md:h-[420px]">
-                  <img
-                    src={activeSlide.image}
-                    alt={`${activeSlide.title} fragrance family`}
-                    className="h-full w-full object-cover object-center"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-black/45" />
-                </div>
+    <section id="fragrance-family" className="on-light overflow-x-clip bg-blush py-12">
+      <div className="page-shell flex items-end justify-between gap-4">
+        <div>
+          <p className="flex items-center gap-1.5 text-[15px] font-medium text-muted">
+            <FlaskRound className="h-4 w-4" aria-hidden="true" />
+            Botanical Study
+          </p>
+          <h2 className="mt-1.5 font-display text-[26px] leading-tight font-bold text-ink sm:text-[30px]">
+            <TextReveal lines={['Fragrance Family']} />
+          </h2>
+        </div>
+        <ArrowButtons
+          label="fragrance family"
+          canPrev={activeIndex > 0}
+          canNext={activeIndex < FRAGRANCE_FAMILIES.length - 1}
+          onPrev={() => setActiveIndex((idx) => Math.max(0, idx - 1))}
+          onNext={() =>
+            setActiveIndex((idx) => Math.min(FRAGRANCE_FAMILIES.length - 1, idx + 1))
+          }
+        />
+      </div>
 
-                {/* Right Editorial Floating Card */}
-                <div className="flex items-center justify-center bg-[#181512] p-5 md:col-span-5 md:bg-transparent md:p-0">
-                  <motion.div
-                    initial={{ opacity: 0, x: 18 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.45, delay: 0.08 }}
-                    className="relative z-10 w-full bg-[#FAF6EF] p-6 shadow-[0_18px_40px_rgba(0,0,0,0.22)] sm:p-8 md:-ml-16 md:mr-8"
-                  >
-                    <p className="text-[10px] font-semibold tracking-[0.22em] text-[#9E7537] uppercase">
-                      {activeSlide.label}
-                    </p>
-                    <h2 className="mt-1 font-serif text-3xl font-semibold tracking-wide text-[#1C1A17]">
-                      {activeSlide.title}
-                    </h2>
-
-                    {/* 6 Notes */}
-                    <div className="mt-4 grid grid-cols-6 gap-1.5">
-                      {activeSlide.notes.map((note) => (
-                        <ScentNoteBadge key={note.name} note={note} compact />
-                      ))}
-                    </div>
-
-                    <p className="mt-4 text-[12.5px] leading-relaxed text-[#575047]">
-                      {activeSlide.description}
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => onExploreFamily(activeSlide.id)}
-                      className="mt-5 inline-flex items-center justify-center bg-[#171614] px-6 py-2.5 text-[10.5px] font-semibold tracking-[0.18em] text-white uppercase transition-colors hover:bg-[#8F6523]"
-                    >
-                      {activeSlide.ctaLabel}
-                    </button>
-                  </motion.div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Carousel Controls + Pagination Dots */}
-            <div className="absolute right-0 bottom-3 left-0 z-20 flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Previous fragrance family"
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-black/45 text-white/80 backdrop-blur-sm transition hover:bg-black/75 hover:text-white"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </button>
-
-              <div className="flex items-center gap-1.5">
-                {FRAGRANCE_FAMILIES.map((family, idx) => (
-                  <button
-                    key={family.id}
-                    type="button"
-                    aria-label={`Show ${family.title} family`}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      idx === activeIndex
-                        ? 'w-5 bg-[#D9B063]'
-                        : 'w-1.5 bg-white/50 hover:bg-white/80'
-                    }`}
-                  />
-                ))}
+      <div
+        className="mt-8 flex transition-transform duration-700 ease-out-soft motion-reduce:transition-none"
+        style={{
+          gap: SLIDE_GAP,
+          transform: `translateX(calc(50% - ${activeIndex + 0.5} * ${SLIDE_WIDTH} - ${
+            activeIndex * SLIDE_GAP
+          }px))`,
+        }}
+      >
+        {FRAGRANCE_FAMILIES.map((family, idx) => {
+          const isActive = idx === activeIndex;
+          return (
+            // Faded as one group, so the card never shows the photo through it.
+            <article
+              key={family.id}
+              inert={!isActive}
+              className={`isolate flex shrink-0 flex-col-reverse items-center justify-end transition-opacity duration-700 md:flex-row md:justify-start ${
+                isActive ? 'opacity-100' : 'opacity-30'
+              }`}
+              style={{ width: SLIDE_WIDTH }}
+            >
+              <div className="on-light relative z-10 -mt-10 w-[calc(100%-32px)] rounded-[26px] bg-well p-6 shadow-card md:mt-0 md:-mr-[15px] md:flex md:min-h-[331px] md:w-[450px] md:shrink-0 md:flex-col md:justify-center md:rounded-r-none md:shadow-none">
+                <h3 className="font-display text-[22px] leading-tight font-semibold text-ink uppercase underline decoration-1 underline-offset-4">
+                  {family.title} profile
+                </h3>
+                <p className="mt-2.5 text-[13px] leading-[17px] font-medium text-ink">
+                  {family.description}
+                </p>
+                <NoteRow notes={family.notes} className="mt-5 flex-wrap max-sm:gap-2.5 max-sm:[&>li]:h-9 max-sm:[&>li]:w-9" />
+                <button
+                  type="button"
+                  onClick={() => onExploreFamily(family.id)}
+                  className="cta mt-[18px] inline-flex h-[39px] items-center gap-2 self-start rounded-md bg-action px-5 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover md:px-[26px]"
+                >
+                  Explore {family.title} family
+                  <ChevronOpen />
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Next fragrance family"
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-black/45 text-white/80 backdrop-blur-sm transition hover:bg-black/75 hover:text-white"
-              >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        </Reveal>
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-[26px] md:aspect-auto md:h-[442px] md:w-auto md:min-w-0 md:flex-1 md:rounded-l-none">
+                <SmartImage
+                  src={family.image}
+                  alt={`${family.title} ingredients`}
+                  className={`object-cover ${
+                    family.imagePosition ? PHOTO_POSITION[family.imagePosition] : ''
+                  }`}
+                />
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
 }
-

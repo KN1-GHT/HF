@@ -54,15 +54,14 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     brand: 'HERETIC PARFUM',
     name: 'Nosferatu',
     concentration: 'Eau de Parfum',
-    volume: '50 ml',
+    volume: '30 ml',
     priceNpr: 24500,
-    image: publicImage('bottle-noir.jpg'),
-    badge: 'LIMITED',
+    image: publicImage('figma/products/nosferatu.webp'),
     notes: [
-      { name: 'Lilac', color: '#E6DDF0', accent: '#7E57A3', kind: 'floral' },
-      { name: 'Ambergris', color: '#F3E5CE', accent: '#B07D3C', kind: 'resin' },
-      { name: 'Oud', color: '#E9DCCB', accent: '#6E4726', kind: 'wood' },
-      { name: 'Vetiver', color: '#E2ECDC', accent: '#4C7A42', kind: 'herb' },
+      { name: 'Lilac', kind: 'floral' },
+      { name: 'Ambergris', kind: 'resin' },
+      { name: 'Oud', kind: 'wood' },
+      { name: 'Vetiver', kind: 'herb' },
     ],
     pyramid: {
       top: ['Rain Petrichor', 'Pink Pepper', 'Violet Leaf'],
@@ -70,10 +69,81 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
       base: ['Vegan Ambergris', 'Smoked Oud', 'Haitian Vetiver'],
     },
     description:
-      'Damp stone, midnight lilac, and botanical smoke sculpted in small apothecary batches.',
-    categories: ['everything', 'niche', 'signature'],
+      'Damp stone, midnight lilac, and botanical smoke sculpted in small apothecary batches, bottled by hand to linger on the skin long after dusk.',
+    categories: ['best-sellers', 'unisex'],
     family: 'woody',
-    featuredSpring: true,
+  },
+  {
+    id: 'tom-ford-oud-wood',
+    brand: 'TOM FORD',
+    name: 'Oud Wood',
+    concentration: 'Eau de Parfum',
+    volume: '30 ml',
+    priceNpr: 18790,
+    image: publicImage('figma/products/oud-wood.webp'),
+    notes: [
+      { name: 'Oud', kind: 'wood' },
+      { name: 'Cardamom', kind: 'spice' },
+      { name: 'Sandalwood', kind: 'wood' },
+      { name: 'Amber', kind: 'resin' },
+    ],
+    pyramid: {
+      top: ['Rosewood', 'Cardamom', 'Chinese Pepper'],
+      heart: ['Oud Wood', 'Sandalwood', 'Vetiver'],
+      base: ['Tonka Bean', 'Vanilla', 'Amber'],
+    },
+    description:
+      'Rare oud wood, sandalwood, and Chinese pepper smoulder together, softened by warm tonka bean and amber.',
+    categories: ['best-sellers', 'unisex'],
+    family: 'woody',
+  },
+  {
+    id: 'le-labo-santal-33',
+    brand: 'LE LABO',
+    name: 'Santal 33',
+    concentration: 'Eau de Parfum',
+    volume: '30 ml',
+    priceNpr: 32580,
+    image: publicImage('figma/products/santal-33.webp'),
+    notes: [
+      { name: 'Sandalwood', kind: 'wood' },
+      { name: 'Cardamom', kind: 'spice' },
+      { name: 'Iris', kind: 'floral' },
+      { name: 'Cedar', kind: 'wood' },
+    ],
+    pyramid: {
+      top: ['Cardamom', 'Violet'],
+      heart: ['Iris', 'Papyrus', 'Ambrox'],
+      base: ['Australian Sandalwood', 'Virginia Cedar', 'Leather'],
+    },
+    description:
+      'Inspired by the rugged spirit of the American West, Santal 33 pairs dry Australian sandalwood and Virginia cedar with crisp cardamom, iris, and violet.',
+    categories: ['best-sellers', 'unisex'],
+    family: 'woody',
+  },
+  {
+    id: 'amouage-interlude-man',
+    brand: 'AMOUAGE',
+    name: 'Interlude Man',
+    concentration: 'Eau de Parfum',
+    volume: '30 ml',
+    priceNpr: 5500,
+    image: publicImage('figma/products/interlude.webp'),
+    notes: [
+      { name: 'Oregano', kind: 'herb' },
+      { name: 'Pimento', kind: 'spice' },
+      { name: 'Frankincense', kind: 'resin' },
+      { name: 'Agarwood', kind: 'wood' },
+    ],
+    pyramid: {
+      top: ['Oregano', 'Pimento Berry', 'Bergamot'],
+      heart: ['Frankincense', 'Opoponax', 'Amber'],
+      base: ['Leather', 'Agarwood', 'Patchouli', 'Sandalwood'],
+    },
+    description:
+      'An opulent storm of spice and sacred resin, Interlude Man layers fiery oregano and pimento berry over dense clouds of frankincense, opoponax, and amber.',
+    categories: ['best-sellers', 'masculine'],
+    family: 'amber',
   },
   {
     id: 'maison-crivelli-hibiscus',
@@ -83,12 +153,11 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     volume: '50 ml',
     priceNpr: 32000,
     image: publicImage('bottle-amber-gold.jpg'),
-    badge: 'NEW',
     notes: [
-      { name: 'Pimento', color: '#F8DFD8', accent: '#B5382C', kind: 'spice' },
-      { name: 'Patchouli', color: '#E4ECD9', accent: '#4F6F3A', kind: 'herb' },
-      { name: 'Vanilla', color: '#FBF1D4', accent: '#C6922B', kind: 'resin' },
-      { name: 'Iris', color: '#E8E2F4', accent: '#6852A3', kind: 'floral' },
+      { name: 'Pimento', kind: 'spice' },
+      { name: 'Patchouli', kind: 'herb' },
+      { name: 'Vanilla', kind: 'resin' },
+      { name: 'Iris', kind: 'floral' },
     ],
     pyramid: {
       top: ['Pimento Berry', 'Clove Bud', 'Bergamot'],
@@ -97,9 +166,8 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     },
     description:
       'Glowing spiced rose and molten benzoin layered over creamy dark patchouli.',
-    categories: ['everything', 'new-arrivals', 'niche'],
+    categories: ['new-arrivals', 'unisex'],
     family: 'amber',
-    featuredSpring: true,
   },
   {
     id: 'thameen-carved-mist',
@@ -109,12 +177,11 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     volume: '50 ml',
     priceNpr: 28900,
     image: publicImage('bottle-azure.jpg'),
-    badge: 'NEW',
     notes: [
-      { name: 'Neroli', color: '#DCE8F5', accent: '#2C5C8F', kind: 'marine' },
-      { name: 'Bergamot', color: '#D8F0F0', accent: '#227C85', kind: 'citrus' },
-      { name: 'Juniper', color: '#E2EBDF', accent: '#456B45', kind: 'herb' },
-      { name: 'Cedar', color: '#EAE2DA', accent: '#5D4838', kind: 'wood' },
+      { name: 'Neroli', kind: 'marine' },
+      { name: 'Bergamot', kind: 'citrus' },
+      { name: 'Juniper', kind: 'herb' },
+      { name: 'Cedar', kind: 'wood' },
     ],
     pyramid: {
       top: ['Calabrian Bergamot', 'Bitter Neroli', 'Lemon Zest'],
@@ -123,9 +190,8 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     },
     description:
       'Crisp citrus mist and mountain juniper echoing crisp Himalayan morning air.',
-    categories: ['everything', 'new-arrivals', 'niche'],
+    categories: ['new-arrivals', 'unisex'],
     family: 'citrus',
-    featuredSpring: true,
   },
   {
     id: 'heretic-dirty-hinoki',
@@ -136,10 +202,10 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     priceNpr: 22800,
     image: publicImage('bottle-noir.jpg'),
     notes: [
-      { name: 'Cypress', color: '#E2ECDC', accent: '#4C7A42', kind: 'herb' },
-      { name: 'Nutmeg', color: '#F3E5CE', accent: '#A66E2E', kind: 'spice' },
-      { name: 'Thyme', color: '#EFE6D2', accent: '#8B6E3B', kind: 'herb' },
-      { name: 'Hinoki', color: '#E9DCCB', accent: '#6E4726', kind: 'wood' },
+      { name: 'Cypress', kind: 'herb' },
+      { name: 'Nutmeg', kind: 'spice' },
+      { name: 'Thyme', kind: 'herb' },
+      { name: 'Hinoki', kind: 'wood' },
     ],
     pyramid: {
       top: ['Japanese Cedar', 'Lemon Peel', 'Pine Needle'],
@@ -148,9 +214,8 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     },
     description:
       'Sacred temple woods and crushed pine needles steeped in warm resinous incense.',
-    categories: ['everything', 'best-sellers', 'niche'],
+    categories: ['unisex'],
     family: 'woody',
-    featuredSpring: true,
   },
   {
     id: 'harmonist-sun-force',
@@ -160,12 +225,11 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     volume: '50 ml',
     priceNpr: 31500,
     image: publicImage('bottle-amber-gold.jpg'),
-    badge: 'NEW',
     notes: [
-      { name: 'Saffron', color: '#F8DFD8', accent: '#B5382C', kind: 'spice' },
-      { name: 'Cardamom', color: '#E4ECD9', accent: '#4F6F3A', kind: 'spice' },
-      { name: 'Pomelo', color: '#FBF1D4', accent: '#D09B26', kind: 'citrus' },
-      { name: 'Vetiver', color: '#E8E2F4', accent: '#6852A3', kind: 'herb' },
+      { name: 'Saffron', kind: 'spice' },
+      { name: 'Cardamom', kind: 'spice' },
+      { name: 'Pomelo', kind: 'citrus' },
+      { name: 'Vetiver', kind: 'herb' },
     ],
     pyramid: {
       top: ['Pink Pomelo', 'Bulgarian Rose', 'Hawaiian Saffron'],
@@ -174,13 +238,108 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     },
     description:
       'Radiant golden citrus wrapped in Himalayan saffron, cardamom, and sandalwood.',
-    categories: ['everything', 'new-arrivals', 'signature'],
+    categories: ['new-arrivals', 'unisex'],
     family: 'citrus',
-    featuredSpring: true,
   },
 ];
 
 export const CURATED_ESSENTIALS: Fragrance[] = [
+  {
+    id: 'mfk-baccarat-rouge-540',
+    brand: 'MAISON FRANCIS KURKDJIAN',
+    name: 'Baccarat Rouge 540',
+    concentration: 'Eau de Parfum',
+    volume: '30 ml',
+    priceNpr: 24500,
+    image: publicImage('figma/products/baccarat-rouge-540.webp'),
+    notes: [
+      { name: 'Saffron', kind: 'spice' },
+      { name: 'Jasmine', kind: 'floral' },
+      { name: 'Amberwood', kind: 'resin' },
+      { name: 'Cedar', kind: 'wood' },
+    ],
+    pyramid: {
+      top: ['Saffron', 'Jasmine'],
+      heart: ['Amberwood', 'Ambergris'],
+      base: ['Fir Resin', 'Cedar'],
+    },
+    description:
+      'Luminous and weightless yet remarkably tenacious, Baccarat Rouge 540 weaves delicate saffron threads and airy jasmine into a glowing amberwood trail.',
+    categories: ['best-sellers', 'unisex'],
+    family: 'amber',
+  },
+  {
+    id: 'pdm-layton',
+    brand: 'PARFUMS DE MARLY',
+    name: 'Layton',
+    concentration: 'Eau de Parfum',
+    volume: '30 ml',
+    priceNpr: 18790,
+    image: publicImage('figma/products/layton.webp'),
+    notes: [
+      { name: 'Green Apple', kind: 'fruit' },
+      { name: 'Lavender', kind: 'floral' },
+      { name: 'Cardamom', kind: 'spice' },
+      { name: 'Vanilla', kind: 'resin' },
+    ],
+    pyramid: {
+      top: ['Green Apple', 'Lavender', 'Bergamot', 'Mandarin'],
+      heart: ['Geranium', 'Violet', 'Jasmine'],
+      base: ['Vanilla', 'Cardamom', 'Sandalwood', 'Pepper'],
+    },
+    description:
+      'Aristocratic warmth meets vibrant freshness in Layton, where crisp green apple and aromatic lavender give way to a spiced heart of cardamom and vanilla.',
+    categories: ['best-sellers', 'masculine'],
+    family: 'aromatic',
+  },
+  {
+    id: 'margiela-by-the-fireplace',
+    brand: 'MAISON MARGIELA',
+    name: 'By the Fireplace',
+    concentration: 'Eau de Toilette',
+    volume: '30 ml',
+    priceNpr: 32580,
+    image: publicImage('figma/products/by-the-fireplace.webp'),
+    notes: [
+      { name: 'Clove', kind: 'spice' },
+      { name: 'Guaiac', kind: 'wood' },
+      { name: 'Chestnut', kind: 'fruit' },
+      { name: 'Vanilla', kind: 'resin' },
+    ],
+    pyramid: {
+      top: ['Clove Oil', 'Pink Pepper', 'Orange Blossom'],
+      heart: ['Chestnut', 'Guaiac Wood', 'Juniper'],
+      base: ['Vanilla', 'Peru Balsam', 'Cashmeran'],
+    },
+    description:
+      'Evoking the comfort of a crackling hearth on a freezing winter evening, By the Fireplace blends spicy clove oil and smoky guaiac wood with the sweetness of chestnut.',
+    categories: ['best-sellers', 'unisex'],
+    family: 'woody',
+  },
+  {
+    id: 'kilian-angels-share',
+    brand: 'KILIAN PARIS',
+    name: 'Angels\' Share',
+    concentration: 'Eau de Parfum',
+    volume: '30 ml',
+    priceNpr: 5500,
+    image: publicImage('figma/products/angels-share.webp'),
+    notes: [
+      { name: 'Cognac', kind: 'resin' },
+      { name: 'Cinnamon', kind: 'spice' },
+      { name: 'Oak', kind: 'wood' },
+      { name: 'Praline', kind: 'fruit' },
+    ],
+    pyramid: {
+      top: ['Cognac'],
+      heart: ['Cinnamon', 'Tonka Bean', 'Oak'],
+      base: ['Praline', 'Vanilla', 'Sandalwood'],
+    },
+    description:
+      'Inspired by eighth-generation cognac heritage, Angels\' Share opens with the rich, boozy warmth of oak-aged cognac essence infused with cinnamon and tonka bean.',
+    categories: ['best-sellers', 'unisex'],
+    family: 'amber',
+  },
   {
     id: 'versace-bright-crystal',
     brand: 'VERSACE',
@@ -190,10 +349,10 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     priceNpr: 14800,
     image: publicImage('bottle-crystal-pink.jpg'),
     notes: [
-      { name: 'Yuzu', color: '#F2DCE0', accent: '#A8485C', kind: 'fruit' },
-      { name: 'Peony', color: '#F7DFEC', accent: '#BF4E82', kind: 'floral' },
-      { name: 'Pomegranate', color: '#F6E5CF', accent: '#BC772B', kind: 'fruit' },
-      { name: 'Magnolia', color: '#F4DFEA', accent: '#9E4C7C', kind: 'floral' },
+      { name: 'Yuzu', kind: 'fruit' },
+      { name: 'Peony', kind: 'floral' },
+      { name: 'Pomegranate', kind: 'fruit' },
+      { name: 'Magnolia', kind: 'floral' },
     ],
     pyramid: {
       top: ['Iced Yuzu', 'Pomegranate', 'Water Accord'],
@@ -202,7 +361,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     },
     description:
       'Luminous frosted yuzu and velvety pink peony for effortless daytime radiance.',
-    categories: ['everything', 'best-sellers', 'signature'],
+    categories: ['feminine'],
     family: 'floral',
   },
   {
@@ -213,12 +372,11 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     volume: '50 ml',
     priceNpr: 34500,
     image: publicImage('bottle-amber-gold.jpg'),
-    badge: 'NEW',
     notes: [
-      { name: 'Jasmine', color: '#F3EFEA', accent: '#8F8272', kind: 'floral' },
-      { name: 'Saffron', color: '#EAE6E1', accent: '#5D534B', kind: 'spice' },
-      { name: 'Passionfruit', color: '#F8E7CE', accent: '#C67B27', kind: 'fruit' },
-      { name: 'Oud', color: '#EFE0CA', accent: '#7D5426', kind: 'wood' },
+      { name: 'Jasmine', kind: 'floral' },
+      { name: 'Saffron', kind: 'spice' },
+      { name: 'Passionfruit', kind: 'fruit' },
+      { name: 'Oud', kind: 'wood' },
     ],
     pyramid: {
       top: ['Passionfruit', 'Turkish Rose', 'Saffron'],
@@ -227,7 +385,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     },
     description:
       'Vibrant tropical passionfruit colliding with deep smoky oud and dark leather.',
-    categories: ['everything', 'new-arrivals', 'niche'],
+    categories: ['new-arrivals', 'unisex'],
     family: 'amber',
   },
   {
@@ -238,12 +396,11 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     volume: '90 ml',
     priceNpr: 38900,
     image: publicImage('bottle-midnight-oud.jpg'),
-    badge: 'NEW',
     notes: [
-      { name: 'Lavender', color: '#ECE8F3', accent: '#6B5997', kind: 'floral' },
-      { name: 'Fir Balsam', color: '#E4EDE2', accent: '#487444', kind: 'herb' },
-      { name: 'Bergamot', color: '#FBF0D3', accent: '#C69023', kind: 'citrus' },
-      { name: 'Oud', color: '#F6DDD9', accent: '#9B3438', kind: 'wood' },
+      { name: 'Lavender', kind: 'floral' },
+      { name: 'Fir Balsam', kind: 'herb' },
+      { name: 'Bergamot', kind: 'citrus' },
+      { name: 'Oud', kind: 'wood' },
     ],
     pyramid: {
       top: ['Calabrian Bergamot', 'Highland Lavender'],
@@ -252,7 +409,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     },
     description:
       'Magnetic balsamic fir and crisp bergamot anchored by commanding natural oud.',
-    categories: ['everything', 'new-arrivals', 'niche', 'signature'],
+    categories: ['new-arrivals', 'unisex'],
     family: 'aromatic',
   },
   {
@@ -264,10 +421,10 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     priceNpr: 29500,
     image: publicImage('bottle-azure.jpg'),
     notes: [
-      { name: 'Juniper', color: '#E7ECE4', accent: '#56724D', kind: 'herb' },
-      { name: 'Incense', color: '#EFE6D8', accent: '#8F714A', kind: 'resin' },
-      { name: 'Orris', color: '#EBEBF2', accent: '#656995', kind: 'floral' },
-      { name: 'Pine', color: '#E2E9F5', accent: '#3F5D99', kind: 'wood' },
+      { name: 'Juniper', kind: 'herb' },
+      { name: 'Incense', kind: 'resin' },
+      { name: 'Orris', kind: 'floral' },
+      { name: 'Pine', kind: 'wood' },
     ],
     pyramid: {
       top: ['Bergamot', 'Juniper Berries', 'Pepper'],
@@ -276,7 +433,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     },
     description:
       'Fresh earth, pine needles, and luminous incense over creamy sandalwood.',
-    categories: ['everything', 'best-sellers', 'signature'],
+    categories: ['unisex'],
     family: 'woody',
   },
   {
@@ -287,12 +444,11 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     volume: '90 ml',
     priceNpr: 18400,
     image: publicImage('bottle-amber-gold.jpg'),
-    badge: 'BESTSELLER',
     notes: [
-      { name: 'Mandora', color: '#F9E1DD', accent: '#B83D32', kind: 'citrus' },
-      { name: 'Amber', color: '#F3E5D5', accent: '#9B6532', kind: 'resin' },
-      { name: 'Rose', color: '#F6DFE6', accent: '#AC3657', kind: 'floral' },
-      { name: 'Patchouli', color: '#EAE5DF', accent: '#625245', kind: 'herb' },
+      { name: 'Mandora', kind: 'citrus' },
+      { name: 'Amber', kind: 'resin' },
+      { name: 'Rose', kind: 'floral' },
+      { name: 'Patchouli', kind: 'herb' },
     ],
     pyramid: {
       top: ['Mandora', 'Pink Pepper', 'Bergamot'],
@@ -301,7 +457,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     },
     description:
       'Golden citrus and velvet lilac warmed by rich patchouli and sensual amber.',
-    categories: ['everything', 'best-sellers', 'signature'],
+    categories: ['feminine'],
     family: 'floral',
   },
   {
@@ -313,10 +469,10 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     priceNpr: 21500,
     image: publicImage('bottle-rose-ribbon.jpg'),
     notes: [
-      { name: 'Iris', color: '#F4F1EC', accent: '#8E8374', kind: 'floral' },
-      { name: 'Lily', color: '#E9EFE4', accent: '#587948', kind: 'floral' },
-      { name: 'Apricot', color: '#F8ECD3', accent: '#B7882D', kind: 'fruit' },
-      { name: 'Musk', color: '#EFEAE5', accent: '#75685F', kind: 'resin' },
+      { name: 'Iris', kind: 'floral' },
+      { name: 'Lily', kind: 'floral' },
+      { name: 'Apricot', kind: 'fruit' },
+      { name: 'Musk', kind: 'resin' },
     ],
     pyramid: {
       top: ['Calabrian Bergamot', 'Sweet Pea'],
@@ -325,111 +481,109 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     },
     description:
       'A tender bouquet of freshly cut Damask roses, silk peony, and airy white musk.',
-    categories: ['everything', 'best-sellers', 'signature'],
+    categories: ['feminine'],
     family: 'floral',
   },
 ];
 
 export const FRAGRANCE_FAMILIES: FragranceFamilySlide[] = [
   {
-    id: 'citrus',
-    label: 'FRAGRANCE FAMILY',
-    title: 'CITRUS',
+    id: 'woody',
+    title: 'Woody',
     description:
-      'Bright, zesty, and uplifting. Citrus scents burst with crisp energy, pairing sunlit Mediterranean bergamot, bitter neroli, and yuzu peel with aromatic herbs for effortless clarity.',
-    ctaLabel: 'EXPLORE CITRUS',
-    image: publicImage('family-citrus.jpg'),
+      'Grounded, meditative, and richly textured. Himalayan cedar, sacred hinoki, smoked vetiver, and creamy sandalwood anchor compositions with timeless depth.',
+    image: publicImage('figma/family-woody.webp'),
     notes: [
-      { name: 'Bergamot', color: '#F9E6CD', accent: '#B76F25', kind: 'citrus' },
-      { name: 'Petitgrain', color: '#E3EEDB', accent: '#437338', kind: 'herb' },
-      { name: 'Yuzu', color: '#FBF0CB', accent: '#BA8B1E', kind: 'citrus' },
-      { name: 'Mandarin', color: '#FBE6D0', accent: '#C66B22', kind: 'citrus' },
-      { name: 'Lemon', color: '#FBF3CC', accent: '#AE9018', kind: 'citrus' },
-      { name: 'Lime', color: '#E4F1D7', accent: '#4B822D', kind: 'citrus' },
+      { name: 'Cedarwood', kind: 'wood' },
+      { name: 'Hinoki', kind: 'wood' },
+      { name: 'Vetiver', kind: 'herb' },
+      { name: 'Sandalwood', kind: 'wood' },
+      { name: 'Cypress', kind: 'herb' },
+      { name: 'Oud', kind: 'wood' },
     ],
   },
   {
-    id: 'woody',
-    label: 'FRAGRANCE FAMILY',
-    title: 'WOODY',
+    id: 'citrus',
+    title: 'Citrus',
     description:
-      'Grounded, meditative, and richly textured. Himalayan cedar, sacred hinoki, smoked vetiver, and creamy sandalwood anchor compositions with timeless depth.',
-    ctaLabel: 'EXPLORE WOODY',
-    image: publicImage('hero-spring.jpg'),
+      'Bright, zesty, and uplifting. Citrus scents burst with crisp energy, pairing sunlit Mediterranean bergamot, bitter neroli, and yuzu peel with aromatic herbs for effortless clarity.',
+    image: publicImage('figma/family-citrus.webp'),
     notes: [
-      { name: 'Cedarwood', color: '#EDE1D4', accent: '#7B4E2B', kind: 'wood' },
-      { name: 'Hinoki', color: '#E5EBDF', accent: '#4C6F41', kind: 'wood' },
-      { name: 'Vetiver', color: '#E2ECDC', accent: '#3F6E3C', kind: 'herb' },
-      { name: 'Sandalwood', color: '#F3E5CE', accent: '#9B6B32', kind: 'wood' },
-      { name: 'Cypress', color: '#E0ECE4', accent: '#3B6E52', kind: 'herb' },
-      { name: 'Oud', color: '#EAE0DC', accent: '#5D3D36', kind: 'wood' },
+      { name: 'Bergamot', kind: 'citrus' },
+      { name: 'Petitgrain', kind: 'herb' },
+      { name: 'Yuzu', kind: 'citrus' },
+      { name: 'Mandarin', kind: 'citrus' },
+      { name: 'Lemon', kind: 'citrus' },
+      { name: 'Lime', kind: 'citrus' },
     ],
   },
   {
     id: 'floral',
-    label: 'FRAGRANCE FAMILY',
-    title: 'FLORAL',
+    title: 'Floral',
     description:
       'Luminous, expressive, and endlessly nuanced. From dew-kissed Damask rose and night-blooming lilac to velvety iris butter and magnolia.',
-    ctaLabel: 'EXPLORE FLORAL',
     image: publicImage('hero-spring.jpg'),
+    imagePosition: 'right',
     notes: [
-      { name: 'Rose', color: '#F6DFE6', accent: '#AC3657', kind: 'floral' },
-      { name: 'Peony', color: '#F7DFEC', accent: '#BF4E82', kind: 'floral' },
-      { name: 'Iris', color: '#E8E2F4', accent: '#6852A3', kind: 'floral' },
-      { name: 'Jasmine', color: '#F5EFE8', accent: '#8E7D6A', kind: 'floral' },
-      { name: 'Lilac', color: '#EDE4F5', accent: '#7B54A4', kind: 'floral' },
-      { name: 'Neroli', color: '#FBF1D4', accent: '#C6922B', kind: 'floral' },
+      { name: 'Rose', kind: 'floral' },
+      { name: 'Peony', kind: 'floral' },
+      { name: 'Iris', kind: 'floral' },
+      { name: 'Jasmine', kind: 'floral' },
+      { name: 'Lilac', kind: 'floral' },
+      { name: 'Neroli', kind: 'floral' },
     ],
   },
   {
     id: 'amber',
-    label: 'FRAGRANCE FAMILY',
-    title: 'AMBER & OUD',
+    title: 'Amber & Oud',
     description:
       'Opulent, warm, and intoxicating. Molten benzoin, spiced Himalayan saffron, Madagascar vanilla, and resinous agarwood built for unforgettable sillage.',
-    ctaLabel: 'EXPLORE AMBER',
-    image: publicImage('family-citrus.jpg'),
+    image: publicImage('figma/products/baccarat-rouge-540.webp'),
     notes: [
-      { name: 'Saffron', color: '#F8DFD8', accent: '#B5382C', kind: 'spice' },
-      { name: 'Ambergris', color: '#F3E5CE', accent: '#B07D3C', kind: 'resin' },
-      { name: 'Oud', color: '#E9DCCB', accent: '#6E4726', kind: 'wood' },
-      { name: 'Vanilla', color: '#FBF1D4', accent: '#C6922B', kind: 'resin' },
-      { name: 'Labdanum', color: '#EFE0CA', accent: '#7D5426', kind: 'resin' },
-      { name: 'Cardamom', color: '#E4ECD9', accent: '#4F6F3A', kind: 'spice' },
+      { name: 'Saffron', kind: 'spice' },
+      { name: 'Ambergris', kind: 'resin' },
+      { name: 'Oud', kind: 'wood' },
+      { name: 'Vanilla', kind: 'resin' },
+      { name: 'Labdanum', kind: 'resin' },
+      { name: 'Cardamom', kind: 'spice' },
     ],
   },
   {
     id: 'aromatic',
-    label: 'FRAGRANCE FAMILY',
-    title: 'AROMATIC',
+    title: 'Aromatic',
     description:
       'Crisp, invigorating, and modern. Alpine lavender, crushed juniper berry, fir balsam, and wild thyme evoke high-altitude clarity.',
-    ctaLabel: 'EXPLORE AROMATIC',
     image: publicImage('hero-spring.jpg'),
+    imagePosition: 'left',
     notes: [
-      { name: 'Lavender', color: '#ECE8F3', accent: '#6B5997', kind: 'floral' },
-      { name: 'Juniper', color: '#E2EBDF', accent: '#456B45', kind: 'herb' },
-      { name: 'Thyme', color: '#EFE6D2', accent: '#8B6E3B', kind: 'herb' },
-      { name: 'Rosemary', color: '#E2ECDC', accent: '#4C7A42', kind: 'herb' },
-      { name: 'Fir Balsam', color: '#E4EDE2', accent: '#487444', kind: 'herb' },
-      { name: 'Sage', color: '#E5EDE7', accent: '#4B7058', kind: 'herb' },
+      { name: 'Lavender', kind: 'floral' },
+      { name: 'Juniper', kind: 'herb' },
+      { name: 'Thyme', kind: 'herb' },
+      { name: 'Rosemary', kind: 'herb' },
+      { name: 'Fir Balsam', kind: 'herb' },
+      { name: 'Sage', kind: 'herb' },
     ],
   },
 ];
 
 export const ESSENTIAL_TABS: { id: EssentialCategory; label: string }[] = [
-  { id: 'everything', label: 'EVERYTHING' },
-  { id: 'new-arrivals', label: 'NEW ARRIVALS' },
-  { id: 'best-sellers', label: 'BEST SELLERS' },
-  { id: 'signature', label: 'SIGNATURE' },
-  { id: 'niche', label: 'NICHE' },
+  { id: 'best-sellers', label: 'Best Sales' },
+  { id: 'new-arrivals', label: 'New Additions' },
+  { id: 'feminine', label: 'Top Feminine' },
+  { id: 'masculine', label: 'Top Masculine' },
+  { id: 'unisex', label: 'Top Unisex' },
+];
+
+/** Every fragrance, each listed once. */
+export const FULL_CATALOG: Fragrance[] = [
+  ...SPRING_HIGHLIGHTS,
+  ...CURATED_ESSENTIALS,
 ];
 
 export const MEMBER_TIERS: MemberTier[] = [
   {
     id: 'top-note',
-    levelLabel: 'LEVEL 1 COLLECTION',
+    levelLabel: 'Level 1 collection',
     name: 'The Explorer',
     subtitle: '0 – 1,000 points',
     isCurrent: true,
@@ -441,7 +595,7 @@ export const MEMBER_TIERS: MemberTier[] = [
   },
   {
     id: 'middle-note',
-    levelLabel: 'LEVEL 2 COLLECTION',
+    levelLabel: 'Level 2 collection',
     name: 'The Curator',
     subtitle: '1,001 – 3,500 points',
     perks: [
@@ -452,7 +606,7 @@ export const MEMBER_TIERS: MemberTier[] = [
   },
   {
     id: 'base-note',
-    levelLabel: 'LEVEL 3 COLLECTION',
+    levelLabel: 'Level 3 collection',
     name: 'The Connoisseur',
     subtitle: '3,501 – 7,500 points',
     perks: [
@@ -463,7 +617,7 @@ export const MEMBER_TIERS: MemberTier[] = [
   },
   {
     id: 'sillage',
-    levelLabel: 'LEVEL 4 COLLECTION',
+    levelLabel: 'Level 4 collection',
     name: 'The Inner Circle',
     subtitle: '7,501+ points',
     perks: [

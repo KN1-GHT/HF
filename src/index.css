@@ -1,38 +1,165 @@
 @import "tailwindcss";
 
+/*
+ * Navy theme, from the original Figma palette. Sections alternate between navy
+ * and light tints (blush, linen, cream). Text and button tokens default to the
+ * navy page; .on-light flips them for light surfaces, .on-dark flips them back.
+ */
 @theme {
-  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
+  --font-hero: "Italiana", Georgia, serif;
+  --font-hero-sans: "Jost", "Manrope", system-ui, sans-serif;
 
-  --color-cream: #FAF8F5;
-  --color-ivory: #F6F2EC;
-  --color-linen: #EFEAE1;
-  --color-navy: #0B192C;
-  --color-navy-deep: #071220;
-  --color-gold: #C49343;
-  --color-gold-light: #D9B063;
-  --color-gold-dark: #8F6523;
-  --color-ink: #1C1A17;
-  --color-muted: #6C655D;
+  /* Surfaces */
+  --color-navy: #0E1B29;
+  --color-navy-deep: #091420;
+  --color-raised: #182B3F;
+  --color-paper: #F7F3EA;
+  --color-well: #FDFBF7;
+  --color-linen: #F2EFE7;
+  --color-blush: #F3E8E3;
+
+  /* Fixed colours */
+  --color-white: #F8F5EF;
+  --color-night: #0E1B29;
+  --color-sand: #D4AE7A;
+  --color-sand-light: #E6CDA8;
+  --color-orchid: #E8CDE2;
+
+  /* Contextual colours, flipped by .on-light and .on-dark */
+  --color-ink: #F8F5EF;
+  --color-muted: #B7C2CD;
+  --color-faint: #93A2B1;
+  --color-ochre: #D4AE7A;
+  --color-line: #31465C;
+  --color-action: #F7F3EA;
+  --color-action-text: #0E1B29;
+  --color-action-hover: #D4AE7A;
+  --color-success: #7FC79B;
+  --color-danger: #F0A198;
+
+  --shadow-card: 0 14px 34px rgb(6 14 24 / 0.22);
+  --shadow-overlay: 0 18px 44px rgb(6 14 24 / 0.5);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
+  .on-light {
+    --color-ink: #0E1B29;
+    --color-muted: #4C5967;
+    --color-faint: #65717E;
+    --color-ochre: #7D5A0E;
+    --color-line: #E0D9CC;
+    --color-action: #0E1B29;
+    --color-action-text: #F8F5EF;
+    --color-action-hover: #25415F;
+    --color-success: #2C6A45;
+    --color-danger: #B3372B;
+  }
+
+  .on-dark {
+    --color-ink: #F8F5EF;
+    --color-muted: #B7C2CD;
+    --color-faint: #93A2B1;
+    --color-ochre: #D4AE7A;
+    --color-line: #31465C;
+    --color-action: #F7F3EA;
+    --color-action-text: #0E1B29;
+    --color-action-hover: #D4AE7A;
+    --color-success: #7FC79B;
+    --color-danger: #F0A198;
+  }
+
   html {
+    color-scheme: dark;
     font-family: var(--font-sans);
+    /* Manrope's 400 is too thin at our small sizes. */
+    font-weight: 500;
     color: var(--color-ink);
-    background-color: #FFFFFF;
+    background-color: var(--color-navy);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     margin: 0;
-    overflow-x: hidden;
+  }
+
+  button {
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  /* Visible on navy and on the light cards alike. */
+  :focus-visible {
+    outline: 2px solid #B27D2E;
+    outline-offset: 3px;
   }
 
   ::selection {
-    background-color: #EBD9B8;
-    color: #1C1A17;
+    background-color: var(--color-sand-light);
+    color: var(--color-night);
+  }
+
+  /* Codes must not confuse 0 with O. */
+  code,
+  kbd,
+  samp {
+    font-variant-numeric: slashed-zero;
+  }
+
+  /* Quote marks hang outside the text edge. */
+  blockquote {
+    text-indent: -0.45em;
+    hanging-punctuation: first last;
+  }
+
+  @supports (hanging-punctuation: first) {
+    blockquote {
+      text-indent: 0;
+    }
+  }
+}
+
+@utility page-shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 20px;
+
+  @media (width >= 40rem) {
+    padding-inline: 32px;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 60px;
+  }
+}
+
+/* Full-bleed scroller whose first card lines up with page-shell. */
+.bleed-track {
+  --gutter: 20px;
+  --inset: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter)));
+  padding-inline: var(--inset);
+  scroll-padding-inline: var(--inset);
+
+  @media (width >= 40rem) {
+    --gutter: 32px;
+  }
+
+  @media (width >= 64rem) {
+    --gutter: 60px;
   }
 }
 
@@ -45,23 +172,254 @@
   scrollbar-width: none;
 }
 
-.brand-marquee-track {
-  animation: brand-marquee 36s linear infinite;
+/* Hero: the stops follow an ease curve so the vignette has no visible edge. */
+.hero-backdrop {
+  background:
+    radial-gradient(
+      ellipse 62% 105% at 50% 50%,
+      rgb(14 27 41 / 0) 0%,
+      rgb(14 27 41 / 0) 38%,
+      rgb(14 27 41 / 0.04) 48%,
+      rgb(14 27 41 / 0.14) 58%,
+      rgb(14 27 41 / 0.32) 68%,
+      rgb(14 27 41 / 0.54) 78%,
+      rgb(14 27 41 / 0.76) 88%,
+      rgb(14 27 41 / 0.92) 96%,
+      rgb(14 27 41 / 1) 100%
+    ),
+    #25415F;
 }
 
-.brand-marquee:hover .brand-marquee-track,
-.brand-marquee:focus-within .brand-marquee-track {
+/* Blue light behind the signature bottle, so its black cap reads on navy. */
+.intro-glow {
+  background:
+    radial-gradient(
+      ellipse 46% 78% at 76% 46%,
+      rgb(62 104 148 / 0.62) 0%,
+      rgb(62 104 148 / 0.53) 18%,
+      rgb(62 104 148 / 0.34) 38%,
+      rgb(62 104 148 / 0.16) 58%,
+      rgb(62 104 148 / 0.04) 80%,
+      rgb(62 104 148 / 0) 100%
+    ),
+    var(--color-navy);
+}
+
+/* Highlighter: the colour runs a little past the words on both sides. */
+.highlight {
+  margin-inline: -0.2em;
+  padding: 0.08em 0.2em;
+  border-radius: 0.2em;
+  background: rgb(212 174 122 / 0.22);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Glare that follows the cursor on tilting cards. */
+.card-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.card-glare > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 420px;
+  height: 420px;
+  margin: -210px 0 0 -210px;
+  background: radial-gradient(
+    circle,
+    rgb(212 174 122 / 0.34) 0%,
+    rgb(212 174 122 / 0.27) 18%,
+    rgb(212 174 122 / 0.15) 36%,
+    rgb(212 174 122 / 0.05) 54%,
+    rgb(212 174 122 / 0) 70%
+  );
+}
+
+@media (hover: hover) {
+  .tilt-card:hover .card-glare {
+    opacity: 1;
+  }
+}
+
+/* Image placeholder: coloured light drifting around the edges of a soft panel. */
+.skeleton {
+  /* Skips the animation entirely while off-screen. */
+  content-visibility: auto;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--color-paper);
+  transition: opacity 500ms ease, filter 500ms ease;
+}
+
+.skeleton::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background:
+    radial-gradient(circle at 25% 30%, rgb(212 174 122 / 0.85), transparent 32%),
+    radial-gradient(circle at 75% 35%, rgb(232 205 226 / 0.95), transparent 32%),
+    radial-gradient(circle at 55% 78%, rgb(143 172 203 / 0.75), transparent 34%);
+  animation: skeleton-drift 3.2s linear infinite;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: inherit;
+  background: var(--color-well);
+  box-shadow: 0 0 14px 12px var(--color-well);
+}
+
+.skeleton-done {
+  opacity: 0;
+  filter: blur(8px);
+}
+
+.skeleton-done::before {
+  content: none;
+}
+
+@keyframes skeleton-drift {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.img-reveal {
+  opacity: 0;
+  filter: blur(10px);
+  transition: opacity 500ms ease, filter 500ms ease;
+}
+
+.img-reveal-done {
+  opacity: 1;
+  filter: none;
+}
+
+/* Soft-edged light sweeping through gold text. */
+.shimmer-text {
+  color: transparent;
+  background: linear-gradient(
+      100deg,
+      var(--color-sand) 0%,
+      var(--color-sand) 36%,
+      #DDBC8E 41%,
+      #F0DDC0 46%,
+      #FFF6E6 50%,
+      #F0DDC0 54%,
+      #DDBC8E 59%,
+      var(--color-sand) 64%,
+      var(--color-sand) 100%
+    )
+    100% 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer-sweep 4.5s ease-in-out infinite;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    background-position: 100% 0;
+  }
+  70%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* Chevron whose arms open up as the button is hovered. */
+.chevron line {
+  transform-box: view-box;
+  transform-origin: 15px 12px;
+  transition: transform 320ms var(--ease-out-soft);
+}
+
+.chevron {
+  transition: transform 320ms var(--ease-out-soft);
+}
+
+.cta:hover .chevron,
+.cta:focus-visible .chevron {
+  transform: translateX(3px);
+}
+
+.cta:hover .chevron line:first-child,
+.cta:focus-visible .chevron line:first-child {
+  transform: rotate(20deg);
+}
+
+.cta:hover .chevron line:last-child,
+.cta:focus-visible .chevron line:last-child {
+  transform: rotate(-20deg);
+}
+
+/* Brand strip: four identical sets, so moving by one set (25%) loops unseen. */
+.marquee {
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 36s linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+/* Keyboard focus pauses it too. Touch screens skip the hover rule, because a
+ * tap there would leave the strip stuck. */
+.marquee-offscreen .marquee-track,
+.marquee:has(:focus-visible) .marquee-track {
   animation-play-state: paused;
 }
 
-@keyframes brand-marquee {
-  to {
-    transform: translateX(-50%);
+@media (hover: hover) {
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-marquee-track {
+  /* No movement: one set, swiped by hand. */
+  .marquee {
+    overflow-x: auto;
+  }
+
+  .marquee-track {
+    margin-inline: auto;
     animation: none;
+  }
+
+  .marquee-copy {
+    display: none;
+  }
+
+
+  .skeleton::before,
+  .shimmer-text {
+    animation: none;
+  }
+
+  .chevron,
+  .chevron line,
+  .img-reveal,
+  .skeleton {
+    transition: none;
   }
 }

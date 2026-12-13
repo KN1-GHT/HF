@@ -107,8 +107,6 @@ export function useSectionScroll({
     });
     resizeObserver.observe(document.body);
 
-    lenis.on('scroll', updateActiveSection);
-
     let rafId = 0;
     const raf = (time: number) => {
       lenis.raf(time);

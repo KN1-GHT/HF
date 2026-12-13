@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, RotateCcw, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { CURATED_ESSENTIALS, SPRING_HIGHLIGHTS, formatNpr } from '../data/fragrances';
+import { FULL_CATALOG, formatNpr } from '../data/fragrances';
+import { useEscape } from '../hooks/useEscape';
 import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
 
@@ -55,19 +56,14 @@ export function ScentQuizModal({
   const [selectedFamily, setSelectedFamily] = useState<FragranceFamilyId>('citrus');
   const [selectedOccasion, setSelectedOccasion] = useState('signature');
 
-  const catalog = useMemo(() => {
-    const combined = [...SPRING_HIGHLIGHTS, ...CURATED_ESSENTIALS];
-    return combined.filter(
-      (item, idx, arr) => arr.findIndex((other) => other.id === item.id) === idx,
-    );
-  }, []);
+  useEscape(open, onClose);
 
   const recommendations = useMemo(() => {
-    const familyMatches = catalog.filter((item) => item.family === selectedFamily);
+    const familyMatches = FULL_CATALOG.filter((item) => item.family === selectedFamily);
     if (familyMatches.length >= 2) return familyMatches.slice(0, 2);
-    const extras = catalog.filter((item) => item.family !== selectedFamily);
+    const extras = FULL_CATALOG.filter((item) => item.family !== selectedFamily);
     return [...familyMatches, ...extras].slice(0, 2);
-  }, [catalog, selectedFamily]);
+  }, [selectedFamily]);
 
   const handleReset = () => {
     setStep(0);
@@ -82,7 +78,7 @@ export function ScentQuizModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-navy-deep/70"
           />
 
           <motion.div
@@ -93,23 +89,25 @@ export function ScentQuizModal({
             role="dialog"
             aria-modal="true"
             aria-label="Scent Concierge Quiz"
-            className="relative z-10 w-full max-w-2xl overflow-hidden border border-[#E6DDD0] bg-[#FAF8F5] shadow-2xl"
+            data-lenis-prevent
+            className="relative z-10 max-h-[calc(100svh-2rem)] w-full max-w-2xl overflow-y-auto rounded-xl border border-line bg-raised shadow-overlay"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#E6DDD0] bg-[#0B192C] px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-line bg-navy px-6 py-4 text-white">
               <div className="flex items-center gap-2.5">
-                <Sparkles className="h-4 w-4 text-[#D9B063]" />
+                <Sparkles className="h-4 w-4 text-sand" />
                 <div>
-                  <p className="text-[10px] font-semibold tracking-[0.2em] text-[#D9B063] uppercase">
+                  <p className="text-xs font-semibold text-sand uppercase">
                     Scent Concierge
                   </p>
-                  <h3 className="font-serif text-lg font-medium">
+                  <h3 className="font-display text-lg font-bold">
                     Find Your Signature Match
                   </h3>
                 </div>
               </div>
               <button
                 type="button"
+                autoFocus
                 onClick={onClose}
                 aria-label="Close scent quiz"
                 className="rounded-full p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white"
@@ -125,7 +123,7 @@ export function ScentQuizModal({
                   <div
                     key={idx}
                     className={`h-1 flex-1 transition-colors duration-300 ${
-                      idx <= step ? 'bg-[#8F6523]' : 'bg-[#E5DDD0]'
+                      idx <= step ? 'bg-ochre' : 'bg-line'
                     }`}
                   />
                 ))}
@@ -133,10 +131,10 @@ export function ScentQuizModal({
 
               {step === 0 && (
                 <div>
-                  <p className="text-[11px] font-semibold tracking-[0.18em] text-[#A87628] uppercase">
+                  <p className="text-xs font-semibold text-ochre uppercase">
                     Step 1 of 2
                   </p>
-                  <h4 className="mt-1 font-serif text-2xl text-[#1C1A17]">
+                  <h4 className="mt-1 font-display font-semibold text-2xl text-ink">
                     Which olfactory atmosphere draws you in?
                   </h4>
 
@@ -149,16 +147,16 @@ export function ScentQuizModal({
                           setSelectedFamily(option.id);
                           setStep(1);
                         }}
-                        className={`border p-4 text-left transition-all hover:border-[#8F6523] hover:bg-white ${
+                        className={`rounded-lg border p-4 text-left whitespace-normal transition-all hover:border-ochre hover:bg-white/10 ${
                           selectedFamily === option.id
-                            ? 'border-[#8F6523] bg-white shadow-sm'
-                            : 'border-[#E6DDD0] bg-white/60'
+                            ? 'border-ochre bg-white/10'
+                            : 'border-line bg-white/5'
                         }`}
                       >
-                        <p className="font-serif text-lg font-medium text-[#1C1A17]">
+                        <p className="font-display text-lg font-bold text-ink">
                           {option.title}
                         </p>
-                        <p className="mt-1 text-xs text-[#6B6359]">
+                        <p className="mt-1 text-xs text-muted">
                           {option.subtitle}
                         </p>
                       </button>
@@ -170,18 +168,18 @@ export function ScentQuizModal({
               {step === 1 && (
                 <div>
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-semibold tracking-[0.18em] text-[#A87628] uppercase">
+                    <p className="text-xs font-semibold text-ochre uppercase">
                       Step 2 of 2
                     </p>
                     <button
                       type="button"
                       onClick={() => setStep(0)}
-                      className="inline-flex items-center gap-1 text-xs text-[#6B6359] hover:text-[#1C1A17]"
+                      className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" /> Back
                     </button>
                   </div>
-                  <h4 className="mt-1 font-serif text-2xl text-[#1C1A17]">
+                  <h4 className="mt-1 font-display font-semibold text-2xl text-ink">
                     When will you wear this fragrance most?
                   </h4>
 
@@ -194,17 +192,17 @@ export function ScentQuizModal({
                           setSelectedOccasion(option.id);
                           setStep(2);
                         }}
-                        className={`flex w-full items-center justify-between border p-4 text-left transition-all hover:border-[#8F6523] hover:bg-white ${
+                        className={`flex w-full items-center justify-between rounded-lg border p-4 text-left whitespace-normal transition-all hover:border-ochre hover:bg-white/10 ${
                           selectedOccasion === option.id
-                            ? 'border-[#8F6523] bg-white shadow-sm'
-                            : 'border-[#E6DDD0] bg-white/60'
+                            ? 'border-ochre bg-white/10'
+                            : 'border-line bg-white/5'
                         }`}
                       >
                         <div>
-                          <p className="font-serif text-lg font-medium text-[#1C1A17]">
+                          <p className="font-display text-lg font-bold text-ink">
                             {option.title}
                           </p>
-                          <p className="mt-0.5 text-xs text-[#6B6359]">
+                          <p className="mt-0.5 text-xs text-muted">
                             {option.subtitle}
                           </p>
                         </div>
@@ -218,17 +216,17 @@ export function ScentQuizModal({
                 <div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[11px] font-semibold tracking-[0.18em] text-[#A87628] uppercase">
+                      <p className="text-xs font-semibold text-ochre uppercase">
                         Your Curated Pairing
                       </p>
-                      <h4 className="mt-1 font-serif text-2xl text-[#1C1A17]">
+                      <h4 className="mt-1 font-display font-semibold text-2xl text-ink">
                         Tailored to your palette
                       </h4>
                     </div>
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6359] hover:text-[#8F6523]"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-ochre"
                     >
                       <RotateCcw className="h-3.5 w-3.5" /> Retake
                     </button>
@@ -238,7 +236,7 @@ export function ScentQuizModal({
                     {recommendations.map((item) => (
                       <div
                         key={item.id}
-                        className="flex flex-col justify-between border border-[#E6DDD0] bg-white p-4"
+                        className="flex flex-col justify-between on-light rounded-lg bg-paper p-4"
                       >
                         <div className="flex gap-3.5">
                           <button
@@ -247,7 +245,7 @@ export function ScentQuizModal({
                               onClose();
                               onInspect(item);
                             }}
-                            className="h-24 w-20 shrink-0 bg-[#F6F2EC] p-1.5"
+                            className="h-24 w-20 shrink-0 overflow-hidden rounded-md bg-well p-1.5"
                           >
                             <BottleVisual
                               src={item.image}
@@ -257,16 +255,16 @@ export function ScentQuizModal({
                             />
                           </button>
                           <div>
-                            <p className="text-[10px] font-semibold tracking-wider text-[#A87628] uppercase">
+                            <p className="text-xs font-semibold text-ochre uppercase">
                               {item.brand}
                             </p>
-                            <p className="font-serif text-lg font-medium text-[#1C1A17]">
+                            <p className="font-display text-lg font-bold text-ink">
                               {item.name}
                             </p>
-                            <p className="text-[11px] text-[#7A7267]">
+                            <p className="text-xs text-muted">
                               {item.volume} • {formatNpr(item.priceNpr)}
                             </p>
-                            <p className="mt-1.5 line-clamp-2 text-[11.5px] text-[#5C554C]">
+                            <p className="mt-1.5 line-clamp-2 text-xs text-muted">
                               {item.description}
                             </p>
                           </div>
@@ -275,10 +273,10 @@ export function ScentQuizModal({
                         <button
                           type="button"
                           onClick={() => onAddToBag(item)}
-                          className="mt-4 flex w-full items-center justify-center gap-2 bg-[#171614] py-2 text-[10.5px] font-semibold tracking-[0.16em] text-white uppercase transition hover:bg-[#8F6523]"
+                          className="mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-action py-2.5 text-xs font-semibold text-action-text uppercase transition hover:bg-action-hover"
                         >
                           <ShoppingBag className="h-3.5 w-3.5" />
-                          <span>Add to Bag</span>
+                          <span>Add to collection</span>
                         </button>
                       </div>
                     ))}

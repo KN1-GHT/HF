@@ -1,171 +1,151 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
-import { CURATED_ESSENTIALS, ESSENTIAL_TABS, SPRING_HIGHLIGHTS } from '../data/fragrances';
+import { FlaskRound, X } from 'lucide-react';
+import { ESSENTIAL_TABS, FULL_CATALOG } from '../data/fragrances';
 import type { EssentialCategory, Fragrance, FragranceFamilyId } from '../types/fragrance';
+import { ChevronOpen } from './fx/ChevronOpen';
+import { TextReveal } from './fx/TextReveal';
 import { ProductCard } from './ProductCard';
-import { Reveal } from './Reveal';
-
-const FULL_CATALOG = [...CURATED_ESSENTIALS, ...SPRING_HIGHLIGHTS].filter(
-  (item, idx, arr) => arr.findIndex((other) => other.id === item.id) === idx,
-);
 
 interface CuratedEssentialsProps {
   activeTab: EssentialCategory;
   onSelectTab: (tab: EssentialCategory) => void;
   activeFamilyFilter: FragranceFamilyId | null;
-  onClearFamilyFilter: () => void;
   activeBrandFilter: string | null;
-  onClearBrandFilter: () => void;
+  onResetFilters: () => void;
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
   onAddToBag: (fragrance: Fragrance) => void;
   onQuickView: (fragrance: Fragrance) => void;
+  onOpenQuiz: () => void;
 }
 
 export function CuratedEssentials({
   activeTab,
   onSelectTab,
   activeFamilyFilter,
-  onClearFamilyFilter,
   activeBrandFilter,
-  onClearBrandFilter,
+  onResetFilters,
   wishlist,
   onToggleWishlist,
   onAddToBag,
   onQuickView,
+  onOpenQuiz,
 }: CuratedEssentialsProps) {
-  const catalog =
-    activeFamilyFilter === null && activeBrandFilter === null
-      ? CURATED_ESSENTIALS
-      : FULL_CATALOG;
-
-  const visibleFragrances = catalog.filter(
+  const visibleFragrances = FULL_CATALOG.filter(
     (item) =>
       (activeTab === 'everything' || item.categories.includes(activeTab)) &&
       (activeFamilyFilter === null || item.family === activeFamilyFilter) &&
-      (activeBrandFilter === null || item.brand === activeBrandFilter),
+      (activeBrandFilter === null ||
+        item.brand.toLowerCase() === activeBrandFilter.toLowerCase()),
   );
 
+  const filterLabel = activeBrandFilter
+    ? `Brand: ${activeBrandFilter}`
+    : activeFamilyFilter
+      ? `Family: ${activeFamilyFilter}`
+      : null;
+
   return (
-    <section
-      id="curated-essentials"
-      className="bg-white py-12 sm:py-16"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
-        <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#1C1A17] sm:text-4xl">
-                Curated Essentials
-              </h2>
-            </div>
+    <section id="curated-essentials" className="bg-navy py-[60px]">
+      <div className="page-shell">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-[26px] leading-tight font-bold text-ink sm:text-[30px]">
+            <TextReveal lines={['Curated Essentials']} />
+          </h2>
+          {filterLabel && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              aria-label={`Clear filter. ${filterLabel}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-raised px-3.5 py-1 text-xs font-semibold text-ochre capitalize transition-colors hover:bg-white/10"
+            >
+              {filterLabel}
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
 
-            <div className="flex flex-wrap gap-2">
-              {activeFamilyFilter && (
-                <button
-                  type="button"
-                  onClick={onClearFamilyFilter}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D4B888] bg-[#FAF6EF] px-3.5 py-1 text-[11px] font-medium tracking-wider text-[#8F6523] uppercase transition hover:bg-[#F3EBDD]"
-                >
-                  <span>Family: {activeFamilyFilter}</span>
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-              {activeBrandFilter && (
-                <button
-                  type="button"
-                  onClick={onClearBrandFilter}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D4B888] bg-[#FAF6EF] px-3.5 py-1 text-[11px] font-medium tracking-wider text-[#8F6523] uppercase transition hover:bg-[#F3EBDD]"
-                >
-                  <span>Brand: {activeBrandFilter}</span>
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Filter Tabs with animated active indicator */}
-          <div
-            className="no-scrollbar mt-5 flex items-center gap-6 overflow-x-auto border-b border-[#EAE2D4]"
-            role="tablist"
-            aria-label="Filter curated essentials"
-          >
-            {ESSENTIAL_TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => onSelectTab(tab.id)}
-                  className={`relative shrink-0 pb-3 text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors ${
-                    isActive
-                      ? 'text-[#1C1A17]'
-                      : 'text-[#8C8378] hover:text-[#3E3933]'
-                  }`}
-                >
-                  {tab.label}
-                  {isActive && (
-                    <motion.span
-                      layoutId="essentials-tab-underline"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#1C1A17]"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </Reveal>
-
-        {/* Product Grid */}
-        <motion.div
-          layout
-          className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        <div
+          className="no-scrollbar -mx-1 mt-3 flex items-center gap-8 overflow-x-auto px-1 py-1.5 lg:gap-12"
+          role="group"
+          aria-label="Filter curated essentials"
         >
-          <AnimatePresence mode="popLayout">
-            {visibleFragrances.map((fragrance, idx) => (
-              <motion.div
-                key={fragrance.id}
-                layout
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.35, delay: idx * 0.04 }}
+          {ESSENTIAL_TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onSelectTab(tab.id)}
+                className={`inline-flex shrink-0 items-center text-[15px] transition-colors ${
+                  isActive
+                    ? 'font-bold text-ink'
+                    : 'font-medium text-faint hover:text-ink'
+                }`}
               >
-                <ProductCard
-                  fragrance={fragrance}
-                  isWishlisted={wishlist.includes(fragrance.id)}
-                  onToggleWishlist={onToggleWishlist}
-                  onAddToBag={onAddToBag}
-                  onQuickView={onQuickView}
-                />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+                {isActive && (
+                  <motion.span layoutId="essentials-tab-icon" className="mr-1">
+                    <FlaskRound className="h-4 w-4" aria-hidden="true" />
+                  </motion.span>
+                )}
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
 
-        {visibleFragrances.length === 0 && (
-          <div className="mt-8 border border-dashed border-[#DFD6C7] bg-[#FAF8F5] py-12 text-center">
-            <p className="font-serif text-xl text-[#3E3933]">
-              No fragrances match the selected filters.
+        {visibleFragrances.length > 0 ? (
+          <div className="mt-6 grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {visibleFragrances.map((fragrance, idx) => (
+                <motion.div
+                  key={fragrance.id}
+                  layout="position"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.3, delay: Math.min(idx, 7) * 0.03 }}
+                >
+                  <ProductCard
+                    fragrance={fragrance}
+                    isWishlisted={wishlist.includes(fragrance.id)}
+                    onToggleWishlist={onToggleWishlist}
+                    onAddToBag={onAddToBag}
+                    onQuickView={onQuickView}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        ) : (
+          <div className="mt-6 rounded-xl border border-dashed border-line bg-raised px-5 py-14 text-center">
+            <p className="font-display text-xl font-semibold text-ink">
+              {activeBrandFilter
+                ? `No ${activeBrandFilter} fragrances are listed yet.`
+                : 'No fragrances match these filters.'}
             </p>
             <button
               type="button"
-              onClick={() => {
-                onSelectTab('everything');
-                onClearFamilyFilter();
-                onClearBrandFilter();
-              }}
-              className="mt-4 bg-[#171614] px-5 py-2 text-[11px] font-semibold tracking-[0.16em] text-white uppercase hover:bg-[#8F6523]"
+              onClick={onResetFilters}
+              className="mt-4 h-[39px] rounded-md bg-action px-6 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover"
             >
-              Reset Filters
+              Show best sales
             </button>
           </div>
         )}
+
+        <div className="mt-[30px] flex justify-center">
+          <button
+            type="button"
+            onClick={onOpenQuiz}
+            className="cta inline-flex h-[51px] items-center gap-2 rounded-md bg-sand px-6 text-[12.5px] font-bold text-night uppercase transition-colors hover:bg-sand-light sm:px-[30px]"
+          >
+            View products curated for you
+            <ChevronOpen />
+          </button>
+        </div>
       </div>
     </section>
   );
 }
-

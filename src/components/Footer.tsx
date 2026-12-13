@@ -1,197 +1,225 @@
-import { ArrowUp, Globe, Mail, MapPin, Phone, Share2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { Reveal } from './Reveal';
+import type { ReactNode } from 'react';
+import { NewsletterForm } from './NewsletterForm';
 
+const IMAGES = `${import.meta.env.BASE_URL}images/figma`;
 const CURRENT_YEAR = new Date().getFullYear();
 
-const FOOTER_COLUMNS = [
+export type FooterAction =
+  | 'bag'
+  | 'new-arrivals'
+  | 'unisex'
+  | 'directory'
+  | 'season'
+  | 'about'
+  | 'rewards';
+
+interface FooterLink {
+  label: string;
+  /** Omitted until the destination page exists. */
+  action?: FooterAction;
+}
+
+const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
-    title: 'Shop',
+    title: 'Order',
     links: [
-      'New Arrivals',
-      'Best Sellers',
-      'Niche Perfumes',
-      'Discovery Decants',
-      'Incense & Aromas',
-      'Gift Sets',
+      { label: 'View Bag', action: 'bag' },
+      { label: 'My Account' },
+      { label: 'Track Your Order' },
+      { label: 'Shipping & Delivery' },
+      { label: 'Giveaway' },
+      { label: 'Returns Policy' },
     ],
   },
   {
-    title: 'Explore',
+    title: 'Shop',
     links: [
-      'Spring Curation',
-      'Fragrance Families',
-      'Scent Quiz',
-      'Members Club',
-      'Wellbeing Journal',
-      'Kathmandu Salon',
+      { label: 'Gift Card' },
+      { label: 'Collection Boxes' },
+      { label: 'New Arrivals', action: 'new-arrivals' },
+      { label: 'Product by Season', action: 'season' },
+      { label: 'Unisex Fragrances', action: 'unisex' },
+      { label: 'Perfumes Directory', action: 'directory' },
     ],
   },
   {
     title: 'Legal',
     links: [
-      'Authenticity Guarantee',
-      'Terms of Service',
-      'Privacy Policy',
-      'Shipping Policy',
-      'Return & Exchange',
-      'Cookie Settings',
+      { label: 'Cookies Policy' },
+      { label: 'Terms & Conditions' },
+      { label: 'Privacy Policy' },
+      { label: 'About Us', action: 'about' },
+      { label: 'Become an Ambassador' },
+      { label: 'Rewards Program', action: 'rewards' },
     ],
   },
   {
     title: 'Support',
     links: [
-      'Track Order',
-      'Scent Consultation',
-      'Contact Us',
-      'FAQs',
+      { label: 'FAQ' },
+      { label: 'Return & Exchange' },
+      { label: 'Shipping' },
+      { label: 'Size Charts' },
     ],
   },
 ];
 
+const SOCIAL_ICONS: { name: string; art: ReactNode }[] = [
+  {
+    name: 'YouTube',
+    art: (
+      <>
+        <rect x="3" y="6" width="18" height="12" rx="4" />
+        <path d="M10.5 9.5v5l4-2.5z" fill="currentColor" />
+      </>
+    ),
+  },
+  {
+    name: 'Instagram',
+    art: (
+      <>
+        <rect x="4" y="4" width="16" height="16" rx="5" />
+        <circle cx="12" cy="12" r="3.6" />
+        <path d="M16.6 7.4h.01" />
+      </>
+    ),
+  },
+  {
+    name: 'Facebook',
+    art: (
+      <>
+        <rect x="4" y="4" width="16" height="16" rx="5" />
+        <path d="M12.5 20v-8.5c0-1.6.9-2.5 2.6-2.5M10 13h5" />
+      </>
+    ),
+  },
+  {
+    name: 'WhatsApp',
+    art: (
+      <>
+        <path d="M4.5 19.5l1-3.7A8 8 0 1 1 8.4 18.6z" />
+        <path d="M9.3 9.2c-.3 2.7 2.8 5.8 5.5 5.5" />
+      </>
+    ),
+  },
+];
+
 interface FooterProps {
-  onBackToTop: () => void;
+  onAction: (action: FooterAction) => void;
   onSubscribe: (email: string) => void;
 }
 
-export function Footer({ onBackToTop, onSubscribe }: FooterProps) {
-  const [email, setEmail] = useState('');
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const trimmed = email.trim();
-    if (!trimmed) return;
-    onSubscribe(trimmed);
-    setEmail('');
-  };
-
+export function Footer({ onAction, onSubscribe }: FooterProps) {
   return (
-    <footer className="bg-[#0B192C] pt-14 pb-10 text-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
-        <Reveal>
-          <div className="grid grid-cols-1 gap-10 pb-12 md:grid-cols-12">
-            {/* Brand Crest & Mission */}
-            <div className="md:col-span-4">
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#D9B063]/60 bg-[#071220]">
-                  <svg viewBox="0 0 40 40" className="h-8 w-8 text-[#D9B063]" fill="none">
-                    <circle cx="20" cy="20" r="17" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.65" />
-                    <path d="M9 24l6.5-9.5 4.5 6 4-5.5 7 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    <rect x="17" y="25" width="6" height="5" rx="1" stroke="currentColor" strokeWidth="1.2" />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-[13px] font-semibold tracking-[0.16em] text-white uppercase">
-                    Himalayan Fragrance
-                  </p>
-                  <p className="text-[9.5px] tracking-[0.2em] text-[#D9B063] uppercase">
-                    Luxury Perfumery For Nepal
-                  </p>
-                </div>
-              </div>
-
-              <p className="mt-4 max-w-xs text-[12px] leading-relaxed text-white/65">
-                Curated niche, designer, and artisanal scents delivered with
-                verified provenance across Kathmandu Valley and Nepal.
+    <footer className="bg-navy text-white">
+      <div className="page-shell grid grid-cols-1 gap-10 pt-14 pb-14 lg:grid-cols-[337px_1fr] lg:gap-[100px]">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <img
+              src={`${IMAGES}/hf-logo.webp`}
+              alt=""
+              width={258}
+              height={258}
+              loading="lazy"
+              className="h-[84px] w-[84px] shrink-0"
+            />
+            <div>
+              <p className="text-[17px] leading-tight font-bold uppercase sm:text-[19px]">
+                Himalayan Fragrance
               </p>
-
-              {/* Scent Dispatch Newsletter */}
-              <form onSubmit={handleSubmit} className="mt-5 max-w-xs">
-                <label
-                  htmlFor="hf-newsletter"
-                  className="block text-[10px] font-semibold tracking-[0.16em] text-[#D9B063] uppercase"
-                >
-                  Scent Dispatch
-                </label>
-                <div className="mt-2 flex border border-white/15 bg-[#071220]">
-                  <input
-                    id="hf-newsletter"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Your email for private drops"
-                    className="w-full bg-transparent px-3 py-2 text-[11.5px] text-white placeholder:text-white/40 focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="shrink-0 bg-[#D9B063] px-3.5 text-[10px] font-semibold tracking-[0.14em] text-[#0B192C] uppercase transition hover:bg-[#E7C682]"
-                  >
-                    Join
-                  </button>
-                </div>
-              </form>
-
-              <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[11px] text-white/65">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3 w-3 text-[#D9B063]" /> Durbar Marg, Kathmandu
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Phone className="h-3 w-3 text-[#D9B063]" /> +977 1-5900000
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Mail className="h-3 w-3 text-[#D9B063]" /> concierge@himalayanfragrance.com
-                </div>
-              </div>
-
-              <div className="mt-5 flex items-center gap-2.5">
-                <a
-                  href="#top"
-                  aria-label="Website"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-white/75 transition hover:border-[#D9B063] hover:text-[#D9B063]"
-                >
-                  <Globe className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href="#top"
-                  aria-label="Share"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-white/75 transition hover:border-[#D9B063] hover:text-[#D9B063]"
-                >
-                  <Share2 className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </div>
-
-            {/* 4 Link Columns */}
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 md:col-span-8">
-              {FOOTER_COLUMNS.map((col) => (
-                <div key={col.title}>
-                  <h3 className="text-[11px] font-semibold tracking-[0.14em] text-[#D9B063] uppercase">
-                    {col.title}
-                  </h3>
-                  <ul className="mt-4 space-y-2.5">
-                    {col.links.map((link) => (
-                      <li key={link}>
-                        <a
-                          href="#top"
-                          className="text-[11.5px] text-white/65 transition-colors hover:text-white"
-                        >
-                          {link}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <p className="mt-1 text-[11px] font-medium text-white/75 uppercase sm:text-[11.5px]">
+                Fragrances from around the world
+              </p>
             </div>
           </div>
-        </Reveal>
+          <p className="mt-4 text-[13px] leading-[1.35] font-medium text-white/75">
+            Nepal’s premier destination for authentic, world-class scents. Born out
+            of a passion for fine perfumery.
+          </p>
+          <p className="mt-4 flex flex-wrap gap-x-2 border-t border-white/30 pt-3.5 text-[12.5px] font-medium">
+            <span>100% Authentic</span>
+            <span aria-hidden="true">|</span>
+            <span>Samples Available</span>
+            <span aria-hidden="true">|</span>
+            <span>Premium Prices</span>
+          </p>
+          <ul className="mt-4 flex gap-2.5">
+            {SOCIAL_ICONS.map(({ name, art }) => (
+              <li
+                key={name}
+                className="grid h-6 w-6 place-items-center rounded-full bg-white/20 text-sand"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  role="img"
+                  aria-label={name}
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  {art}
+                </svg>
+              </li>
+            ))}
+          </ul>
+          <NewsletterForm onSubscribe={onSubscribe} />
+        </div>
 
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-[11px] text-white/45 sm:flex-row">
-          <p>© {CURRENT_YEAR} Himalayan Fragrance. All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <span>100% Authentic Luxury Perfumery • Nepal</span>
-            <button
-              type="button"
-              onClick={onBackToTop}
-              className="inline-flex items-center gap-1 text-[#D9B063] transition hover:text-white"
-            >
-              <span>Back to Top</span>
-              <ArrowUp className="h-3 w-3" />
-            </button>
-          </div>
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:pt-8">
+          {FOOTER_COLUMNS.map((col) => (
+            <div key={col.title}>
+              <h3 className="font-display text-[13px] font-bold">{col.title}</h3>
+              <ul className="mt-3.5 space-y-1.5">
+                {col.links.map(({ label, action }) => (
+                  <li key={label} className="text-[13px] font-medium text-white/70">
+                    {action ? (
+                      <button
+                        type="button"
+                        onClick={() => onAction(action)}
+                        className="transition-colors hover:text-sand"
+                      >
+                        {label}
+                      </button>
+                    ) : (
+                      label
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="border-t border-sand/60">
+        {/* Extra bottom padding on small screens keeps clear of the floating button. */}
+        <div className="page-shell flex flex-wrap items-center justify-between gap-3 py-3 max-lg:pb-20">
+          <p className="text-[13px] font-medium text-white/75">
+            © {CURRENT_YEAR}{' '}
+            <strong className="text-sand">Himalayan Fragrance</strong>. All rights
+            reserved.
+          </p>
+          <ul className="flex gap-2.5 lg:mr-12">
+            {[
+              { file: 'visa', name: 'Visa' },
+              { file: 'khalti', name: 'Khalti' },
+              { file: 'esewa', name: 'eSewa' },
+            ].map(({ file, name }) => (
+              <li key={file}>
+                <img
+                  src={`${IMAGES}/pay-${file}.webp`}
+                  alt={name}
+                  width={111}
+                  height={63}
+                  loading="lazy"
+                  className="h-[21px] w-[36px] rounded-[4px]"
+                />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>
