@@ -143,7 +143,7 @@ export function useSectionScroll({
   // Native scroll fallback & keyboard section stepping
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (disabled || !snapRef.current) return;
+      if (disabled || !snapRef.current || sections.length === 0) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -170,7 +170,7 @@ export function useSectionScroll({
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [disabled, updateActiveSection]);
+  }, [disabled, sections, updateActiveSection]);
 
   const scrollToIndex = useCallback(
     (index: number) => {

@@ -1,6 +1,24 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { findNoteImage } from '../data/noteImages';
 import type { ScentNote } from '../types/fragrance';
+
+/** Photo of the ingredient, or a drawn icon when there is no photo of it. */
+function NotePicture({ note }: { note: ScentNote }) {
+  const image = findNoteImage(note.name);
+  if (!image) return <NoteArtwork kind={note.kind} />;
+  return (
+    <img
+      src={image.src}
+      alt=""
+      width={200}
+      height={200}
+      loading="lazy"
+      decoding="async"
+      className="h-full w-full object-contain"
+    />
+  );
+}
 
 function NoteArtwork({ kind }: { kind: ScentNote['kind'] }) {
   switch (kind) {
@@ -101,10 +119,10 @@ interface NoteRowProps {
   className?: string;
 }
 
-const CIRCLE =
-  'grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sand text-night';
+const NOTE_BOX =
+  'grid h-11 w-11 shrink-0 place-items-center';
 
-/** How far a circle lifts, by its distance from the hovered one. */
+/** How far a note lifts, by its distance from the hovered one. */
 const LIFT = [-7, -3.5, -1.5];
 
 /** Row of scent notes. Hovering one lifts it, and its neighbours a little less. */
@@ -131,9 +149,9 @@ export function NoteRow({
           onPointerEnter={() => setHovered(idx)}
           animate={{ y: liftFor(idx) }}
           transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-          className={CIRCLE}
+          className={`${NOTE_BOX} text-ochre`}
         >
-          <NoteArtwork kind={note.kind} />
+          <NotePicture note={note} />
           <span className="sr-only">{note.name}</span>
         </motion.li>
       ))}
@@ -148,7 +166,7 @@ export function NoteRow({
             type="button"
             onClick={onMore}
             aria-label={moreLabel}
-            className={`${CIRCLE} text-[11px] leading-[1.05] font-semibold`}
+            className={`${NOTE_BOX} rounded-full bg-sand text-night text-[11px] leading-[1.05] font-semibold`}
           >
             <span>
               +{moreCount}
@@ -166,10 +184,10 @@ export function NoteRow({
 export function ScentNoteBadge({ note }: { note: ScentNote }) {
   return (
     <div className="flex flex-col items-center gap-1.5 text-center">
-      <span className={CIRCLE}>
-        <NoteArtwork kind={note.kind} />
+      <span className="grid h-[72px] w-[72px] place-items-center text-ochre">
+        <NotePicture note={note} />
       </span>
-      <span className="text-[11px] font-medium text-muted">{note.name}</span>
+      <span className="text-xs font-medium text-muted">{note.name}</span>
     </div>
   );
 }

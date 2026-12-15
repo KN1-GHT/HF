@@ -1,0 +1,86 @@
+{
+  "pimento": {
+    "title": "AllspiceSeeds",
+    "page": "https://commons.wikimedia.org/wiki/File:AllspiceSeeds.jpg",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "artist": "Unknown"
+  },
+  "pomegranate": {
+    "title": "Pomegranate (opened)",
+    "page": "https://commons.wikimedia.org/wiki/File:Pomegranate_(opened).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "Ivar Leidus"
+  },
+  "pomelo": {
+    "title": "Pomelo fruit",
+    "page": "https://commons.wikimedia.org/wiki/File:Pomelo_fruit.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "Ivar Leidus"
+  },
+  "sweet-pea": {
+    "title": "Sweet Pea-7",
+    "page": "https://commons.wikimedia.org/wiki/File:Sweet_Pea-7.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "Aftabbanoori"
+  },
+  "thyme": {
+    "title": "Thyme-Bundle",
+    "page": "https://commons.wikimedia.org/wiki/File:Thyme-Bundle.jpg",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "artist": "Evan-Amos"
+  },
+  "oregano": {
+    "title": "Origanum vulgare - harilik pune",
+    "page": "https://commons.wikimedia.org/wiki/File:Origanum_vulgare_-_harilik_pune.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "Ivar Leidus"
+  },
+  "clove": {
+    "title": "2023 Goździki",
+    "page": "https://commons.wikimedia.org/wiki/File:2023_Go%C5%BAdziki.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "Jacek Halicki"
+  },
+  "benzoin": {
+    "title": "Kemenyan 110112-11054 tdp",
+    "page": "https://commons.wikimedia.org/wiki/File:Kemenyan_110112-11054_tdp.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "Wibowo Djatmiko (Wie146)"
+  },
+  "elemi": {
+    "title": "Deutsches Apothekenmuseum - Elemi",
+    "page": "https://commons.wikimedia.org/wiki/File:Deutsches_Apothekenmuseum_-_Elemi.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "artist": "Zinnmann"
+  },
+  "opoponax": {
+    "title": "Opoponax1",
+    "page": "https://commons.wikimedia.org/wiki/File:Opoponax1.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "Maša Sinreih in Valentina Vivod"
+  },
+  "lilacs": {
+    "title": "Lilac Flower&Leaves, SC, Vic, 13.10.2007",
+    "page": "https://commons.wikimedia.org/wiki/File:Lilac_Flower%26Leaves,_SC,_Vic,_13.10.2007.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "artist": "Jjron"
+  },
+  "white-lily": {
+    "title": "ShoshanTzachor-2-wiki-Zachi-Evenor",
+    "page": "https://commons.wikimedia.org/wiki/File:ShoshanTzachor-2-wiki-Zachi-Evenor.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "artist": "Zachi Evenor"
+  }
+}

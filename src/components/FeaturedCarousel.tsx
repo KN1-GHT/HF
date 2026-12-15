@@ -10,14 +10,14 @@ interface FeaturedCarouselProps {
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
   onAddToBag: (fragrance: Fragrance) => void;
-  onQuickView: (fragrance: Fragrance) => void;
+  onOpenProduct: (fragrance: Fragrance) => void;
 }
 
 export function FeaturedCarousel({
   wishlist,
   onToggleWishlist,
   onAddToBag,
-  onQuickView,
+  onOpenProduct,
 }: FeaturedCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -76,7 +76,7 @@ export function FeaturedCarousel({
               isWishlisted={wishlist.includes(fragrance.id)}
               onToggleWishlist={onToggleWishlist}
               onAddToBag={onAddToBag}
-              onQuickView={onQuickView}
+              onOpenProduct={onOpenProduct}
             />
           </Reveal>
         ))}

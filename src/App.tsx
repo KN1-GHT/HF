@@ -12,12 +12,14 @@ import { FragranceFamilySpotlight } from './components/FragranceFamilySpotlight'
 import { HeroSection } from './components/HeroSection';
 import { MembersSection } from './components/MembersSection';
 import { Navbar } from './components/Navbar';
-import { ProductModal } from './components/ProductModal';
+import { ProductPage } from './components/ProductPage';
 import { ScentQuizModal } from './components/ScentQuizModal';
 import { ScrollProgress } from './components/ScrollProgress';
 import { SearchModal } from './components/SearchModal';
 import { Toast, type ToastMessage } from './components/Toast';
 import { TrustBar } from './components/TrustBar';
+import { FULL_CATALOG } from './data/fragrances';
+import { useRoute } from './hooks/useRoute';
 import { useSectionScroll, type SectionDefinition } from './hooks/useSectionScroll';
 import type {
   CartItem,
@@ -37,7 +39,13 @@ const PAGE_SECTIONS: SectionDefinition[] = [
   { id: 'closing', label: 'Connect' },
 ];
 
+const NO_SECTIONS: SectionDefinition[] = [];
+
 export function App() {
+  const { perfumeId, navigate } = useRoute();
+  const openFragrance = FULL_CATALOG.find((item) => item.id === perfumeId) ?? null;
+  const onHome = openFragrance === null;
+  const pendingSectionRef = useRef<string | null>(null);
   const [activeTab, setActiveTab] = useState<EssentialCategory>('best-sellers');
   const [activeFamilyFilter, setActiveFamilyFilter] =
     useState<FragranceFamilyId | null>(null);
@@ -47,7 +55,6 @@ export function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
-  const [quickViewItem, setQuickViewItem] = useState<Fragrance | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -61,7 +68,7 @@ export function App() {
         setToast(null);
       }, 3200);
     },
-    [],
+    [setToast],
   );
 
   useEffect(() => {
@@ -72,14 +79,34 @@ export function App() {
     };
   }, []);
 
-  const hasOverlayOpen =
-    cartOpen || searchOpen || quizOpen || quickViewItem !== null;
+  const hasOverlayOpen = cartOpen || searchOpen || quizOpen;
 
   const { activeIndex, scrollToId } = useSectionScroll({
-    sections: PAGE_SECTIONS,
+    sections: onHome ? PAGE_SECTIONS : NO_SECTIONS,
     headerOffset: 84,
     disabled: hasOverlayOpen,
   });
+
+  const handleOpenProduct = useCallback(
+    (fragrance: Fragrance) => navigate(fragrance.id),
+    [navigate],
+  );
+
+  /** Scrolls to a home section, going back to the home page first if needed. */
+  const goToSection = (id: string) => {
+    if (onHome) {
+      scrollToId(id);
+    } else {
+      pendingSectionRef.current = id;
+      navigate(null);
+    }
+  };
+
+  useEffect(() => {
+    if (!onHome || pendingSectionRef.current === null) return;
+    scrollToId(pendingSectionRef.current);
+    pendingSectionRef.current = null;
+  }, [onHome, scrollToId]);
 
   const handleToggleWishlist = useCallback(
     (id: string) => {
@@ -107,7 +134,7 @@ export function App() {
     showToast(`Added ${fragrance.name} to your bag.`, 'View bag', () =>
       setCartOpen(true),
     );
-  }, [showToast]);
+  }, [setCartOpen, showToast]);
 
   const handleUpdateQty = (id: string, delta: number) => {
     setCart((prev) =>
@@ -135,14 +162,14 @@ export function App() {
     setActiveFamilyFilter(family);
     setActiveBrandFilter(null);
     setActiveTab('everything');
-    scrollToId('curated-essentials');
+    goToSection('curated-essentials');
   };
 
   const handleSelectBrand = (brand: string) => {
     setActiveBrandFilter(brand);
     setActiveFamilyFilter(null);
     setActiveTab('everything');
-    scrollToId('curated-essentials');
+    goToSection('curated-essentials');
   };
 
   const handleResetFilters = () => {
@@ -159,7 +186,7 @@ export function App() {
 
   const showTab = (tab: EssentialCategory) => {
     handleSelectTab(tab);
-    scrollToId('curated-essentials');
+    goToSection('curated-essentials');
   };
 
   const handleSubscribe = (email: string) => {
@@ -179,13 +206,13 @@ export function App() {
         showTab('everything');
         break;
       case 'season':
-        scrollToId('spring-curation');
+        goToSection('spring-curation');
         break;
       case 'about':
-        scrollToId('brand-story');
+        goToSection('brand-story');
         break;
       case 'rewards':
-        scrollToId('members');
+        goToSection('members');
         break;
     }
   };
@@ -200,8 +227,8 @@ export function App() {
         <Navbar
           cartCount={totalCartItems}
           wishlistCount={wishlist.length}
-          activeSectionId={PAGE_SECTIONS[activeIndex]?.id ?? 'top'}
-          onNavigate={scrollToId}
+          activeSectionId={onHome ? (PAGE_SECTIONS[activeIndex]?.id ?? 'top') : ''}
+          onNavigate={goToSection}
           onOpenCart={() => setCartOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenQuiz={() => setQuizOpen(true)}
@@ -210,41 +237,55 @@ export function App() {
         <FloatingActions
           onOpenQuiz={() => setQuizOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
-          onBackToTop={() => scrollToId('top')}
+          onBackToTop={() =>
+            onHome ? scrollToId('top') : window.scrollTo({ top: 0, behavior: 'smooth' })
+          }
         />
 
         <main>
-          <HeroSection
-            onExplore={() => scrollToId('spring-curation')}
-          />
+          {openFragrance ? (
+            <ProductPage
+              fragrance={openFragrance}
+              isWishlisted={wishlist.includes(openFragrance.id)}
+              onToggleWishlist={handleToggleWishlist}
+              onAddToBag={handleAddToBag}
+              onBackToShop={() => goToSection('curated-essentials')}
+            />
+          ) : (
+            <>
+              <HeroSection
+                onExplore={() => scrollToId('spring-curation')}
+              />
 
-          <FeaturedCarousel
-            wishlist={wishlist}
-            onToggleWishlist={handleToggleWishlist}
-            onAddToBag={handleAddToBag}
-            onQuickView={setQuickViewItem}
-          />
+              <FeaturedCarousel
+                wishlist={wishlist}
+                onToggleWishlist={handleToggleWishlist}
+                onAddToBag={handleAddToBag}
+                onOpenProduct={handleOpenProduct}
+              />
 
-          <FragranceFamilySpotlight onExploreFamily={handleExploreFamily} />
+              <FragranceFamilySpotlight onExploreFamily={handleExploreFamily} />
 
-          <CuratedEssentials
-            activeTab={activeTab}
-            onSelectTab={handleSelectTab}
-            activeFamilyFilter={activeFamilyFilter}
-            activeBrandFilter={activeBrandFilter}
-            onResetFilters={handleResetFilters}
-            wishlist={wishlist}
-            onToggleWishlist={handleToggleWishlist}
-            onAddToBag={handleAddToBag}
-            onQuickView={setQuickViewItem}
-            onOpenQuiz={() => setQuizOpen(true)}
-          />
+              <CuratedEssentials
+                activeTab={activeTab}
+                onSelectTab={handleSelectTab}
+                activeFamilyFilter={activeFamilyFilter}
+                activeBrandFilter={activeBrandFilter}
+                onResetFilters={handleResetFilters}
+                wishlist={wishlist}
+                onToggleWishlist={handleToggleWishlist}
+                onAddToBag={handleAddToBag}
+                onOpenProduct={handleOpenProduct}
+                onOpenQuiz={() => setQuizOpen(true)}
+              />
 
-          <MembersSection />
+              <MembersSection />
 
-          <BrandMarquee onSelectBrand={handleSelectBrand} />
+              <BrandMarquee onSelectBrand={handleSelectBrand} />
 
-          <BrandIntroSection />
+              <BrandIntroSection />
+            </>
+          )}
 
           <div id="closing">
             <TrustBar />
@@ -266,23 +307,17 @@ export function App() {
           }}
         />
 
-        <ProductModal
-          fragrance={quickViewItem}
-          onClose={() => setQuickViewItem(null)}
-          onAddToBag={handleAddToBag}
-        />
-
         <SearchModal
           open={searchOpen}
           onClose={() => setSearchOpen(false)}
-          onSelectFragrance={setQuickViewItem}
+          onSelectFragrance={handleOpenProduct}
         />
 
         <ScentQuizModal
           open={quizOpen}
           onClose={() => setQuizOpen(false)}
           onAddToBag={handleAddToBag}
-          onInspect={setQuickViewItem}
+          onInspect={handleOpenProduct}
         />
 
         <Toast toast={toast} onDismiss={() => setToast(null)} />

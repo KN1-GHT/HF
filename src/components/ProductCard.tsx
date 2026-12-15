@@ -7,6 +7,7 @@ import { LikeButton } from './fx/LikeButton';
 import { SuccessCheck } from './fx/SuccessCheck';
 import { TextSwap } from './fx/TextSwap';
 import { TiltCard } from './fx/TiltCard';
+import { ProductLink } from './ProductLink';
 import { NoteRow } from './ScentNoteBadge';
 
 interface ProductCardProps {
@@ -14,7 +15,7 @@ interface ProductCardProps {
   isWishlisted: boolean;
   onToggleWishlist: (id: string) => void;
   onAddToBag: (fragrance: Fragrance) => void;
-  onQuickView: (fragrance: Fragrance) => void;
+  onOpenProduct: (fragrance: Fragrance) => void;
 }
 
 const VISIBLE_NOTES = 3;
@@ -25,7 +26,7 @@ export const ProductCard = memo(function ProductCard({
   isWishlisted,
   onToggleWishlist,
   onAddToBag,
-  onQuickView,
+  onOpenProduct,
 }: ProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
@@ -45,10 +46,10 @@ export const ProductCard = memo(function ProductCard({
   return (
     <TiltCard className="on-light flex h-full flex-col rounded-xl bg-paper p-[18px]">
       <div className="relative">
-        <button
-          type="button"
-          onClick={() => onQuickView(fragrance)}
-          aria-label={`View details for ${fragrance.brand} ${fragrance.name}`}
+        <ProductLink
+          fragrance={fragrance}
+          onOpen={onOpenProduct}
+          label={`View details for ${fragrance.brand} ${fragrance.name}`}
           className="block aspect-[277/183] w-full overflow-hidden rounded-md bg-well"
         >
           <BottleVisual
@@ -58,7 +59,7 @@ export const ProductCard = memo(function ProductCard({
             name={fragrance.name}
             fit={fragrance.image.endsWith('.webp') ? 'cover' : 'contain'}
           />
-        </button>
+        </ProductLink>
         <span className="absolute top-2 right-2">
           <LikeButton
             liked={isWishlisted}
@@ -74,7 +75,9 @@ export const ProductCard = memo(function ProductCard({
       </div>
 
       <h3 className="mt-1.5 truncate font-display text-xl leading-7 font-semibold text-ink uppercase">
-        {fragrance.name}
+        <ProductLink fragrance={fragrance} onOpen={onOpenProduct} className="hover:underline">
+          {fragrance.name}
+        </ProductLink>
       </h3>
       <p className="mt-1.5 line-clamp-3 min-h-[48px] text-[12.5px] leading-4 font-medium text-muted">
         {fragrance.description}
@@ -87,7 +90,7 @@ export const ProductCard = memo(function ProductCard({
         <NoteRow
           notes={fragrance.notes.slice(0, VISIBLE_NOTES)}
           moreCount={moreCount}
-          onMore={() => onQuickView(fragrance)}
+          onMore={() => onOpenProduct(fragrance)}
           moreLabel={`See ${moreCount} more notes in ${fragrance.name}`}
           className="justify-center"
         />
