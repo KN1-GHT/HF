@@ -68,6 +68,8 @@ export function BrandMarquee({ onSelectBrand }: BrandMarqueeProps) {
                         alt=""
                         width={411}
                         height={411}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-contain"
                       />
                     </button>

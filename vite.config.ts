@@ -1,9 +1,10 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const HOME_URL = 'https://kn1-ght.github.io/HF/'
+const BASE = '/HF/'
+const HOME_URL = `https://kn1-ght.github.io${BASE}`
 
 /**
  * GitHub Pages only serves files that exist, so give every perfume its own
@@ -21,12 +22,23 @@ function perfumePages(): Plugin {
       ]
       if (perfumes.length === 0) throw new Error('No perfumes found in fragrances.ts')
 
+      // The perfume page is loaded on demand from the home page, but here it is
+      // the first thing shown, so fetch it alongside the main script.
+      const productChunk = readdirSync('dist/assets').find((file) =>
+        /^ProductPage-[\w-]+\.js$/.test(file),
+      )
+      if (!productChunk) throw new Error('ProductPage chunk not found in dist/assets')
+      const productPreload = `<link rel="modulepreload" crossorigin href="${BASE}assets/${productChunk}">`
+
       for (const [, id, brand, name] of perfumes) {
         const title = `${name} by ${brand} — Himalayan Fragrance`
           .replaceAll("\\'", "'")
           .replaceAll('&', '&amp;')
         const url = `${HOME_URL}perfume/${id}/`
         const page = html
+          // Perfume pages do not show the home hero, so do not preload its image.
+          .replace(/\s*<!-- The hero bottle[^>]*-->\s*<link rel="preload" as="image"[^>]*>/, '')
+          .replace('</head>', () => `  ${productPreload}\n  </head>`)
           .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)
           .replace(/(property="og:title" content=")[^"]*/, (_, start) => start + title)
           .replace(/(rel="canonical" href=")[^"]*/, (_, start) => start + url)
@@ -40,6 +52,21 @@ function perfumePages(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/HF/',
+  base: BASE,
   plugins: [react(), tailwindcss(), perfumePages()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries change less often than the site, so keep them in their own
+        // files: browsers cache them between visits and download them in parallel.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
+            { name: 'motion', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/, priority: 20 },
+            { name: 'vendor', test: /node_modules[\\/]/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
 })

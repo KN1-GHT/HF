@@ -57,7 +57,7 @@ export const ProductCard = memo(function ProductCard({
             alt=""
             brand={fragrance.brand}
             name={fragrance.name}
-            fit={fragrance.image.endsWith('.webp') ? 'cover' : 'contain'}
+            fit={fragrance.image.includes('/figma/') ? 'cover' : 'contain'}
           />
         </ProductLink>
         <span className="absolute top-2 right-2">

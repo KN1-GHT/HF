@@ -176,7 +176,7 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     concentration: 'Extrait de Parfum',
     volume: '50 ml',
     priceNpr: 28900,
-    image: publicImage('bottle-azure.jpg'),
+    image: publicImage('bottle-azure.webp'),
     notes: [
       { name: 'Neroli', kind: 'marine' },
       { name: 'Bergamot', kind: 'citrus' },
@@ -347,7 +347,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Toilette',
     volume: '90 ml',
     priceNpr: 14800,
-    image: publicImage('bottle-crystal-pink.jpg'),
+    image: publicImage('bottle-crystal-pink.webp'),
     notes: [
       { name: 'Yuzu', kind: 'fruit' },
       { name: 'Peony', kind: 'floral' },
@@ -419,7 +419,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '100 ml',
     priceNpr: 29500,
-    image: publicImage('bottle-azure.jpg'),
+    image: publicImage('bottle-azure.webp'),
     notes: [
       { name: 'Juniper', kind: 'herb' },
       { name: 'Incense', kind: 'resin' },
@@ -522,7 +522,7 @@ export const FRAGRANCE_FAMILIES: FragranceFamilySlide[] = [
     title: 'Floral',
     description:
       'Luminous, expressive, and endlessly nuanced. From dew-kissed Damask rose and night-blooming lilac to velvety iris butter and magnolia.',
-    image: publicImage('hero-spring.jpg'),
+    image: publicImage('hero-spring.webp'),
     imagePosition: 'right',
     notes: [
       { name: 'Rose', kind: 'floral' },
@@ -553,7 +553,7 @@ export const FRAGRANCE_FAMILIES: FragranceFamilySlide[] = [
     title: 'Aromatic',
     description:
       'Crisp, invigorating, and modern. Alpine lavender, crushed juniper berry, fir balsam, and wild thyme evoke high-altitude clarity.',
-    image: publicImage('hero-spring.jpg'),
+    image: publicImage('hero-spring.webp'),
     imagePosition: 'left',
     notes: [
       { name: 'Lavender', kind: 'floral' },

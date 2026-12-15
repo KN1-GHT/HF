@@ -1,21 +1,18 @@
 import { MotionConfig } from 'framer-motion';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { BrandIntroSection } from './components/BrandIntroSection';
 import { BrandMarquee } from './components/BrandMarquee';
-import { CartDrawer } from './components/CartDrawer';
 import { CuratedEssentials } from './components/CuratedEssentials';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { FloatingActions } from './components/FloatingActions';
 import { Footer, type FooterAction } from './components/Footer';
 import { FragranceFamilySpotlight } from './components/FragranceFamilySpotlight';
 import { HeroSection } from './components/HeroSection';
+import { LoadBoundary } from './components/LoadBoundary';
 import { MembersSection } from './components/MembersSection';
 import { Navbar } from './components/Navbar';
-import { ProductPage } from './components/ProductPage';
-import { ScentQuizModal } from './components/ScentQuizModal';
 import { ScrollProgress } from './components/ScrollProgress';
-import { SearchModal } from './components/SearchModal';
 import { Toast, type ToastMessage } from './components/Toast';
 import { TrustBar } from './components/TrustBar';
 import { FULL_CATALOG } from './data/fragrances';
@@ -41,6 +38,89 @@ const PAGE_SECTIONS: SectionDefinition[] = [
 
 const NO_SECTIONS: SectionDefinition[] = [];
 
+// Parts that are not on the first screen load separately, so the home page
+// appears sooner on slow connections.
+
+/** Runs an import again after a short wait if a weak connection drops it. */
+function withRetry<T>(load: () => Promise<T>): () => Promise<T> {
+  let pending: Promise<T> | null = null;
+  return () => {
+    pending ??= load()
+      .catch(() => new Promise<void>((resolve) => window.setTimeout(resolve, 1500)).then(load))
+      .catch((error: unknown) => {
+        pending = null; // Let the next attempt try again.
+        throw error;
+      });
+    return pending;
+  };
+}
+
+const loadProductPage = withRetry(() => import('./components/ProductPage'));
+const loadCartDrawer = withRetry(() => import('./components/CartDrawer'));
+const loadSearchModal = withRetry(() => import('./components/SearchModal'));
+const loadScentQuizModal = withRetry(() => import('./components/ScentQuizModal'));
+
+const ProductPage = lazy(() =>
+  loadProductPage().then((m) => ({ default: m.ProductPage })),
+);
+const CartDrawer = lazy(() =>
+  loadCartDrawer().then((m) => ({ default: m.CartDrawer })),
+);
+const SearchModal = lazy(() =>
+  loadSearchModal().then((m) => ({ default: m.SearchModal })),
+);
+const ScentQuizModal = lazy(() =>
+  loadScentQuizModal().then((m) => ({ default: m.ScentQuizModal })),
+);
+
+/**
+ * Once the page has loaded and the browser is idle, fetch the parts loaded on
+ * demand, so opening them later is instant. Skipped when the visitor has asked
+ * to save data.
+ */
+function usePrefetchOnIdle() {
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    if (connection?.saveData) return;
+
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+    const prefetch = () => {
+      const run = () => {
+        // A failed prefetch is retried when the part is first opened.
+        for (const load of [loadProductPage, loadCartDrawer, loadSearchModal, loadScentQuizModal]) {
+          load().catch(() => {});
+        }
+      };
+      // Safari has no requestIdleCallback.
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(run, { timeout: 4000 });
+      } else {
+        timeoutId = window.setTimeout(run, 1500);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      prefetch();
+    } else {
+      window.addEventListener('load', prefetch, { once: true });
+    }
+    return () => {
+      window.removeEventListener('load', prefetch);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, []);
+}
+
+/** True from the first time `open` is true, so a closed panel is never loaded early. */
+function useHasOpened(open: boolean) {
+  const [opened, setOpened] = useState(open);
+  if (open && !opened) setOpened(true);
+  return opened || open;
+}
+
 export function App() {
   const { perfumeId, navigate } = useRoute();
   const openFragrance = FULL_CATALOG.find((item) => item.id === perfumeId) ?? null;
@@ -57,6 +137,10 @@ export function App() {
   const [quizOpen, setQuizOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const cartMounted = useHasOpened(cartOpen);
+  const searchMounted = useHasOpened(searchOpen);
+  const quizMounted = useHasOpened(quizOpen);
+  usePrefetchOnIdle();
 
   const showToast = useCallback(
     (text: string, actionLabel?: string, onAction?: () => void) => {
@@ -217,6 +301,12 @@ export function App() {
     }
   };
 
+  /** Closes a panel that could not be downloaded, so the page stays usable. */
+  const handleLoadError = (close: (open: boolean) => void) => {
+    close(false);
+    showToast('That could not load. Please check your connection and try again.');
+  };
+
   const totalCartItems = cart.reduce((sum, entry) => sum + entry.quantity, 0);
 
   return (
@@ -244,13 +334,31 @@ export function App() {
 
         <main>
           {openFragrance ? (
-            <ProductPage
-              fragrance={openFragrance}
-              isWishlisted={wishlist.includes(openFragrance.id)}
-              onToggleWishlist={handleToggleWishlist}
-              onAddToBag={handleAddToBag}
-              onBackToShop={() => goToSection('curated-essentials')}
-            />
+            <LoadBoundary
+              resetKey={openFragrance.id}
+              fallback={
+                <div className="page-shell flex min-h-[60vh] flex-col items-center justify-center gap-5 py-20 text-center">
+                  <p className="text-lg">This page could not load. Please check your connection.</p>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="flex h-12 items-center justify-center rounded-md bg-action px-7 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover"
+                  >
+                    Try again
+                  </button>
+                </div>
+              }
+            >
+              <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+                <ProductPage
+                  fragrance={openFragrance}
+                  isWishlisted={wishlist.includes(openFragrance.id)}
+                  onToggleWishlist={handleToggleWishlist}
+                  onAddToBag={handleAddToBag}
+                  onBackToShop={() => goToSection('curated-essentials')}
+                />
+              </Suspense>
+            </LoadBoundary>
           ) : (
             <>
               <HeroSection
@@ -293,32 +401,50 @@ export function App() {
           </div>
         </main>
 
-        <CartDrawer
-          open={cartOpen}
-          items={cart}
-          onClose={() => setCartOpen(false)}
-          onUpdateQty={handleUpdateQty}
-          onRemove={handleRemoveFromCart}
-          onCheckout={handleCheckout}
-          onBrowse={() => {
-            // Scrolling is paused while the bag is open, so close it first.
-            flushSync(() => setCartOpen(false));
-            showTab('best-sellers');
-          }}
-        />
+        {cartMounted && (
+          <LoadBoundary retryWhen={cartOpen} onError={() => handleLoadError(setCartOpen)}>
+            <Suspense fallback={null}>
+              <CartDrawer
+                open={cartOpen}
+                items={cart}
+                onClose={() => setCartOpen(false)}
+                onUpdateQty={handleUpdateQty}
+                onRemove={handleRemoveFromCart}
+                onCheckout={handleCheckout}
+                onBrowse={() => {
+                  // Scrolling is paused while the bag is open, so close it first.
+                  flushSync(() => setCartOpen(false));
+                  showTab('best-sellers');
+                }}
+              />
+            </Suspense>
+          </LoadBoundary>
+        )}
 
-        <SearchModal
-          open={searchOpen}
-          onClose={() => setSearchOpen(false)}
-          onSelectFragrance={handleOpenProduct}
-        />
+        {searchMounted && (
+          <LoadBoundary retryWhen={searchOpen} onError={() => handleLoadError(setSearchOpen)}>
+            <Suspense fallback={null}>
+              <SearchModal
+                open={searchOpen}
+                onClose={() => setSearchOpen(false)}
+                onSelectFragrance={handleOpenProduct}
+              />
+            </Suspense>
+          </LoadBoundary>
+        )}
 
-        <ScentQuizModal
-          open={quizOpen}
-          onClose={() => setQuizOpen(false)}
-          onAddToBag={handleAddToBag}
-          onInspect={handleOpenProduct}
-        />
+        {quizMounted && (
+          <LoadBoundary retryWhen={quizOpen} onError={() => handleLoadError(setQuizOpen)}>
+            <Suspense fallback={null}>
+              <ScentQuizModal
+                open={quizOpen}
+                onClose={() => setQuizOpen(false)}
+                onAddToBag={handleAddToBag}
+                onInspect={handleOpenProduct}
+              />
+            </Suspense>
+          </LoadBoundary>
+        )}
 
         <Toast toast={toast} onDismiss={() => setToast(null)} />
       </div>

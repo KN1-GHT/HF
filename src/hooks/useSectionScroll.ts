@@ -164,10 +164,21 @@ export function useSectionScroll({
       }
     };
 
-    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    // Measure at most once a frame, so scrolling never waits on layout reads.
+    let frame = 0;
+    const handleScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        updateActiveSection();
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('scroll', updateActiveSection);
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [disabled, sections, updateActiveSection]);
