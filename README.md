@@ -34,3 +34,7 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 ## GitHub Pages
 
 The site deploys to [GitHub Pages](https://kn1-ght.github.io/HF/) whenever changes are pushed to `main`. The deployment workflow is defined in `.github/workflows/deploy.yml`.
+
+## External services and images
+
+The APIs the site calls, and what it shows when an API or an image is missing, are described in [docs/API.md](docs/API.md).
