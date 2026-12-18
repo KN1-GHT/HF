@@ -42,7 +42,7 @@ export function CartDrawer({
   useEscape(open && !confirming, onClose);
 
   const subtotal = items.reduce(
-    (sum, item) => sum + item.fragrance.priceNpr * item.quantity,
+    (sum, item) => sum + item.priceNpr * item.quantity,
     0,
   );
   const deliveryProgress = Math.min(1, subtotal / FREE_DELIVERY_THRESHOLD);
@@ -121,9 +121,9 @@ export function CartDrawer({
                 </div>
               ) : (
                 <ul className="space-y-4">
-                  {items.map(({ fragrance, quantity }) => (
+                  {items.map(({ key, fragrance, quantity, sizeLabel, priceNpr, atomizer }) => (
                     <li
-                      key={fragrance.id}
+                      key={key}
                       className="flex gap-4 on-light rounded-lg bg-paper p-3"
                     >
                       <span className="h-20 w-24 shrink-0 overflow-hidden rounded-md bg-well">
@@ -144,13 +144,24 @@ export function CartDrawer({
                             <p className="font-display text-base leading-tight font-semibold text-ink">
                               {fragrance.name}
                             </p>
-                            <p className="text-xs font-medium text-muted">
-                              {fragrance.volume}
+                            <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
+                              {sizeLabel}
+                              {atomizer && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span
+                                    aria-hidden="true"
+                                    className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"
+                                    style={{ backgroundColor: atomizer.color }}
+                                  />
+                                  {atomizer.label}
+                                </>
+                              )}
                             </p>
                           </div>
                           <button
                             type="button"
-                            onClick={() => onRemove(fragrance.id)}
+                            onClick={() => onRemove(key)}
                             disabled={confirming}
                             aria-label={`Remove ${fragrance.name}`}
                             className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-navy/10 hover:text-danger"
@@ -163,7 +174,7 @@ export function CartDrawer({
                           <div className="inline-flex items-center rounded-md border border-line">
                             <button
                               type="button"
-                              onClick={() => onUpdateQty(fragrance.id, -1)}
+                              onClick={() => onUpdateQty(key, -1)}
                               disabled={confirming}
                               aria-label={`One fewer ${fragrance.name}`}
                               className="grid h-7 w-7 place-items-center text-ink hover:bg-navy/10"
@@ -175,7 +186,7 @@ export function CartDrawer({
                             </span>
                             <button
                               type="button"
-                              onClick={() => onUpdateQty(fragrance.id, 1)}
+                              onClick={() => onUpdateQty(key, 1)}
                               disabled={confirming}
                               aria-label={`One more ${fragrance.name}`}
                               className="grid h-7 w-7 place-items-center text-ink hover:bg-navy/10"
@@ -184,7 +195,7 @@ export function CartDrawer({
                             </button>
                           </div>
                           <PopNumber
-                            value={formatNpr(fragrance.priceNpr * quantity)}
+                            value={formatNpr(priceNpr * quantity)}
                             className="text-[13px] font-bold text-ink"
                           />
                         </div>

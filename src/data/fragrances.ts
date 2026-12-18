@@ -24,7 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '#top', active: true },
   {
     label: 'Perfumes',
-    href: '#curated-essentials',
+    href: '#shop',
     dropdown: [
       {
         label: 'Men',
@@ -45,7 +45,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Members', href: '#members' },
   { label: 'Quiz', href: '#curated-essentials' },
   { label: 'Wellbeing', href: '#brand-story' },
-  { label: 'Decants', href: '#curated-essentials' },
+  { label: 'Decants', href: '#shop' },
 ];
 
 export const SPRING_HIGHLIGHTS: Fragrance[] = [

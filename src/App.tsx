@@ -15,6 +15,12 @@ import { Navbar } from './components/Navbar';
 import { ScrollProgress } from './components/ScrollProgress';
 import { Toast, type ToastMessage } from './components/Toast';
 import { TrustBar } from './components/TrustBar';
+import {
+  EMPTY_FILTERS,
+  fullBottleOf,
+  type BagChoice,
+  type ShopFilters,
+} from './data/catalogDetails';
 import { FULL_CATALOG } from './data/fragrances';
 import { useRoute } from './hooks/useRoute';
 import { useSectionScroll, type SectionDefinition } from './hooks/useSectionScroll';
@@ -56,12 +62,16 @@ function withRetry<T>(load: () => Promise<T>): () => Promise<T> {
 }
 
 const loadProductPage = withRetry(() => import('./components/ProductPage'));
+const loadShopPage = withRetry(() => import('./components/ShopPage'));
 const loadCartDrawer = withRetry(() => import('./components/CartDrawer'));
 const loadSearchModal = withRetry(() => import('./components/SearchModal'));
 const loadScentQuizModal = withRetry(() => import('./components/ScentQuizModal'));
 
 const ProductPage = lazy(() =>
   loadProductPage().then((m) => ({ default: m.ProductPage })),
+);
+const ShopPage = lazy(() =>
+  loadShopPage().then((m) => ({ default: m.ShopPage })),
 );
 const CartDrawer = lazy(() =>
   loadCartDrawer().then((m) => ({ default: m.CartDrawer })),
@@ -89,7 +99,7 @@ function usePrefetchOnIdle() {
     const prefetch = () => {
       const run = () => {
         // A failed prefetch is retried when the part is first opened.
-        for (const load of [loadProductPage, loadCartDrawer, loadSearchModal, loadScentQuizModal]) {
+        for (const load of [loadProductPage, loadShopPage, loadCartDrawer, loadSearchModal, loadScentQuizModal]) {
           load().catch(() => {});
         }
       };
@@ -122,9 +132,14 @@ function useHasOpened(open: boolean) {
 }
 
 export function App() {
-  const { perfumeId, navigate } = useRoute();
-  const openFragrance = FULL_CATALOG.find((item) => item.id === perfumeId) ?? null;
-  const onHome = openFragrance === null;
+  const { route, navigate } = useRoute();
+  const openFragrance =
+    route.name === 'perfume'
+      ? (FULL_CATALOG.find((item) => item.id === route.id) ?? null)
+      : null;
+  const onShop = route.name === 'shop';
+  const onHome = openFragrance === null && !onShop;
+  const [shopFilters, setShopFilters] = useState<ShopFilters>(EMPTY_FILTERS);
   const pendingSectionRef = useRef<string | null>(null);
   const [activeTab, setActiveTab] = useState<EssentialCategory>('best-sellers');
   const [activeFamilyFilter, setActiveFamilyFilter] =
@@ -172,7 +187,16 @@ export function App() {
   });
 
   const handleOpenProduct = useCallback(
-    (fragrance: Fragrance) => navigate(fragrance.id),
+    (fragrance: Fragrance) => navigate({ name: 'perfume', id: fragrance.id }),
+    [navigate],
+  );
+
+  /** Opens the shop with these filters chosen, or with the current ones kept. */
+  const openShop = useCallback(
+    (preset?: Partial<ShopFilters>) => {
+      if (preset) setShopFilters({ ...EMPTY_FILTERS, ...preset });
+      navigate({ name: 'shop' });
+    },
     [navigate],
   );
 
@@ -182,7 +206,7 @@ export function App() {
       scrollToId(id);
     } else {
       pendingSectionRef.current = id;
-      navigate(null);
+      navigate({ name: 'home' });
     }
   };
 
@@ -203,37 +227,60 @@ export function App() {
     [showToast, wishlist],
   );
 
-  const handleAddToBag = useCallback((fragrance: Fragrance) => {
+  /** Adds to the bag; without a choice, one full bottle. */
+  const addToCart = useCallback((fragrance: Fragrance, choice?: BagChoice) => {
+    const { size, atomizer, quantity } = choice ?? {
+      size: fullBottleOf(fragrance),
+      quantity: 1,
+    };
+    const key = `${fragrance.id}:${size.id}:${atomizer?.id ?? ''}`;
     setCart((prev) => {
-      const existing = prev.find((entry) => entry.fragrance.id === fragrance.id);
-      if (existing) {
+      if (prev.some((entry) => entry.key === key)) {
         return prev.map((entry) =>
-          entry.fragrance.id === fragrance.id
-            ? { ...entry, quantity: entry.quantity + 1 }
-            : entry,
+          entry.key === key ? { ...entry, quantity: entry.quantity + quantity } : entry,
         );
       }
-      return [...prev, { fragrance, quantity: 1 }];
+      return [
+        ...prev,
+        {
+          key,
+          fragrance,
+          sizeLabel: size.kind === 'decant' ? `${size.label} decant` : size.label,
+          priceNpr: size.priceNpr,
+          atomizer: atomizer && { label: atomizer.label, color: atomizer.color },
+          quantity,
+        },
+      ];
     });
-    showToast(`Added ${fragrance.name} to your bag.`, 'View bag', () =>
-      setCartOpen(true),
-    );
-  }, [setCartOpen, showToast]);
+  }, []);
 
-  const handleUpdateQty = (id: string, delta: number) => {
+  const handleAddToBag = useCallback(
+    (fragrance: Fragrance, choice?: BagChoice) => {
+      addToCart(fragrance, choice);
+      showToast(`Added ${fragrance.name} to your bag.`, 'View bag', () =>
+        setCartOpen(true),
+      );
+    },
+    [addToCart, setCartOpen, showToast],
+  );
+
+  const handleBuyNow = (fragrance: Fragrance, choice: BagChoice) => {
+    addToCart(fragrance, choice);
+    setCartOpen(true);
+  };
+
+  const handleUpdateQty = (key: string, delta: number) => {
     setCart((prev) =>
       prev
         .map((entry) =>
-          entry.fragrance.id === id
-            ? { ...entry, quantity: entry.quantity + delta }
-            : entry,
+          entry.key === key ? { ...entry, quantity: entry.quantity + delta } : entry,
         )
         .filter((entry) => entry.quantity > 0),
     );
   };
 
-  const handleRemoveFromCart = (id: string) => {
-    setCart((prev) => prev.filter((entry) => entry.fragrance.id !== id));
+  const handleRemoveFromCart = (key: string) => {
+    setCart((prev) => prev.filter((entry) => entry.key !== key));
   };
 
   const handleCheckout = () => {
@@ -287,7 +334,7 @@ export function App() {
         showTab(action);
         break;
       case 'directory':
-        showTab('everything');
+        openShop({});
         break;
       case 'season':
         goToSection('spring-curation');
@@ -307,6 +354,13 @@ export function App() {
     showToast('That could not load. Please check your connection and try again.');
   };
 
+  /** Navbar links: "#shop" and "#saved" open the shop, the rest are home sections. */
+  const handleNavigate = (href: string) => {
+    if (href === '#shop') openShop({});
+    else if (href === '#saved') openShop({ savedOnly: true });
+    else goToSection(href);
+  };
+
   const totalCartItems = cart.reduce((sum, entry) => sum + entry.quantity, 0);
 
   return (
@@ -318,7 +372,8 @@ export function App() {
           cartCount={totalCartItems}
           wishlistCount={wishlist.length}
           activeSectionId={onHome ? (PAGE_SECTIONS[activeIndex]?.id ?? 'top') : ''}
-          onNavigate={goToSection}
+          onNavigate={handleNavigate}
+          onBrowse={openShop}
           onOpenCart={() => setCartOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenQuiz={() => setQuizOpen(true)}
@@ -349,13 +404,45 @@ export function App() {
                 </div>
               }
             >
-              <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+              <Suspense fallback={<div className="min-h-screen bg-ivory" aria-busy="true" />}>
                 <ProductPage
+                  key={openFragrance.id}
                   fragrance={openFragrance}
-                  isWishlisted={wishlist.includes(openFragrance.id)}
+                  wishlist={wishlist}
                   onToggleWishlist={handleToggleWishlist}
                   onAddToBag={handleAddToBag}
-                  onBackToShop={() => goToSection('curated-essentials')}
+                  onBuyNow={handleBuyNow}
+                  onOpenProduct={handleOpenProduct}
+                  onBrowse={openShop}
+                  onGoHome={() => goToSection('top')}
+                />
+              </Suspense>
+            </LoadBoundary>
+          ) : onShop ? (
+            <LoadBoundary
+              resetKey="shop"
+              fallback={
+                <div className="page-shell flex min-h-[60vh] flex-col items-center justify-center gap-5 py-20 text-center">
+                  <p className="text-lg">This page could not load. Please check your connection.</p>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="flex h-12 items-center justify-center rounded-md bg-action px-7 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover"
+                  >
+                    Try again
+                  </button>
+                </div>
+              }
+            >
+              <Suspense fallback={<div className="min-h-screen bg-ivory" aria-busy="true" />}>
+                <ShopPage
+                  filters={shopFilters}
+                  setFilters={setShopFilters}
+                  wishlist={wishlist}
+                  onToggleWishlist={handleToggleWishlist}
+                  onAddToBag={handleAddToBag}
+                  onOpenProduct={handleOpenProduct}
+                  onGoHome={() => goToSection('top')}
                 />
               </Suspense>
             </LoadBoundary>

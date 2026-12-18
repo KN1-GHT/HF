@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
+import type { Collection, Gender, ShopFilters } from '../data/catalogDetails';
 import { NAV_ITEMS } from '../data/fragrances';
 import { useEscape } from '../hooks/useEscape';
 import { IconSwap } from './fx/TextSwap';
@@ -23,6 +24,39 @@ interface NavbarProps {
   onOpenCart: () => void;
   onOpenSearch: () => void;
   onOpenQuiz: () => void;
+  /** Opens the shop with these filters. */
+  onBrowse: (preset: Partial<ShopFilters>) => void;
+}
+
+const GROUP_GENDER: Record<string, Gender> = {
+  Men: 'masculine',
+  Women: 'feminine',
+  Unisex: 'unisex',
+};
+
+const SUB_COLLECTION: Record<string, Collection> = {
+  Niche: 'niche',
+  Designer: 'designer',
+  'Middle Eastern': 'middle-eastern',
+};
+
+const SUB_NOTES: Record<string, string> = {
+  'Oud & Resin': 'Oud',
+  'Citrus & Tea': 'Bergamot',
+  'Woody Botanicals': 'Sandalwood',
+  'Floral & Soft': 'Rose',
+};
+
+/** Shop filters for a dropdown link such as Men › Niche. */
+function presetFor(group: string, sub?: string): Partial<ShopFilters> {
+  const gender = GROUP_GENDER[group];
+  const collection = sub ? SUB_COLLECTION[sub] : undefined;
+  const note = sub ? SUB_NOTES[sub] : undefined;
+  return {
+    genders: gender ? [gender] : [],
+    collections: collection ? [collection] : [],
+    notes: note ? [note] : [],
+  };
 }
 
 const dropdownGroups = NAV_ITEMS.find((item) => item.dropdown)?.dropdown ?? [];
@@ -61,6 +95,7 @@ export function Navbar({
   onOpenCart,
   onOpenSearch,
   onOpenQuiz,
+  onBrowse,
 }: NavbarProps) {
   const [perfumesOpen, setPerfumesOpen] = useState(false);
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
@@ -173,7 +208,10 @@ export function Navbar({
                                 transition={{ delay: 0.07 + idx * 0.035 }}
                                 onPointerEnter={() => setActiveCategoryIdx(idx)}
                                 onFocus={() => setActiveCategoryIdx(idx)}
-                                onClick={() => setActiveCategoryIdx(idx)}
+                                onClick={() => {
+                                  setPerfumesOpen(false);
+                                  onBrowse(presetFor(group.label));
+                                }}
                                 className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-[13px] font-medium transition-colors ${
                                   activeCategoryIdx === idx
                                     ? 'bg-white/10 text-sand'
@@ -190,14 +228,16 @@ export function Navbar({
                               (sub, idx) => (
                                 <motion.a
                                   key={sub}
-                                  href="#curated-essentials"
+                                  href={`${import.meta.env.BASE_URL}shop/`}
                                   initial={{ opacity: 0, y: 6 }}
                                   animate={{ opacity: 1, y: 0 }}
                                   transition={{ delay: 0.07 + idx * 0.035 }}
                                   onClick={(e) => {
                                     e.preventDefault();
                                     setPerfumesOpen(false);
-                                    onNavigate('#curated-essentials');
+                                    onBrowse(
+                                      presetFor(dropdownGroups[activeCategoryIdx].label, sub),
+                                    );
                                   }}
                                   className="block px-4 py-2 text-[13px] font-medium text-white/85 transition-colors -outline-offset-2 hover:bg-white/5 hover:text-sand"
                                 >
@@ -205,6 +245,17 @@ export function Navbar({
                                 </motion.a>
                               ),
                             )}
+                            <a
+                              href={`${import.meta.env.BASE_URL}shop/`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setPerfumesOpen(false);
+                                onBrowse({});
+                              }}
+                              className="mx-4 mt-2 block border-t border-white/10 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.18em] text-sand uppercase transition-colors -outline-offset-2 hover:text-white"
+                            >
+                              View all perfumes
+                            </a>
                           </div>
                         </motion.div>
                       </div>
@@ -273,7 +324,7 @@ export function Navbar({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('#curated-essentials')}
+            onClick={() => onNavigate('#saved')}
             aria-label={`Saved fragrances, ${wishlistCount}`}
             className={ICON_BUTTON}
           >

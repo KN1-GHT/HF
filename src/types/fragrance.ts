@@ -57,7 +57,14 @@ export interface MemberTier {
 }
 
 export interface CartItem {
+  /** Same perfume in another size or atomizer is a separate line. */
+  key: string;
   fragrance: Fragrance;
+  sizeLabel: string;
+  /** Price of one, for the chosen size. */
+  priceNpr: number;
+  /** Set for decants. */
+  atomizer?: { label: string; color: string };
   quantity: number;
 }
 

@@ -44,7 +44,7 @@ export const ProductCard = memo(function ProductCard({
   const moreCount = top.length + heart.length + base.length - VISIBLE_NOTES;
 
   return (
-    <TiltCard className="on-light flex h-full flex-col rounded-xl bg-paper p-[18px]">
+    <TiltCard max={3} className="on-light flex h-full flex-col rounded-xl border border-line/70 bg-paper p-[18px] transition-shadow duration-500 hover:shadow-soft">
       <div className="relative">
         <ProductLink
           fragrance={fragrance}

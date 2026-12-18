@@ -7,8 +7,8 @@ const BASE = '/HF/'
 const HOME_URL = `https://kn1-ght.github.io${BASE}`
 
 /**
- * GitHub Pages only serves files that exist, so give every perfume its own
- * copy of index.html, with its name in the title and link preview.
+ * GitHub Pages only serves files that exist, so give every perfume, and the
+ * shop, its own copy of index.html, with its name in the title and link preview.
  */
 function perfumePages(): Plugin {
   return {
@@ -46,6 +46,25 @@ function perfumePages(): Plugin {
         mkdirSync(`dist/perfume/${id}`, { recursive: true })
         writeFileSync(`dist/perfume/${id}/index.html`, page)
       }
+
+      const shopChunk = readdirSync('dist/assets').find((file) =>
+        /^ShopPage-[\w-]+\.js$/.test(file),
+      )
+      if (!shopChunk) throw new Error('ShopPage chunk not found in dist/assets')
+      const shopTitle = 'Shop all perfumes — Himalayan Fragrance'
+      const shopUrl = `${HOME_URL}shop/`
+      const shopPage = html
+        .replace(/\s*<!-- The hero bottle[^>]*-->\s*<link rel="preload" as="image"[^>]*>/, '')
+        .replace(
+          '</head>',
+          () => `  <link rel="modulepreload" crossorigin href="${BASE}assets/${shopChunk}">\n  </head>`,
+        )
+        .replace(/<title>.*?<\/title>/, () => `<title>${shopTitle}</title>`)
+        .replace(/(property="og:title" content=")[^"]*/, (_, start) => start + shopTitle)
+        .replace(/(rel="canonical" href=")[^"]*/, (_, start) => start + shopUrl)
+        .replace(/(property="og:url" content=")[^"]*/, (_, start) => start + shopUrl)
+      mkdirSync('dist/shop', { recursive: true })
+      writeFileSync('dist/shop/index.html', shopPage)
     },
   }
 }

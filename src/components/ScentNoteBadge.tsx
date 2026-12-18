@@ -4,7 +4,7 @@ import { findNoteImage } from '../data/noteImages';
 import type { ScentNote } from '../types/fragrance';
 
 /** Photo of the ingredient, or a drawn icon when there is no photo of it. */
-function NotePicture({ note }: { note: ScentNote }) {
+export function NotePicture({ note }: { note: ScentNote }) {
   const image = findNoteImage(note.name);
   if (!image) return <NoteArtwork kind={note.kind} />;
   return (

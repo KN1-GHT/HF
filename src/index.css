@@ -19,6 +19,8 @@
   --color-well: #FDFBF7;
   --color-linen: #F2EFE7;
   --color-blush: #F3E8E3;
+  /* Background of the shop and perfume pages: warm, quiet, nearly white. */
+  --color-ivory: #FAF7F1;
 
   /* Fixed colours */
   --color-white: #F8F5EF;
@@ -41,6 +43,8 @@
 
   --shadow-card: 0 14px 34px rgb(6 14 24 / 0.22);
   --shadow-overlay: 0 18px 44px rgb(6 14 24 / 0.5);
+  /* Barely-there lift for cards on the ivory pages. */
+  --shadow-soft: 0 1px 2px rgb(60 44 20 / 0.04), 0 12px 32px -12px rgb(60 44 20 / 0.14);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -145,6 +149,101 @@
   @media (width >= 64rem) {
     padding-inline: 60px;
   }
+}
+
+/* Small, widely spaced capitals for labels: the quiet-luxury voice. */
+@utility eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* Thin, high-contrast serif for page and product titles. */
+@utility title-serif {
+  font-family: var(--font-hero);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.08;
+}
+
+/* Two range inputs stacked on one track, for a minimum and a maximum. */
+.dual-range {
+  position: relative;
+  height: 24px;
+}
+
+.dual-range input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.dual-range input::-webkit-slider-thumb {
+  pointer-events: auto;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--color-well);
+  border: 1.5px solid var(--color-night);
+  box-shadow: 0 2px 6px rgb(14 27 41 / 0.18);
+  cursor: grab;
+  transition: transform 200ms var(--ease-out-soft);
+}
+
+.dual-range input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--color-well);
+  border: 1.5px solid var(--color-night);
+  box-shadow: 0 2px 6px rgb(14 27 41 / 0.18);
+  cursor: grab;
+}
+
+.dual-range input:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(1.15);
+}
+
+.dual-range input:focus-visible {
+  outline: none;
+}
+
+.dual-range input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #B27D2E;
+  outline-offset: 2px;
+}
+
+.dual-range input:focus-visible::-moz-range-thumb {
+  outline: 2px solid #B27D2E;
+  outline-offset: 2px;
+}
+
+/* Collapsible filter group: animates to its natural height. */
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 360ms var(--ease-out-soft), opacity 260ms ease;
+}
+
+.fold[data-closed] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.fold > div {
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* Full-bleed scroller whose first card lines up with page-shell. */
@@ -418,6 +517,7 @@
 
   .chevron,
   .chevron line,
+  .fold,
   .img-reveal,
   .skeleton {
     transition: none;
