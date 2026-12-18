@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Heart, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
+  useDeferredValue,
   useEffect,
   useId,
   useMemo,
@@ -439,6 +440,8 @@ interface ShopPageProps {
   onAddToBag: (fragrance: Fragrance) => void;
   onOpenProduct: (fragrance: Fragrance) => void;
   onGoHome: () => void;
+  /** Told when the mobile filter drawer opens or closes, to pause page scrolling. */
+  onDrawerChange: (open: boolean) => void;
 }
 
 export function ShopPage({
@@ -449,8 +452,13 @@ export function ShopPage({
   onAddToBag,
   onOpenProduct,
   onGoHome,
+  onDrawerChange,
 }: ShopPageProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  useEffect(() => {
+    onDrawerChange(drawerOpen);
+    return () => onDrawerChange(false);
+  }, [drawerOpen, onDrawerChange]);
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEscape(drawerOpen, () => setDrawerOpen(false));
 
@@ -463,13 +471,15 @@ export function ShopPage({
     };
   }, []);
 
+  // The controls update at once; the grid follows when the browser has time.
+  const shownFilters = useDeferredValue(filters);
   const results = useMemo(
     () =>
       sortFragrances(
-        FULL_CATALOG.filter((f) => matchesFilters(f, filters, wishlist)),
-        filters.sort,
+        FULL_CATALOG.filter((f) => matchesFilters(f, shownFilters, wishlist)),
+        shownFilters.sort,
       ),
-    [filters, wishlist],
+    [shownFilters, wishlist],
   );
   const activeCount = countActive(filters);
 
@@ -526,7 +536,8 @@ export function ShopPage({
 
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[272px_minmax(0,1fr)] xl:gap-14">
           <aside aria-label="Filters" className="max-lg:hidden">
-            <div className="sticky top-[108px] max-h-[calc(100svh-128px)] overflow-y-auto pr-3 no-scrollbar" data-lenis-prevent>
+            {/* Sticky only on screens tall enough for the whole panel, so it never needs its own scrollbar. */}
+            <div className="pr-3 [@media(min-height:1180px)]:sticky [@media(min-height:1180px)]:top-[108px]">
               <div className="flex items-center justify-between pb-1">
                 <h2 className="text-[15px] font-semibold text-ink">Refine</h2>
                 {activeCount > 0 && (

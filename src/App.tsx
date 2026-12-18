@@ -150,6 +150,7 @@ export function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const cartMounted = useHasOpened(cartOpen);
@@ -178,7 +179,7 @@ export function App() {
     };
   }, []);
 
-  const hasOverlayOpen = cartOpen || searchOpen || quizOpen;
+  const hasOverlayOpen = cartOpen || searchOpen || quizOpen || filtersOpen;
 
   const { activeIndex, scrollToId } = useSectionScroll({
     sections: onHome ? PAGE_SECTIONS : NO_SECTIONS,
@@ -443,6 +444,7 @@ export function App() {
                   onAddToBag={handleAddToBag}
                   onOpenProduct={handleOpenProduct}
                   onGoHome={() => goToSection('top')}
+                  onDrawerChange={setFiltersOpen}
                 />
               </Suspense>
             </LoadBoundary>

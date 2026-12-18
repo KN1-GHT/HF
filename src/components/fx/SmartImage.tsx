@@ -30,6 +30,7 @@ export function SmartImage({ src, alt, className = '' }: SmartImageProps) {
         }}
         src={src}
         alt={alt}
+        draggable={false}
         loading="lazy"
         decoding="async"
         onLoad={() => setSettledSrc(src)}

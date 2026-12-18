@@ -65,6 +65,10 @@ function perfumePages(): Plugin {
         .replace(/(property="og:url" content=")[^"]*/, (_, start) => start + shopUrl)
       mkdirSync('dist/shop', { recursive: true })
       writeFileSync('dist/shop/index.html', shopPage)
+
+      // Any other address (a mistyped or removed perfume) opens the home page
+      // instead of GitHub's own error page.
+      writeFileSync('dist/404.html', html)
     },
   }
 }
