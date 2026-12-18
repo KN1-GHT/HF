@@ -171,7 +171,7 @@ export function Footer({ onAction, onSubscribe }: FooterProps) {
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:pt-8">
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.title}>
-              <h3 className="font-display text-[13px] font-bold">{col.title}</h3>
+              <h3 className="eyebrow text-sand">{col.title}</h3>
               <ul className="mt-3.5 space-y-1.5">
                 {col.links.map(({ label, action }) => (
                   <li key={label} className="text-[13px] font-medium text-white/70">

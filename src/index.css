@@ -6,10 +6,11 @@
  * navy page; .on-light flips them for light surfaces, .on-dark flips them back.
  */
 @theme {
+  /* Two typefaces across the whole site: Italiana for headings, Manrope for the rest. */
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
-  --font-display: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
-  --font-hero: "Italiana", Georgia, serif;
-  --font-hero-sans: "Jost", "Manrope", system-ui, sans-serif;
+  --font-display: "Italiana", "Cormorant Garamond", Georgia, serif;
+  --font-hero: var(--font-display);
+  --font-hero-sans: var(--font-sans);
 
   /* Surfaces */
   --color-navy: #0E1B29;
@@ -162,7 +163,7 @@
 
 /* Thin, high-contrast serif for page and product titles. */
 @utility title-serif {
-  font-family: var(--font-hero);
+  font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1.08;

@@ -29,7 +29,7 @@ export function BrandMarquee({ onSelectBrand }: BrandMarqueeProps) {
     <section id="brands" className="bg-navy py-[60px]">
       <div className="page-shell">
         <div className="text-center">
-          <h2 className="font-display text-[26px] leading-tight font-bold text-ink sm:text-[30px]">
+          <h2 className="font-display text-[34px] leading-[1.1] text-ink sm:text-[42px]">
             <TextReveal lines={['Brands we carry']} />
           </h2>
           <p className="mt-3 text-[13px] font-medium text-ink">

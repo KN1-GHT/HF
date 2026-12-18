@@ -49,7 +49,7 @@ export function CuratedEssentials({
     <section id="curated-essentials" className="bg-navy py-[60px]">
       <div className="page-shell">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-[26px] leading-tight font-bold text-ink sm:text-[30px]">
+          <h2 className="font-display text-[34px] leading-[1.1] text-ink sm:text-[42px]">
             <TextReveal lines={['Curated Essentials']} />
           </h2>
           {filterLabel && (
@@ -120,7 +120,7 @@ export function CuratedEssentials({
           </div>
         ) : (
           <div className="mt-6 rounded-xl border border-dashed border-line bg-raised px-5 py-14 text-center">
-            <p className="font-display text-xl font-semibold text-ink">
+            <p className="font-display text-2xl text-ink">
               {activeBrandFilter
                 ? `No ${activeBrandFilter} fragrances are listed yet.`
                 : 'No fragrances match these filters.'}

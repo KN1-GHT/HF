@@ -536,8 +536,12 @@ export function ShopPage({
 
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[272px_minmax(0,1fr)] xl:gap-14">
           <aside aria-label="Filters" className="max-lg:hidden">
-            {/* Sticky only on screens tall enough for the whole panel, so it never needs its own scrollbar. */}
-            <div className="pr-3 [@media(min-height:1180px)]:sticky [@media(min-height:1180px)]:top-[108px]">
+            {/* Stays in view while the results scroll. It scrolls on its own when taller than the
+                screen; overscroll-contain stops that scroll spilling into the page's smooth scroll. */}
+            <div
+              className="no-scrollbar sticky top-[108px] max-h-[calc(100svh-128px)] overflow-y-auto overscroll-contain pr-3"
+              data-lenis-prevent
+            >
               <div className="flex items-center justify-between pb-1">
                 <h2 className="text-[15px] font-semibold text-ink">Refine</h2>
                 {activeCount > 0 && (

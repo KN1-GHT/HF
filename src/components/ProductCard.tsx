@@ -74,7 +74,7 @@ export const ProductCard = memo(function ProductCard({
         <p className="shrink-0 font-medium text-muted uppercase">{fragrance.volume}</p>
       </div>
 
-      <h3 className="mt-1.5 truncate font-display text-xl leading-7 font-semibold text-ink uppercase">
+      <h3 className="mt-1.5 truncate font-display text-[25px] leading-8 text-ink">
         <ProductLink fragrance={fragrance} onOpen={onOpenProduct} className="hover:underline">
           {fragrance.name}
         </ProductLink>

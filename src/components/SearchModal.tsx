@@ -173,7 +173,7 @@ export function SearchModal({ open, onClose, onSelectFragrance }: SearchModalPro
                           <span className="block text-[11px] font-bold text-ochre uppercase">
                             {item.brand}
                           </span>
-                          <span className="block font-display text-base font-semibold text-ink">
+                          <span className="block font-display text-lg text-ink">
                             {item.name}
                           </span>
                         </span>

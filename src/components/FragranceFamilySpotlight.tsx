@@ -31,7 +31,7 @@ export function FragranceFamilySpotlight({
             <FlaskRound className="h-4 w-4" aria-hidden="true" />
             Botanical Study
           </p>
-          <h2 className="mt-1.5 font-display text-[26px] leading-tight font-bold text-ink sm:text-[30px]">
+          <h2 className="mt-1.5 font-display text-[34px] leading-[1.1] text-ink sm:text-[42px]">
             <TextReveal lines={['Fragrance Family']} />
           </h2>
         </div>
@@ -68,7 +68,7 @@ export function FragranceFamilySpotlight({
               style={{ width: SLIDE_WIDTH }}
             >
               <div className="on-light relative z-10 -mt-10 w-[calc(100%-32px)] rounded-[26px] bg-well p-6 shadow-card md:mt-0 md:-mr-[15px] md:flex md:min-h-[331px] md:w-[450px] md:shrink-0 md:flex-col md:justify-center md:rounded-r-none md:shadow-none">
-                <h3 className="font-display text-[22px] leading-tight font-semibold text-ink uppercase underline decoration-1 underline-offset-4">
+                <h3 className="font-display text-[30px] leading-tight text-ink">
                   {family.title} profile
                 </h3>
                 <p className="mt-2.5 text-[13px] leading-[17px] font-medium text-ink">

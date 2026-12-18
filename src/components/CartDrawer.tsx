@@ -82,7 +82,7 @@ export function CartDrawer({
             className="fixed top-0 right-0 z-50 flex h-svh w-full max-w-md flex-col bg-raised shadow-overlay"
           >
             <div className="flex items-center justify-between border-b border-line px-6 py-4">
-              <h2 className="flex items-center gap-2.5 font-display text-xl font-bold text-ink">
+              <h2 className="flex items-center gap-2.5 font-display text-2xl text-ink">
                 <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
                 Your Scent Bag
               </h2>
@@ -104,7 +104,7 @@ export function CartDrawer({
                   <CardStack
                     images={SPRING_HIGHLIGHTS.slice(0, 3).map((item) => item.image)}
                   />
-                  <p className="mt-8 font-display text-xl font-bold text-ink">
+                  <p className="mt-8 font-display text-2xl text-ink">
                     Your bag is empty
                   </p>
                   <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed font-medium text-muted">
@@ -141,7 +141,7 @@ export function CartDrawer({
                             <p className="text-[11px] font-bold text-ochre uppercase">
                               {fragrance.brand}
                             </p>
-                            <p className="font-display text-base leading-tight font-semibold text-ink">
+                            <p className="font-display text-lg leading-tight text-ink">
                               {fragrance.name}
                             </p>
                             <p className="flex items-center gap-1.5 text-xs font-medium text-muted">

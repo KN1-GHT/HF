@@ -100,7 +100,7 @@ export function ScentQuizModal({
                   <p className="text-xs font-semibold text-sand uppercase">
                     Scent Concierge
                   </p>
-                  <h3 className="font-display text-lg font-bold">
+                  <h3 className="font-display text-[22px]">
                     Find Your Signature Match
                   </h3>
                 </div>
@@ -134,7 +134,7 @@ export function ScentQuizModal({
                   <p className="text-xs font-semibold text-ochre uppercase">
                     Step 1 of 2
                   </p>
-                  <h4 className="mt-1 font-display font-semibold text-2xl text-ink">
+                  <h4 className="mt-1 font-display text-3xl text-ink">
                     Which olfactory atmosphere draws you in?
                   </h4>
 
@@ -153,7 +153,7 @@ export function ScentQuizModal({
                             : 'border-line bg-white/5'
                         }`}
                       >
-                        <p className="font-display text-lg font-bold text-ink">
+                        <p className="font-display text-[22px] text-ink">
                           {option.title}
                         </p>
                         <p className="mt-1 text-xs text-muted">
@@ -179,7 +179,7 @@ export function ScentQuizModal({
                       <ArrowLeft className="h-3.5 w-3.5" /> Back
                     </button>
                   </div>
-                  <h4 className="mt-1 font-display font-semibold text-2xl text-ink">
+                  <h4 className="mt-1 font-display text-3xl text-ink">
                     When will you wear this fragrance most?
                   </h4>
 
@@ -199,7 +199,7 @@ export function ScentQuizModal({
                         }`}
                       >
                         <div>
-                          <p className="font-display text-lg font-bold text-ink">
+                          <p className="font-display text-[22px] text-ink">
                             {option.title}
                           </p>
                           <p className="mt-0.5 text-xs text-muted">
@@ -219,7 +219,7 @@ export function ScentQuizModal({
                       <p className="text-xs font-semibold text-ochre uppercase">
                         Your Curated Pairing
                       </p>
-                      <h4 className="mt-1 font-display font-semibold text-2xl text-ink">
+                      <h4 className="mt-1 font-display text-3xl text-ink">
                         Tailored to your palette
                       </h4>
                     </div>
@@ -258,7 +258,7 @@ export function ScentQuizModal({
                             <p className="text-xs font-semibold text-ochre uppercase">
                               {item.brand}
                             </p>
-                            <p className="font-display text-lg font-bold text-ink">
+                            <p className="font-display text-[22px] text-ink">
                               {item.name}
                             </p>
                             <p className="text-xs text-muted">

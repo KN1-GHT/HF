@@ -10,7 +10,7 @@ export function MembersSection() {
       <div className="page-shell">
         <div className="text-center">
           <p className="text-[15px] font-medium text-muted">The Collector’s Circle</p>
-          <h2 className="mt-2 font-display text-[26px] leading-tight font-bold text-ink sm:text-[30px]">
+          <h2 className="mt-2 font-display text-[34px] leading-[1.1] text-ink sm:text-[42px]">
             <TextReveal lines={['Choose your tier']} />
           </h2>
           <p className="mt-3 text-[13px] font-medium text-ink">
@@ -38,7 +38,7 @@ export function MembersSection() {
                     </span>
                   )}
                 </div>
-                <h3 className="mt-1.5 font-display text-xl font-bold text-ink">
+                <h3 className="mt-1.5 font-display text-2xl text-ink">
                   {tier.name}
                 </h3>
                 <p className="mt-1.5 text-[11.5px] font-medium text-ochre">
