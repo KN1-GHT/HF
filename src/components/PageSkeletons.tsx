@@ -83,3 +83,27 @@ export function ProductSkeleton() {
     </div>
   );
 }
+
+/** Holds the order tracking page's layout while its code downloads. */
+export function TrackSkeleton() {
+  return (
+    <div className="on-light min-h-screen bg-ivory" role="status">
+      <span className="sr-only">Loading order tracking</span>
+      <div className="page-shell pt-8 pb-20 motion-safe:animate-pulse lg:pt-12">
+        <div className={`h-3 w-36 ${BAR}`} />
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-5">
+            <div className={`h-3 w-24 ${BAR}`} />
+            <div className={`mt-5 h-12 w-80 max-w-full ${BAR}`} />
+            <div className="mt-12 max-w-md space-y-8">
+              {[0, 1, 2].map((idx) => (
+                <div key={idx} className="h-12 w-full rounded-md bg-line" />
+              ))}
+            </div>
+          </div>
+          <div className="h-[440px] rounded-2xl bg-line/70 lg:col-span-7" />
+        </div>
+      </div>
+    </div>
+  );
+}

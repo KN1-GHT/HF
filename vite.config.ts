@@ -7,64 +7,49 @@ const BASE = '/HF/'
 const HOME_URL = `https://kn1-ght.github.io${BASE}`
 
 /**
- * GitHub Pages only serves files that exist, so give every perfume, and the
- * shop, its own copy of index.html, with its name in the title and link preview.
+ * GitHub Pages only serves files that exist, so give the shop, order tracking and
+ * every perfume its own copy of index.html, with its name in the title and link
+ * preview.
  */
-function perfumePages(): Plugin {
+function pageCopies(): Plugin {
   return {
-    name: 'perfume-pages',
+    name: 'page-copies',
     apply: 'build',
     closeBundle() {
       const source = readFileSync('src/data/fragrances.ts', 'utf8')
       const html = readFileSync('dist/index.html', 'utf8')
-      const perfumes = [
-        ...source.matchAll(/id: '([\w-]+)',\s+brand: '(.+)',\s+name: '(.+)',/g),
-      ]
-      if (perfumes.length === 0) throw new Error('No perfumes found in fragrances.ts')
+      const chunks = readdirSync('dist/assets')
 
-      // The perfume page is loaded on demand from the home page, but here it is
-      // the first thing shown, so fetch it alongside the main script.
-      const productChunk = readdirSync('dist/assets').find((file) =>
-        /^ProductPage-[\w-]+\.js$/.test(file),
-      )
-      if (!productChunk) throw new Error('ProductPage chunk not found in dist/assets')
-      const productPreload = `<link rel="modulepreload" crossorigin href="${BASE}assets/${productChunk}">`
-
-      for (const [, id, brand, name] of perfumes) {
-        const title = `${name} by ${brand} — Himalayan Fragrance`
-          .replaceAll("\\'", "'")
-          .replaceAll('&', '&amp;')
-        const url = `${HOME_URL}perfume/${id}/`
+      const writePage = (path: string, component: string, heading: string) => {
+        // These pages are loaded on demand from the home page, but here they are
+        // the first thing shown, so fetch them alongside the main script.
+        const chunk = chunks.find((file) => new RegExp(`^${component}-[\\w-]+\\.js$`).test(file))
+        if (!chunk) throw new Error(`${component} chunk not found in dist/assets`)
+        const preload = `<link rel="modulepreload" crossorigin href="${BASE}assets/${chunk}">`
+        const title = `${heading} — Himalayan Fragrance`.replaceAll('&', '&amp;')
+        const url = `${HOME_URL}${path}/`
         const page = html
-          // Perfume pages do not show the home hero, so do not preload its image.
+          // Only the home page shows the hero, so do not preload its image.
           .replace(/\s*<!-- The hero bottle[^>]*-->\s*<link rel="preload" as="image"[^>]*>/, '')
-          .replace('</head>', () => `  ${productPreload}\n  </head>`)
+          .replace('</head>', () => `  ${preload}\n  </head>`)
           .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)
           .replace(/(property="og:title" content=")[^"]*/, (_, start) => start + title)
           .replace(/(rel="canonical" href=")[^"]*/, (_, start) => start + url)
           .replace(/(property="og:url" content=")[^"]*/, (_, start) => start + url)
-        mkdirSync(`dist/perfume/${id}`, { recursive: true })
-        writeFileSync(`dist/perfume/${id}/index.html`, page)
+        mkdirSync(`dist/${path}`, { recursive: true })
+        writeFileSync(`dist/${path}/index.html`, page)
       }
 
-      const shopChunk = readdirSync('dist/assets').find((file) =>
-        /^ShopPage-[\w-]+\.js$/.test(file),
-      )
-      if (!shopChunk) throw new Error('ShopPage chunk not found in dist/assets')
-      const shopTitle = 'Shop all perfumes — Himalayan Fragrance'
-      const shopUrl = `${HOME_URL}shop/`
-      const shopPage = html
-        .replace(/\s*<!-- The hero bottle[^>]*-->\s*<link rel="preload" as="image"[^>]*>/, '')
-        .replace(
-          '</head>',
-          () => `  <link rel="modulepreload" crossorigin href="${BASE}assets/${shopChunk}">\n  </head>`,
-        )
-        .replace(/<title>.*?<\/title>/, () => `<title>${shopTitle}</title>`)
-        .replace(/(property="og:title" content=")[^"]*/, (_, start) => start + shopTitle)
-        .replace(/(rel="canonical" href=")[^"]*/, (_, start) => start + shopUrl)
-        .replace(/(property="og:url" content=")[^"]*/, (_, start) => start + shopUrl)
-      mkdirSync('dist/shop', { recursive: true })
-      writeFileSync('dist/shop/index.html', shopPage)
+      const perfumes = [
+        ...source.matchAll(/id: '([\w-]+)',\s+brand: '(.+)',\s+name: '(.+)',/g),
+      ]
+      if (perfumes.length === 0) throw new Error('No perfumes found in fragrances.ts')
+      for (const [, id, brand, name] of perfumes) {
+        const heading = `${name} by ${brand}`.replaceAll("\\'", "'")
+        writePage(`perfume/${id}`, 'ProductPage', heading)
+      }
+      writePage('shop', 'ShopPage', 'Shop all perfumes')
+      writePage('track', 'TrackPage', 'Track your order')
 
       // Any other address (a mistyped or removed perfume) opens the home page
       // instead of GitHub's own error page.
@@ -78,7 +63,7 @@ export default defineConfig({
   base: BASE,
   // In development, the API runs from server/ on its own port.
   server: { proxy: { '/api': 'http://localhost:3000' } },
-  plugins: [react(), tailwindcss(), perfumePages()],
+  plugins: [react(), tailwindcss(), pageCopies()],
   build: {
     rolldownOptions: {
       output: {

@@ -97,3 +97,34 @@ export async function placeOrder({
   lastAttempt = null;
   return (await response.json()) as { reference: string };
 }
+
+/** The two details that together let a customer see an order. */
+export interface OrderLookup {
+  reference: string;
+  phone: string;
+}
+
+export type OrderStatus = 'new' | 'confirmed' | 'dispatched' | 'delivered' | 'cancelled';
+
+export interface TrackedOrder {
+  reference: string;
+  status: OrderStatus;
+  placedAt: string;
+  /** When the order reached each status, where the shop recorded it. */
+  reachedAt: Partial<Record<OrderStatus, string>>;
+  giftWrap: boolean;
+  totalNpr: number;
+  items: {
+    perfumeId: string;
+    perfumeName: string;
+    sizeLabel: string;
+    atomizerLabel: string | null;
+    unitPriceNpr: number;
+    quantity: number;
+  }[];
+}
+
+export async function trackOrder(lookup: OrderLookup): Promise<TrackedOrder> {
+  const response = await post('/api/orders/track', lookup);
+  return (await response.json()) as TrackedOrder;
+}

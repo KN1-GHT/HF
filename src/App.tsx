@@ -12,11 +12,11 @@ import { HeroSection } from './components/HeroSection';
 import { LoadBoundary } from './components/LoadBoundary';
 import { MembersSection } from './components/MembersSection';
 import { Navbar } from './components/Navbar';
-import { ProductSkeleton, ShopSkeleton } from './components/PageSkeletons';
+import { ProductSkeleton, ShopSkeleton, TrackSkeleton } from './components/PageSkeletons';
 import { ScrollProgress } from './components/ScrollProgress';
 import { Toast, type ToastMessage } from './components/Toast';
 import { TrustBar } from './components/TrustBar';
-import { subscribe } from './data/api';
+import { subscribe, type OrderLookup } from './data/api';
 import {
   EMPTY_FILTERS,
   fullBottleOf,
@@ -47,6 +47,19 @@ const PAGE_SECTIONS: SectionDefinition[] = [
 
 const NO_SECTIONS: SectionDefinition[] = [];
 
+const PAGE_LOAD_FAILED = (
+  <div className="page-shell flex min-h-[60vh] flex-col items-center justify-center gap-5 py-20 text-center">
+    <p className="text-lg">This page could not load. Please check your connection.</p>
+    <button
+      type="button"
+      onClick={() => window.location.reload()}
+      className="flex h-12 items-center justify-center rounded-md bg-action px-7 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover"
+    >
+      Try again
+    </button>
+  </div>
+);
+
 // Parts that are not on the first screen load separately, so the home page
 // appears sooner on slow connections.
 
@@ -66,6 +79,7 @@ function withRetry<T>(load: () => Promise<T>): () => Promise<T> {
 
 const loadProductPage = withRetry(() => import('./components/ProductPage'));
 const loadShopPage = withRetry(() => import('./components/ShopPage'));
+const loadTrackPage = withRetry(() => import('./components/TrackPage'));
 const loadCartDrawer = withRetry(() => import('./components/CartDrawer'));
 const loadSearchModal = withRetry(() => import('./components/SearchModal'));
 const loadScentQuizModal = withRetry(() => import('./components/ScentQuizModal'));
@@ -75,6 +89,9 @@ const ProductPage = lazy(() =>
 );
 const ShopPage = lazy(() =>
   loadShopPage().then((m) => ({ default: m.ShopPage })),
+);
+const TrackPage = lazy(() =>
+  loadTrackPage().then((m) => ({ default: m.TrackPage })),
 );
 const CartDrawer = lazy(() =>
   loadCartDrawer().then((m) => ({ default: m.CartDrawer })),
@@ -102,7 +119,14 @@ function usePrefetchOnIdle() {
     const prefetch = () => {
       const run = () => {
         // A failed prefetch is retried when the part is first opened.
-        for (const load of [loadProductPage, loadShopPage, loadCartDrawer, loadSearchModal, loadScentQuizModal]) {
+        for (const load of [
+          loadProductPage,
+          loadShopPage,
+          loadTrackPage,
+          loadCartDrawer,
+          loadSearchModal,
+          loadScentQuizModal,
+        ]) {
           load().catch(() => {});
         }
       };
@@ -141,7 +165,8 @@ export function App() {
       ? (FULL_CATALOG.find((item) => item.id === route.id) ?? null)
       : null;
   const onShop = route.name === 'shop';
-  const onHome = openFragrance === null && !onShop;
+  const onTrack = route.name === 'track';
+  const onHome = openFragrance === null && !onShop && !onTrack;
   const [shopFilters, setShopFilters] = useState<ShopFilters>(EMPTY_FILTERS);
   // Kept here so Back from a perfume returns to a list of the same length.
   const [shopPaging, setShopPaging] = useState<ShopPaging | null>(null);
@@ -152,6 +177,7 @@ export function App() {
   const [activeBrandFilter, setActiveBrandFilter] = useState<string | null>(null);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [recentOrder, setRecentOrder] = useState<OrderLookup | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
@@ -332,6 +358,9 @@ export function App() {
       case 'bag':
         setCartOpen(true);
         break;
+      case 'track':
+        navigate({ name: 'track' });
+        break;
       case 'new-arrivals':
       case 'unisex':
         showTab(action);
@@ -357,10 +386,11 @@ export function App() {
     showToast('That could not load. Please check your connection and try again.');
   };
 
-  /** Navbar links: "#shop" and "#saved" open the shop, the rest are home sections. */
+  /** Navbar links: "#shop", "#saved" and "#track" open a page, the rest are home sections. */
   const handleNavigate = (href: string) => {
     if (href === '#shop') openShop({});
     else if (href === '#saved') openShop({ savedOnly: true });
+    else if (href === '#track') navigate({ name: 'track' });
     else goToSection(href);
   };
 
@@ -394,18 +424,7 @@ export function App() {
           {openFragrance ? (
             <LoadBoundary
               resetKey={openFragrance.id}
-              fallback={
-                <div className="page-shell flex min-h-[60vh] flex-col items-center justify-center gap-5 py-20 text-center">
-                  <p className="text-lg">This page could not load. Please check your connection.</p>
-                  <button
-                    type="button"
-                    onClick={() => window.location.reload()}
-                    className="flex h-12 items-center justify-center rounded-md bg-action px-7 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover"
-                  >
-                    Try again
-                  </button>
-                </div>
-              }
+              fallback={PAGE_LOAD_FAILED}
             >
               <Suspense fallback={<ProductSkeleton />}>
                 <ProductPage
@@ -424,18 +443,7 @@ export function App() {
           ) : onShop ? (
             <LoadBoundary
               resetKey="shop"
-              fallback={
-                <div className="page-shell flex min-h-[60vh] flex-col items-center justify-center gap-5 py-20 text-center">
-                  <p className="text-lg">This page could not load. Please check your connection.</p>
-                  <button
-                    type="button"
-                    onClick={() => window.location.reload()}
-                    className="flex h-12 items-center justify-center rounded-md bg-action px-7 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover"
-                  >
-                    Try again
-                  </button>
-                </div>
-              }
+              fallback={PAGE_LOAD_FAILED}
             >
               <Suspense fallback={<ShopSkeleton />}>
                 <ShopPage
@@ -449,6 +457,16 @@ export function App() {
                   onOpenProduct={handleOpenProduct}
                   onGoHome={() => goToSection('top')}
                   onDrawerChange={setFiltersOpen}
+                />
+              </Suspense>
+            </LoadBoundary>
+          ) : onTrack ? (
+            <LoadBoundary resetKey="track" fallback={PAGE_LOAD_FAILED}>
+              <Suspense fallback={<TrackSkeleton />}>
+                <TrackPage
+                  key={recentOrder?.reference}
+                  recentOrder={recentOrder}
+                  onGoHome={() => goToSection('top')}
                 />
               </Suspense>
             </LoadBoundary>
@@ -503,7 +521,15 @@ export function App() {
                 onClose={() => setCartOpen(false)}
                 onUpdateQty={handleUpdateQty}
                 onRemove={handleRemoveFromCart}
-                onOrderPlaced={() => setCart([])}
+                onOrderPlaced={(order) => {
+                  setCart([]);
+                  setRecentOrder(order);
+                }}
+                onTrackOrder={() => {
+                  // Scrolling is paused while the bag is open, so close it first.
+                  flushSync(() => setCartOpen(false));
+                  navigate({ name: 'track' });
+                }}
                 onBrowse={() => {
                   // Scrolling is paused while the bag is open, so close it first.
                   flushSync(() => setCartOpen(false));

@@ -23,6 +23,7 @@ Settings are listed in [.env.example](.env.example). Copy it to `.env` to change
 | --- | --- | --- |
 | `GET /api/health` | anyone | Checks the server and its database |
 | `POST /api/orders` | the website | Places an order |
+| `POST /api/orders/track` | the website | Shows an order's progress to someone who knows its number and phone |
 | `POST /api/newsletter` | the website | Subscribes an address |
 | `POST /api/staff/login`, `/logout` | staff | Starts and ends a session |
 | `GET /api/staff/me` | staff | The signed-in account and its permissions |
@@ -43,6 +44,9 @@ Errors look like `{ "error": { "message": "…" } }`.
   constraint, so sending it twice returns the first order.
 - **Order lines keep their own names and prices**, so later catalogue changes do
   not rewrite past orders.
+- **Tracking needs the order number and the phone number together.** Getting either
+  wrong gives the same answer, so order numbers cannot be tested. The reply never
+  includes a name, address, email or phone number.
 - **Sessions live in the database, not in tokens**, so signing out takes effect
   at once. Only a hash of each session token is stored.
 - **Staff cookies are `HttpOnly`, `Secure`, `SameSite=Strict`** and prefixed

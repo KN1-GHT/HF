@@ -6,19 +6,32 @@ const BASE = import.meta.env.BASE_URL;
 export type Route =
   | { name: 'home' }
   | { name: 'shop' }
+  | { name: 'track' }
   | { name: 'perfume'; id: string };
 
 export const perfumePath = (id: string) => `${BASE}perfume/${id}/`;
 export const shopPath = () => `${BASE}shop/`;
+export const trackPath = () => `${BASE}track/`;
 
-const pathOf = (route: Route) =>
-  route.name === 'perfume' ? perfumePath(route.id) : route.name === 'shop' ? shopPath() : BASE;
+function pathOf(route: Route): string {
+  switch (route.name) {
+    case 'home':
+      return BASE;
+    case 'shop':
+      return shopPath();
+    case 'track':
+      return trackPath();
+    case 'perfume':
+      return perfumePath(route.id);
+  }
+}
 
 function readRoute(): Route {
   const path = window.location.pathname;
   if (!path.startsWith(BASE)) return { name: 'home' };
   const rest = path.slice(BASE.length);
   if (/^shop\/?$/.test(rest)) return { name: 'shop' };
+  if (/^track\/?$/.test(rest)) return { name: 'track' };
   const id = /^perfume\/([\w-]+)\/?$/.exec(rest)?.[1];
   return id ? { name: 'perfume', id } : { name: 'home' };
 }
@@ -40,7 +53,7 @@ function withPageTransition(update: () => void) {
   transition.ready.catch(() => {});
 }
 
-/** Which page the address bar points at: home, the shop, or a perfume. */
+/** Which page the address bar points at: home, the shop, order tracking, or a perfume. */
 export function useRoute() {
   const [state, setState] = useState(() => ({
     route: readRoute(),

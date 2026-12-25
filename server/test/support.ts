@@ -23,7 +23,7 @@ interface Options {
 
 /** A server on a free port, closed when the test ends. Empties the database first. */
 export async function startServer(t: TestContext, { redis, production = false }: Options = {}) {
-  await db.query('truncate staff, sessions, orders, order_items, subscribers restart identity');
+  await db.query('truncate staff, sessions, orders, order_items, order_status_changes, subscribers restart identity');
   const config = loadConfig({
     NODE_ENV: production ? 'production' : 'test',
     DATABASE_URL: 'postgres://unused.example/db',

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { errorMessage, placeOrder, wakeServer, type OrderDetails } from '../data/api';
+import { errorMessage, placeOrder, wakeServer, type OrderDetails, type OrderLookup } from '../data/api';
 import { SPRING_HIGHLIGHTS, formatNpr } from '../data/fragrances';
 import { useEscape } from '../hooks/useEscape';
 import type { CartItem } from '../types/fragrance';
@@ -21,7 +21,8 @@ interface CartDrawerProps {
   onUpdateQty: (id: string, delta: number) => void;
   onRemove: (id: string) => void;
   /** Called once the server has saved the order. */
-  onOrderPlaced: () => void;
+  onOrderPlaced: (order: OrderLookup) => void;
+  onTrackOrder: () => void;
   onBrowse: () => void;
 }
 
@@ -39,7 +40,13 @@ const EMPTY_DETAILS: OrderDetails = {
 const PRIMARY_BUTTON =
   'flex h-12 w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover disabled:hover:bg-action';
 
-function OrderReceived({ reference, onClose }: { reference: string; onClose: () => void }) {
+interface OrderReceivedProps {
+  reference: string;
+  onTrack: () => void;
+  onClose: () => void;
+}
+
+function OrderReceived({ reference, onTrack, onClose }: OrderReceivedProps) {
   return (
     <div className="flex min-h-full flex-col items-center justify-center text-center text-ink">
       <SuccessCheck className="h-14 w-14 text-success" />
@@ -53,9 +60,17 @@ function OrderReceived({ reference, onClose }: { reference: string; onClose: () 
       <p className="mt-3 text-[13px] font-medium text-muted">Your order number</p>
       <p className="mt-1 text-xl font-bold tracking-wider select-all">{reference}</p>
       <p className="mt-4 max-w-xs text-[13px] leading-relaxed font-medium text-muted">
-        Please keep this number. We will call you to confirm delivery and payment.
+        Please keep this number to track your order. We will call you to confirm delivery
+        and payment.
       </p>
-      <button type="button" onClick={onClose} className={`mt-7 max-w-60 ${PRIMARY_BUTTON}`}>
+      <button type="button" onClick={onTrack} className={`mt-7 max-w-60 ${PRIMARY_BUTTON}`}>
+        Track your order
+      </button>
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-3 h-11 px-4 text-[13px] font-semibold text-ink underline-offset-4 hover:underline"
+      >
         Continue shopping
       </button>
     </div>
@@ -69,6 +84,7 @@ export function CartDrawer({
   onUpdateQty,
   onRemove,
   onOrderPlaced,
+  onTrackOrder,
   onBrowse,
 }: CartDrawerProps) {
   const [giftWrap, setGiftWrap] = useState(true);
@@ -112,7 +128,7 @@ export function CartDrawer({
       if (submitRef.current) burstConfetti(submitRef.current);
       setReference(placed.reference);
       setDetails(EMPTY_DETAILS);
-      onOrderPlaced();
+      onOrderPlaced({ reference: placed.reference, phone: details.phone });
     } catch (reason) {
       setError(errorMessage(reason));
     } finally {
@@ -163,7 +179,11 @@ export function CartDrawer({
 
             <div data-lenis-prevent className="flex-1 overflow-y-auto px-6 py-5">
               {reference ? (
-                <OrderReceived reference={reference} onClose={onClose} />
+                <OrderReceived
+                  reference={reference}
+                  onTrack={onTrackOrder}
+                  onClose={onClose}
+                />
               ) : hasItems && enteringDetails ? (
                 <CheckoutForm
                   details={details}

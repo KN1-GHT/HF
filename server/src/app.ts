@@ -48,7 +48,7 @@ export function createApp({ config, db, redis, logger }: AppDependencies) {
     await db.query('select 1');
     res.json({ status: 'ok' });
   });
-  app.use('/api/orders', limits.orders, orderRoutes(db));
+  app.use('/api/orders', orderRoutes(db, limits));
   app.use('/api/newsletter', limits.newsletter, newsletterRoutes(db));
   app.use(
     '/api/staff',

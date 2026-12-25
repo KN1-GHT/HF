@@ -4,6 +4,7 @@ import {
   Heart,
   Menu,
   MessageCircleQuestionMark,
+  Package,
   Search,
   ShoppingBag,
   UserRound,
@@ -13,6 +14,7 @@ import { useState } from 'react';
 import type { Collection, Gender, ShopFilters } from '../data/catalogDetails';
 import { NAV_ITEMS } from '../data/fragrances';
 import { useEscape } from '../hooks/useEscape';
+import { trackPath } from '../hooks/useRoute';
 import { IconSwap } from './fx/TextSwap';
 import { PopNumber } from './fx/PopNumber';
 
@@ -314,6 +316,17 @@ export function Navbar({
             <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </button>
           <span aria-hidden="true" className="mx-3 h-7 w-px bg-white/80 max-sm:hidden" />
+          <a
+            href={trackPath()}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('#track');
+            }}
+            aria-label="Track your order"
+            className={`${ICON_BUTTON} max-sm:hidden`}
+          >
+            <Package className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </a>
           <button
             type="button"
             onClick={() => onNavigate('#members')}
@@ -383,6 +396,18 @@ export function Navbar({
                   {item.label}
                 </a>
               ))}
+              <a
+                href={trackPath()}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileOpen(false);
+                  onNavigate('#track');
+                }}
+                className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-white/10 hover:text-sand"
+              >
+                <Package className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                Track your order
+              </a>
             </div>
           </motion.nav>
         )}

@@ -114,15 +114,75 @@ export async function listOrders(db: Database, { status, before, limit }: OrderP
   return rows;
 }
 
-/** False when there is no such order. */
+/** What a customer may see about an order. Names and addresses are left out. */
+export interface TrackedOrder extends PlacedOrder {
+  status: OrderStatus;
+  placedAt: Date;
+  giftWrap: boolean;
+  /** When the order last reached each status, where we know. */
+  reachedAt: Partial<Record<OrderStatus, string>>;
+  items: OrderLine[];
+}
+
+/** The phone number is returned apart from the order, for checking who is asking. */
+export async function findOrderForTracking(
+  db: Database,
+  reference: string,
+): Promise<{ order: TrackedOrder; phone: string } | undefined> {
+  const { rows } = await db.query<TrackedOrder & { phone: string }>(
+    `select
+       o.phone, o.reference, o.status, o.created_at as "placedAt",
+       o.gift_wrap as "giftWrap", o.total_npr as "totalNpr",
+       (
+         select coalesce(json_object_agg(c.status, c.changed_at), '{}')
+         from (
+           select status, max(changed_at) as changed_at
+           from order_status_changes
+           where order_id = o.id
+           group by status
+         ) c
+       ) as "reachedAt",
+       (
+         select json_agg(json_build_object(
+           'perfumeId', i.perfume_id,
+           'perfumeName', i.perfume_name,
+           'sizeLabel', i.size_label,
+           'atomizerLabel', i.atomizer_label,
+           'unitPriceNpr', i.unit_price_npr,
+           'quantity', i.quantity
+         ) order by i.position)
+         from order_items i
+         where i.order_id = o.id
+       ) as items
+     from orders o
+     where o.reference = $1`,
+    [reference],
+  );
+  if (!rows[0]) return undefined;
+  const { phone, ...order } = rows[0];
+  return { order, phone };
+}
+
+/** Records when the status changed. False when there is no such order. */
 export async function updateOrderStatus(
   db: Database,
   id: number,
   status: OrderStatus,
 ): Promise<boolean> {
-  const { rows } = await db.query('update orders set status = $2 where id = $1 returning id', [
-    id,
-    status,
-  ]);
+  const { rows } = await db.query(
+    `with current as (
+       select id, status from orders where id = $1 for update
+     ), changed as (
+       update orders set status = $2::text
+       from current
+       where orders.id = current.id and current.status <> $2::text
+       returning orders.id
+     ), recorded as (
+       insert into order_status_changes (order_id, status)
+       select id, $2::text from changed
+     )
+     select id from current`,
+    [id, status],
+  );
   return rows.length > 0;
 }

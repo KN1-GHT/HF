@@ -6,6 +6,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export type FooterAction =
   | 'bag'
+  | 'track'
   | 'new-arrivals'
   | 'unisex'
   | 'directory'
@@ -25,7 +26,7 @@ const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: 'View Bag', action: 'bag' },
       { label: 'My Account' },
-      { label: 'Track Your Order' },
+      { label: 'Track Your Order', action: 'track' },
       { label: 'Shipping & Delivery' },
       { label: 'Giveaway' },
       { label: 'Returns Policy' },
