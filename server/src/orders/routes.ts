@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { customerOf, requireCustomer } from '../customers/sessions.ts';
 import type { Database } from '../db.ts';
 import { HttpError } from '../errors.ts';
 import type { AlertStaff } from '../order-alerts.ts';
@@ -16,9 +17,14 @@ interface OrderRoutesOptions {
 export function orderRoutes({ db, limits, alertStaff }: OrderRoutesOptions) {
   const router = Router();
 
-  router.post('/', limits.orders, async (req, res) => {
+  router.post('/', limits.orders, requireCustomer(db), async (req, res) => {
     const order = placeOrderSchema.parse(req.body);
-    const { created, ...placed } = await saveOrder(db, order, priceOrder(order));
+    const { created, ...placed } = await saveOrder(
+      db,
+      customerOf(res),
+      order,
+      priceOrder(order),
+    );
     if (created) alertStaff(placed);
     res.status(created ? 201 : 200).json(placed);
   });

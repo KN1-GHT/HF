@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom';
 const BASE = import.meta.env.BASE_URL;
 
 /** Pages at an address of the same name. */
-const SIMPLE_PAGES = ['shop', 'track', 'faq', 'privacy', 'unsubscribe'] as const;
+const SIMPLE_PAGES = ['shop', 'track', 'account', 'faq', 'privacy', 'unsubscribe'] as const;
 export type SimplePage = (typeof SIMPLE_PAGES)[number];
 
 export type Route =

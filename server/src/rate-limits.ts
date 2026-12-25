@@ -29,6 +29,8 @@ export function createRateLimits(redis: Redis | undefined) {
   return {
     orders: limit('orders', { windowMs: 60 * MINUTE, limit: 30 }),
     tracking: limit('tracking', { windowMs: 15 * MINUTE, limit: 30 }),
+    account: limit('account', { windowMs: MINUTE, limit: 120 }),
+    signIn: limit('sign-in', { windowMs: 15 * MINUTE, limit: 60 }),
     stock: limit('stock', { windowMs: MINUTE, limit: 120 }),
     newsletter: limit('newsletter', { windowMs: 60 * MINUTE, limit: 20 }),
     login: limit('login', { windowMs: 15 * MINUTE, limit: 10, skipSuccessfulRequests: true }),

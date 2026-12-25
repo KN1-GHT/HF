@@ -28,6 +28,7 @@ import {
 } from './data/catalogDetails';
 import { FULL_CATALOG } from './data/fragrances';
 import { NEW_YEAR_SET } from './data/sets';
+import { refreshAccount } from './hooks/useAccount';
 import { useRoute } from './hooks/useRoute';
 import { hasStockFor, refreshStock, useLowStock } from './hooks/useStock';
 import { useSectionScroll, type SectionDefinition } from './hooks/useSectionScroll';
@@ -85,6 +86,7 @@ function withRetry<T>(load: () => Promise<T>): () => Promise<T> {
 const loadProductPage = withRetry(() => import('./components/ProductPage'));
 const loadShopPage = withRetry(() => import('./components/ShopPage'));
 const loadTrackPage = withRetry(() => import('./components/TrackPage'));
+const loadAccountPage = withRetry(() => import('./components/AccountPage'));
 const loadInfoPages = withRetry(() => import('./components/InfoPages'));
 const loadCartDrawer = withRetry(() => import('./components/CartDrawer'));
 const loadSearchModal = withRetry(() => import('./components/SearchModal'));
@@ -98,6 +100,9 @@ const ShopPage = lazy(() =>
 );
 const TrackPage = lazy(() =>
   loadTrackPage().then((m) => ({ default: m.TrackPage })),
+);
+const AccountPage = lazy(() =>
+  loadAccountPage().then((m) => ({ default: m.AccountPage })),
 );
 const PrivacyPage = lazy(() =>
   loadInfoPages().then((m) => ({ default: m.PrivacyPage })),
@@ -138,6 +143,7 @@ function usePrefetchOnIdle() {
           loadProductPage,
           loadShopPage,
           loadTrackPage,
+          loadAccountPage,
           loadInfoPages,
           loadCartDrawer,
           loadSearchModal,
@@ -184,8 +190,10 @@ export function App() {
       : null;
   const onShop = route.name === 'shop';
   const onTrack = route.name === 'track';
+  const onAccount = route.name === 'account';
   const InfoPage = route.name in INFO_PAGES ? INFO_PAGES[route.name as keyof typeof INFO_PAGES] : null;
-  const onHome = openFragrance === null && !onShop && !onTrack && !InfoPage;
+  const onHome =
+    openFragrance === null && !onShop && !onTrack && !onAccount && !InfoPage;
   const [shopFilters, setShopFilters] = useState<ShopFilters>(EMPTY_FILTERS);
   // Kept here so Back from a perfume returns to a list of the same length.
   const [shopPaging, setShopPaging] = useState<ShopPaging | null>(null);
@@ -209,6 +217,7 @@ export function App() {
   const stock = useLowStock();
   usePrefetchOnIdle();
   useEffect(refreshStock, []);
+  useEffect(() => void refreshAccount(), []);
   useEffect(() => saveBag(cart), [cart]);
   useEffect(() => saveWishlist(wishlist), [wishlist]);
 
@@ -377,6 +386,7 @@ export function App() {
         setCartOpen(true);
         break;
       case 'track':
+      case 'account':
       case 'faq':
       case 'privacy':
       case 'unsubscribe':
@@ -410,11 +420,12 @@ export function App() {
     showToast('That could not load. Please check your connection and try again.');
   };
 
-  /** Navbar links: "#shop", "#saved" and "#track" open a page, the rest are home sections. */
+  /** Navbar links: "#shop", "#saved", "#track" and "#account" open a page, the rest are home sections. */
   const handleNavigate = (href: string) => {
     if (href === '#shop') openShop({});
     else if (href === '#saved') openShop({ savedOnly: true });
     else if (href === '#track') navigate({ name: 'track' });
+    else if (href === '#account') navigate({ name: 'account' });
     else goToSection(href);
   };
 
@@ -494,6 +505,12 @@ export function App() {
                 />
               </Suspense>
             </LoadBoundary>
+          ) : onAccount ? (
+            <LoadBoundary resetKey="account" fallback={PAGE_LOAD_FAILED}>
+              <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
+                <AccountPage onGoHome={() => goToSection('top')} onShop={() => openShop({})} />
+              </Suspense>
+            </LoadBoundary>
           ) : InfoPage ? (
             <LoadBoundary resetKey={route.name} fallback={PAGE_LOAD_FAILED}>
               <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
@@ -530,7 +547,7 @@ export function App() {
                 onOpenQuiz={() => setQuizOpen(true)}
               />
 
-              <MembersSection onCheckPoints={() => navigate({ name: 'track' })} />
+              <MembersSection onCheckPoints={() => navigate({ name: 'account' })} />
 
               <BrandMarquee onSelectBrand={handleSelectBrand} />
 

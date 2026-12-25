@@ -6,13 +6,13 @@ import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.ts';
+import { accountRoutes, type GoogleSignIn } from './customers/routes.ts';
 import type { Database } from './db.ts';
 import { handleError, notFound } from './errors.ts';
 import { newsletterRoutes } from './newsletter.ts';
 import type { AlertStaff } from './order-alerts.ts';
 import { orderRoutes } from './orders/routes.ts';
 import { createRateLimits } from './rate-limits.ts';
-import { rewardRoutes } from './rewards.ts';
 import { staffRoutes } from './staff/routes.ts';
 import { stockRoutes } from './stock.ts';
 
@@ -25,9 +25,10 @@ interface AppDependencies {
   logger: Logger;
   /** Told about each new order, after it is saved. */
   alertStaff: AlertStaff;
+  google?: GoogleSignIn;
 }
 
-export function createApp({ config, db, redis, logger, alertStaff }: AppDependencies) {
+export function createApp({ config, db, redis, logger, alertStaff, google }: AppDependencies) {
   const app = express();
   const limits = createRateLimits(redis);
 
@@ -35,7 +36,7 @@ export function createApp({ config, db, redis, logger, alertStaff }: AppDependen
   app.use(
     pinoHttp({
       logger,
-      // Headers hold session cookies, so log only what is needed to trace a request.
+      // Headers hold session tokens, so log only what is needed to trace a request.
       serializers: {
         req: ({ id, method, url, raw }) => ({ id, method, url, ip: raw.ip }),
         res: ({ statusCode }) => ({ statusCode }),
@@ -48,7 +49,7 @@ export function createApp({ config, db, redis, logger, alertStaff }: AppDependen
   // The website is on another origin. The staff page is served from this one,
   // so the staff routes are deliberately left without CORS.
   app.use(
-    ['/api/health', '/api/orders', '/api/rewards', '/api/stock', '/api/newsletter'],
+    ['/api/health', '/api/orders', '/api/account', '/api/stock', '/api/newsletter'],
     cors({ origin: config.siteOrigin }),
   );
 
@@ -57,7 +58,7 @@ export function createApp({ config, db, redis, logger, alertStaff }: AppDependen
     res.json({ status: 'ok' });
   });
   app.use('/api/orders', orderRoutes({ db, limits, alertStaff }));
-  app.use('/api/rewards', limits.tracking, rewardRoutes(db));
+  app.use('/api/account', accountRoutes({ db, limits, google }));
   app.use('/api/stock', limits.stock, stockRoutes(db));
   app.use('/api/newsletter', limits.newsletter, newsletterRoutes(db));
   app.use(

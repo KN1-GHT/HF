@@ -6,6 +6,7 @@ import { pino } from 'pino';
 import { createApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
 import { connectEmbedded, migrate } from '../src/db.ts';
+import { HttpError } from '../src/errors.ts';
 import type { PlacedOrder } from '../src/orders/repository.ts';
 import { createStaff, type Role } from '../src/staff/accounts.ts';
 
@@ -17,6 +18,13 @@ const db = await connectEmbedded();
 await migrate(db);
 after(() => db.close());
 
+/** Stands in for Google: "google:asha" is Asha's credential. */
+const verifyTestAccount = async (credential: string) => {
+  const name = /^google:(\w+)$/.exec(credential)?.[1];
+  if (!name) throw new HttpError(401, 'Not an account.');
+  return { googleId: `id-${name}`, email: `${name}@gmail.example`, name };
+};
+
 interface Options {
   redis?: Redis;
   production?: boolean;
@@ -24,11 +32,12 @@ interface Options {
 
 /** A server on a free port, closed when the test ends. Empties the database first. */
 export async function startServer(t: TestContext, { redis, production = false }: Options = {}) {
-  await db.query('truncate staff, sessions, orders, order_items, order_status_changes, order_stock, stock, subscribers restart identity');
+  await db.query('truncate staff, sessions, customers, customer_sessions, orders, order_items, order_status_changes, order_stock, stock, subscribers restart identity');
   const config = loadConfig({
     NODE_ENV: production ? 'production' : 'test',
     DATABASE_URL: 'postgres://unused.example/db',
     SITE_ORIGIN,
+    GOOGLE_CLIENT_ID: 'test-client',
   });
   const alerts: PlacedOrder[] = [];
   const app = createApp({
@@ -37,6 +46,7 @@ export async function startServer(t: TestContext, { redis, production = false }:
     redis,
     logger: pino({ level: 'silent' }),
     alertStaff: (order) => alerts.push(order),
+    google: { clientId: 'test-client', verify: verifyTestAccount },
   });
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
@@ -61,7 +71,18 @@ export async function startServer(t: TestContext, { redis, production = false }:
     return { Cookie: response.headers.getSetCookie()[0]!.split(';')[0]! };
   };
 
-  return { db, url, alerts, request, signIn };
+  /** Signs a customer in and returns their headers. */
+  const signInCustomer = async (name = 'asha') => {
+    const response = await request('POST', '/api/account/sign-in', { credential: `google:${name}` });
+    return { Authorization: `Bearer ${(await readJson(response)).token}` };
+  };
+
+  let asha: ReturnType<typeof signInCustomer> | undefined;
+  /** Orders as Asha, unless given another customer's headers. */
+  const placeOrder = async (body: unknown = anOrder(), headers?: Record<string, string>) =>
+    request('POST', '/api/orders', body, headers ?? (await (asha ??= signInCustomer())));
+
+  return { db, url, alerts, request, signIn, signInCustomer, placeOrder };
 }
 
 // oxlint-disable-next-line typescript/no-explicit-any -- the assertions check the shape
@@ -73,7 +94,6 @@ export const anOrder = () => ({
   customer: {
     name: 'Asha Rai',
     phone: '+977 9800000000',
-    email: '',
     city: 'Kathmandu',
     address: 'Jhamsikhel, near the park',
   },

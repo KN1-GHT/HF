@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isSamePhone, normalizeReference, subscriberNumber } from '../src/orders/tracking.ts';
-import { anOrder, readJson, startServer } from './support.ts';
+import { isSamePhone, normalizeReference } from '../src/orders/tracking.ts';
+import { readJson, startServer } from './support.ts';
 
 const PHONE = '9800000000';
 
 async function startWithOrder(t: Parameters<typeof startServer>[0]) {
   const server = await startServer(t);
-  const placed = await readJson(await server.request('POST', '/api/orders', anOrder()));
+  const placed = await readJson(await server.placeOrder());
   const reference: string = placed.reference;
   const track = (phone = PHONE, number = reference) =>
     server.request('POST', '/api/orders/track', { reference: number, phone });
@@ -30,12 +30,6 @@ test('shows an order without any contact details', async (t) => {
     totalNpr: 54350,
     discountNpr: 0,
     points: 543,
-    rewards: {
-      balance: 0,
-      tier: 'The Explorer',
-      pointValueNpr: 1,
-      next: { tier: 'The Curator', pointsNeeded: 1001 },
-    },
     reachedAt: {},
     items: [
       {
@@ -89,13 +83,13 @@ test('dates each status change, once', async (t) => {
 });
 
 test('stops someone guessing', async (t) => {
-  const { track, request } = await startWithOrder(t);
+  const { track, placeOrder } = await startWithOrder(t);
   for (let count = 0; count < 30; count++) {
     assert.equal((await track('9811111111')).status, 404);
   }
   assert.equal((await track()).status, 429);
   // Customers on the same address can still order.
-  assert.equal((await request('POST', '/api/orders', anOrder())).status, 201);
+  assert.equal((await placeOrder()).status, 201);
 });
 
 test('refuses a lookup without both details', async (t) => {
@@ -109,18 +103,6 @@ test('reads order numbers however they are typed', () => {
     assert.equal(normalizeReference(typed), 'HF-ABCD2345', typed);
   }
   assert.equal(normalizeReference('HFCD2345'), 'HF-HFCD2345');
-});
-
-test('reads phone numbers the same way in the database', async (t) => {
-  const { request, db } = await startServer(t);
-  const phones = ['+977 9800000000', '009779800000000', '980-0000000', '+977 1 5551234', '01-5551234', '9771234567'];
-  for (const phone of phones) {
-    const order = anOrder();
-    order.customer.phone = phone;
-    assert.equal((await request('POST', '/api/orders', order)).status, 201, phone);
-  }
-  const { rows } = await db.query<{ phone: string; phone_key: string }>('select phone, phone_key from orders');
-  for (const { phone, phone_key } of rows) assert.equal(phone_key, subscriberNumber(phone), phone);
 });
 
 test('compares phone numbers however they are typed', () => {

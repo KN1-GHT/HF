@@ -22,6 +22,9 @@ services:
         value: "3"
       - key: DATABASE_URL
         sync: false
+      # Customers sign in with Google to order. See server/README.md.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
       # Optional, for an email about each new order.
       - key: RESEND_API_KEY
         sync: false

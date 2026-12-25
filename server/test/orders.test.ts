@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import { anOrder, readJson, SITE_ORIGIN, startServer } from './support.ts';
 
 test('saves an order with prices from the catalogue', async (t) => {
-  const { request, db } = await startServer(t);
+  const { db, placeOrder } = await startServer(t);
 
-  const response = await request('POST', '/api/orders', anOrder());
+  const response = await placeOrder();
   const placed = await readJson(response);
 
   assert.equal(response.status, 201);
@@ -21,10 +21,10 @@ test('saves an order with prices from the catalogue', async (t) => {
 });
 
 test('returns the first order when the same one is sent again', async (t) => {
-  const { request, db } = await startServer(t);
+  const { db, placeOrder } = await startServer(t);
   const order = anOrder();
 
-  const responses = await Promise.all([1, 2, 3].map(() => request('POST', '/api/orders', order)));
+  const responses = await Promise.all([1, 2, 3].map(() => placeOrder(order)));
   const placed = await Promise.all(responses.map(readJson));
 
   assert.deepEqual(responses.map((response) => response.status).sort(), [200, 200, 201]);
@@ -34,32 +34,32 @@ test('returns the first order when the same one is sent again', async (t) => {
 });
 
 test('tells the shop about a new order once', async (t) => {
-  const { request, alerts } = await startServer(t);
+  const { alerts, placeOrder } = await startServer(t);
   const order = anOrder();
 
-  const { reference } = await readJson(await request('POST', '/api/orders', order));
-  await request('POST', '/api/orders', order);
-  await request('POST', '/api/orders', { ...anOrder(), expectedTotalNpr: 1 });
+  const { reference } = await readJson(await placeOrder(order));
+  await placeOrder(order);
+  await placeOrder({ ...anOrder(), expectedTotalNpr: 1 });
 
   assert.deepEqual(alerts, [{ reference, totalNpr: 54350 }]);
 });
 
 test('refuses a total that does not match the catalogue', async (t) => {
-  const { request, db } = await startServer(t);
+  const { db, placeOrder } = await startServer(t);
 
-  const response = await request('POST', '/api/orders', { ...anOrder(), expectedTotalNpr: 1 });
+  const response = await placeOrder({ ...anOrder(), expectedTotalNpr: 1 });
 
   assert.equal(response.status, 409);
   assert.deepEqual((await db.query('select id from orders')).rows, []);
 });
 
 test('refuses orders that make no sense', async (t) => {
-  const { request } = await startServer(t);
+  const { placeOrder } = await startServer(t);
   const order = anOrder();
   const decant = order.items[0]!;
   const bottle = order.items[1]!;
   const cases: [string, unknown, number][] = [
-    ['no body', undefined, 400],
+    ['no details', {}, 400],
     ['no items', { ...order, items: [] }, 400],
     ['negative quantity', { ...order, items: [{ ...bottle, quantity: -1 }] }, 400],
     ['fractional quantity', { ...order, items: [{ ...bottle, quantity: 0.5 }] }, 400],
@@ -69,20 +69,19 @@ test('refuses orders that make no sense', async (t) => {
     ['blank name', { ...order, customer: { ...order.customer, name: '   ' } }, 400],
     ['bad phone', { ...order, customer: { ...order.customer, phone: 'call me' } }, 400],
     ['phone without digits', { ...order, customer: { ...order.customer, phone: '-- -- --' } }, 400],
-    ['bad email', { ...order, customer: { ...order.customer, email: 'asha' } }, 400],
   ];
 
   for (const [name, body, status] of cases) {
-    assert.equal((await request('POST', '/api/orders', body)).status, status, name);
+    assert.equal((await placeOrder(body)).status, status, name);
   }
 });
 
 test('stores SQL in a field as plain text', async (t) => {
-  const { request, db } = await startServer(t);
+  const { db, placeOrder } = await startServer(t);
   const order = anOrder();
   order.customer.name = "'); drop table orders; --";
 
-  assert.equal((await request('POST', '/api/orders', order)).status, 201);
+  assert.equal((await placeOrder(order)).status, 201);
 
   const { rows } = await db.query('select customer_name from orders');
   assert.deepEqual(rows, [{ customer_name: "'); drop table orders; --" }]);

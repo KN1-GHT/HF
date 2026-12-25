@@ -13,6 +13,7 @@ export type FooterAction =
   | 'season'
   | 'about'
   | 'rewards'
+  | 'account'
   | 'new-year'
   | 'faq'
   | 'privacy'
@@ -23,6 +24,7 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; action: FooterAct
     title: 'Order',
     links: [
       { label: 'View Bag', action: 'bag' },
+      { label: 'Your Account', action: 'account' },
       { label: 'Track Your Order', action: 'track' },
       { label: 'Rewards Program', action: 'rewards' },
     ],

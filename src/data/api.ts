@@ -1,5 +1,6 @@
 import type { CartItem } from '../types/fragrance';
 import { bestUse, type Rewards } from './rewards';
+import { getSession } from './session';
 
 /** Null when the site was built without an API, so forms can say so instead of pretending. */
 const API_URL: string | null =
@@ -9,19 +10,34 @@ const API_URL: string | null =
 const TIMEOUT_MS = 75_000;
 
 /** An error whose message can be shown to the visitor. */
-class RequestError extends Error {}
+class RequestError extends Error {
+  readonly status?: number;
+
+  constructor(message: string, status?: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+/** Whether the shop no longer knows this visitor, so they have to sign in again. */
+export const isSignedOut = (error: unknown) =>
+  error instanceof RequestError && error.status === 401;
 
 export const errorMessage = (error: unknown) =>
   error instanceof RequestError ? error.message : 'Something went wrong. Please try again.';
 
-async function post(path: string, body: unknown): Promise<Response> {
+async function request(method: 'GET' | 'POST', path: string, body?: unknown): Promise<Response> {
   if (API_URL === null) throw new RequestError('This is not available online yet.');
 
+  const session = getSession();
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method,
+      headers: {
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(session && { Authorization: `Bearer ${session}` }),
+      },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -35,8 +51,11 @@ async function post(path: string, body: unknown): Promise<Response> {
   } | null;
   throw new RequestError(
     answer?.error?.message ?? 'The shop is having trouble. Please try again in a moment.',
+    response.status,
   );
 }
+
+const post = (path: string, body?: unknown) => request('POST', path, body);
 
 /** Starts a sleeping server while the visitor is still typing. */
 export function wakeServer() {
@@ -62,22 +81,17 @@ export async function subscribe(email: string): Promise<void> {
 export interface OrderDetails {
   name: string;
   phone: string;
-  email: string;
   city: string;
   address: string;
   note: string;
-}
-
-/** Points a customer has unlocked with an earlier order number. */
-export interface AppliedRewards extends OrderLookup {
-  rewards: Rewards;
 }
 
 interface OrderRequest {
   items: CartItem[];
   details: OrderDetails;
   giftWrap: boolean;
-  applied: AppliedRewards | null;
+  /** The customer's points, if they want to use them. */
+  rewards: Rewards | null;
 }
 
 let lastAttempt: { order: string; idempotencyKey: string } | null = null;
@@ -98,11 +112,11 @@ export async function placeOrder({
   items,
   details: { note, ...customer },
   giftWrap,
-  applied,
+  rewards,
 }: OrderRequest): Promise<{ reference: string }> {
   const subtotalNpr = items.reduce((sum, item) => sum + item.priceNpr * item.quantity, 0);
-  const { points, discountNpr } = applied
-    ? bestUse(applied.rewards, subtotalNpr)
+  const { points, discountNpr } = rewards
+    ? bestUse(rewards, subtotalNpr)
     : { points: 0, discountNpr: 0 };
   const order = {
     customer,
@@ -115,7 +129,7 @@ export async function placeOrder({
       scents,
       quantity,
     })),
-    rewards: applied && points > 0 ? { reference: applied.reference, points } : undefined,
+    points: points > 0 ? points : undefined,
     expectedTotalNpr: subtotalNpr - discountNpr,
   };
   const response = await post('/api/orders', { ...order, idempotencyKey: idempotencyKeyFor(order) });
@@ -142,9 +156,8 @@ export interface TrackedOrder {
   totalNpr: number;
   /** Already taken off the total. */
   discountNpr: number;
-  /** Added once the order is delivered. */
+  /** Added to the customer's account once the order is delivered. */
   points: number;
-  rewards: Rewards;
   items: {
     perfumeId: string;
     perfumeName: string;
@@ -162,7 +175,31 @@ export async function trackOrder(lookup: OrderLookup): Promise<TrackedOrder> {
   return (await response.json()) as TrackedOrder;
 }
 
-export async function findRewards(lookup: OrderLookup): Promise<Rewards> {
-  const response = await post('/api/rewards', lookup);
-  return (await response.json()) as Rewards;
+export interface Account {
+  email: string;
+  name: string;
+  rewards: Rewards;
+  /** Newest first. */
+  orders: TrackedOrder[];
+}
+
+/** The public id that tells Google which shop is asking. */
+export async function fetchGoogleClientId(): Promise<string> {
+  const response = await request('GET', '/api/account/google');
+  return ((await response.json()) as { clientId: string }).clientId;
+}
+
+/** Exchanges the credential from Google's button for a session with the shop. */
+export async function startSession(credential: string): Promise<string> {
+  const response = await post('/api/account/sign-in', { credential });
+  return ((await response.json()) as { token: string }).token;
+}
+
+export async function endSession(): Promise<void> {
+  await post('/api/account/sign-out');
+}
+
+export async function fetchAccount(): Promise<Account> {
+  const response = await request('GET', '/api/account');
+  return (await response.json()) as Account;
 }

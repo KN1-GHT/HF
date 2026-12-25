@@ -1,16 +1,13 @@
-import { createHash, randomBytes } from 'node:crypto';
 import type { CookieOptions, RequestHandler } from 'express';
 import type { Database, Queryable } from '../db.ts';
 import { HttpError } from '../errors.ts';
+import { createToken, hashToken } from '../session-tokens.ts';
 import { can, type Permission, type Staff } from './accounts.ts';
 
 const SESSION_MS = 12 * 60 * 60 * 1000;
 
-/** The database holds only a hash, so a leaked backup contains no usable sessions. */
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
-
 export async function startSession(db: Database, staffId: number): Promise<string> {
-  const token = randomBytes(32).toString('base64url');
+  const token = createToken();
   await db.query('delete from sessions where expires_at < now()');
   await db.query('insert into sessions (token_hash, staff_id, expires_at) values ($1, $2, $3)', [
     hashToken(token),

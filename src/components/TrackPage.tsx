@@ -7,12 +7,10 @@ import {
   type OrderLookup,
   type TrackedOrder,
 } from '../data/api';
-import { FULL_CATALOG, formatNpr } from '../data/fragrances';
-import { NEW_YEAR_SET } from '../data/sets';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { BottleVisual } from './BottleVisual';
 import { Breadcrumb } from './Breadcrumb';
 import { TextSwap } from './fx/TextSwap';
+import { OrderSummary } from './OrderSummary';
 import { OrderTimeline } from './OrderTimeline';
 
 /** How long a lookup may take before we explain the wait. */
@@ -99,8 +97,7 @@ export function TrackPage({ recentOrder, onGoHome }: TrackPageProps) {
               Track your order
             </h1>
             <p className="mt-3 max-w-md text-[14px] leading-relaxed text-muted">
-              Enter your order number and the phone number you ordered with. You will see your
-              reward points here too.
+              Enter your order number and the phone number you ordered with.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-8 max-w-md space-y-5">
@@ -179,93 +176,10 @@ export function TrackPage({ recentOrder, onGoHome }: TrackPageProps) {
             <div className="mt-8">
               <OrderTimeline key={order?.reference} order={order} />
             </div>
-            {order && (
-              <>
-                <OrderSummary order={order} />
-                <RewardSummary order={order} />
-              </>
-            )}
+            {order && <OrderSummary order={order} />}
           </section>
         </div>
       </div>
-    </div>
-  );
-}
-
-function OrderSummary({ order }: { order: TrackedOrder }) {
-  return (
-    <div className="mt-9 border-t border-line pt-7">
-      <h3 className="font-display text-2xl">In this order</h3>
-      <ul className="mt-4 divide-y divide-line">
-        {order.items.map((item, idx) => {
-          const product = [...FULL_CATALOG, NEW_YEAR_SET].find(({ id }) => id === item.perfumeId);
-          return (
-            <li key={idx} className="flex items-center gap-4 py-3">
-              {product && (
-                <span className="h-16 w-16 shrink-0 overflow-hidden rounded-md bg-well">
-                  <BottleVisual
-                    src={product.image}
-                    alt=""
-                    brand={product.brand}
-                    name={product.name}
-                  />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="text-[14px] leading-snug font-semibold">{item.perfumeName}</p>
-                <p className="mt-0.5 text-xs font-medium text-muted">
-                  {item.atomizerLabel
-                    ? `${item.sizeLabel} decant, ${item.atomizerLabel} atomizer`
-                    : item.sizeLabel}
-                  {item.quantity > 1 && ` × ${item.quantity}`}
-                </p>
-                {item.contents && (
-                  <p className="mt-0.5 text-xs font-medium text-muted">{item.contents}</p>
-                )}
-              </div>
-              <p className="text-[13px] font-bold whitespace-nowrap">
-                {formatNpr(item.unitPriceNpr * item.quantity)}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-      {order.discountNpr > 0 && (
-        <div className="flex items-baseline justify-between border-t border-line py-3 text-[13px]">
-          <span className="font-medium text-muted">Paid with points</span>
-          <span className="font-bold text-success">−{formatNpr(order.discountNpr)}</span>
-        </div>
-      )}
-      <div className="flex items-baseline justify-between border-t border-line pt-4">
-        <span className="text-[13px] font-medium text-muted">
-          Total{order.giftWrap && ', with free gift wrap'}
-        </span>
-        <span className="text-lg font-bold">{formatNpr(order.totalNpr)}</span>
-      </div>
-    </div>
-  );
-}
-
-function RewardSummary({ order }: { order: TrackedOrder }) {
-  const { balance, tier, pointValueNpr, next } = order.rewards;
-  return (
-    <div className="on-dark mt-8 rounded-xl bg-navy p-5 text-ink sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-display text-2xl">{tier}</h3>
-        <p className="text-lg font-bold text-sand">
-          {balance.toLocaleString('en-NP')} {balance === 1 ? 'point' : 'points'}
-        </p>
-      </div>
-      <p className="mt-2 text-[13px] leading-relaxed font-medium text-muted">
-        {balance > 0 &&
-          `Worth ${formatNpr(Math.floor(balance * pointValueNpr))} off your next order. Use them at checkout. `}
-        {order.status !== 'cancelled' &&
-          order.points > 0 &&
-          (order.status === 'delivered'
-            ? `This order earned ${order.points.toLocaleString('en-NP')} points. `
-            : `This order adds ${order.points.toLocaleString('en-NP')} points once it is delivered. `)}
-        {next && `${next.pointsNeeded.toLocaleString('en-NP')} more to reach ${next.tier}.`}
-      </p>
     </div>
   );
 }

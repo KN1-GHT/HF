@@ -1,4 +1,4 @@
-import type { ComponentProps, FormEvent, ReactNode } from 'react';
+import type { ComponentProps, FormEvent } from 'react';
 import type { OrderDetails } from '../data/api';
 
 export const CHECKOUT_FORM_ID = 'checkout-form';
@@ -11,12 +11,12 @@ interface CheckoutFormProps {
   onChange: (details: OrderDetails) => void;
   onSubmit: () => void;
   disabled: boolean;
-  /** Shown below the fields. */
-  children?: ReactNode;
+  /** The signed-in address the order will belong to. */
+  email: string;
 }
 
 /** Contact and delivery details. The submit button sits outside, in the bag's footer. */
-export function CheckoutForm({ details, onChange, onSubmit, disabled, children }: CheckoutFormProps) {
+export function CheckoutForm({ details, onChange, onSubmit, disabled, email }: CheckoutFormProps) {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     onSubmit();
@@ -34,6 +34,9 @@ export function CheckoutForm({ details, onChange, onSubmit, disabled, children }
       <p className="mt-1.5 text-[13px] leading-relaxed font-medium text-muted">
         Nothing to pay now. We will call you to confirm delivery and payment.
       </p>
+      <p className="mt-3 text-[13px] font-medium break-words text-muted">
+        Ordering as <strong className="text-ink">{email}</strong>
+      </p>
       <fieldset disabled={disabled} className="mt-5 space-y-4 disabled:opacity-60">
         <legend className="sr-only">Your details</legend>
         <Field label="Full name" autoComplete="name" maxLength={100} required autoFocus {...bind('name')} />
@@ -47,7 +50,6 @@ export function CheckoutForm({ details, onChange, onSubmit, disabled, children }
           required
           {...bind('phone')}
         />
-        <Field label="Email (optional)" type="email" autoComplete="email" maxLength={254} {...bind('email')} />
         <Field label="City or town" autoComplete="address-level2" maxLength={100} required {...bind('city')} />
         <Field
           label="Street address and landmark"
@@ -60,7 +62,6 @@ export function CheckoutForm({ details, onChange, onSubmit, disabled, children }
           Note for us (optional)
           <textarea rows={2} maxLength={500} className={`${CONTROL} py-2.5`} {...bind('note')} />
         </label>
-        {children}
       </fieldset>
     </form>
   );

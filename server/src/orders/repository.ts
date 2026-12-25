@@ -1,13 +1,12 @@
 import { randomInt } from 'node:crypto';
+import type { Customer } from '../customers/sessions.ts';
 import type { Database, Queryable } from '../db.ts';
 import { HttpError } from '../errors.ts';
 import {
   describeRewards,
-  findRewards,
   NPR_PER_POINT,
   pointsEarnedBy,
   redeemPoints,
-  type Rewards,
 } from '../rewards.ts';
 import { recordStock, retakeStock, returnStock, takeStock } from '../stock.ts';
 import {
@@ -54,23 +53,23 @@ const takeTurns = (tx: Queryable, key: string) =>
 /** Saves the order, or returns the one already saved under the same idempotency key. */
 export async function saveOrder(
   db: Database,
+  account: Customer,
   order: PlaceOrder,
   { lines, uses, subtotalNpr }: PricedOrder,
 ): Promise<PlacedOrder & { created: boolean }> {
   return db.transaction(async (tx) => {
-    const { customer, rewards } = order;
-    const phoneKey = subscriberNumber(customer.phone);
+    const { customer, points = 0 } = order;
 
     await takeTurns(tx, `order ${order.idempotencyKey}`);
     const existing = await tx.query<PlacedOrder>(
-      'select reference, total_npr as "totalNpr" from orders where idempotency_key = $1',
-      [order.idempotencyKey],
+      'select reference, total_npr as "totalNpr" from orders where idempotency_key = $1 and customer_id = $2',
+      [order.idempotencyKey, account.id],
     );
     if (existing.rows[0]) return { ...existing.rows[0], created: false };
 
     // The same points cannot be spent by two orders at once.
-    if (rewards) await takeTurns(tx, `rewards ${phoneKey}`);
-    const discountNpr = rewards ? await redeemPoints(tx, rewards, phoneKey, subtotalNpr) : 0;
+    if (points > 0) await takeTurns(tx, `rewards ${account.id}`);
+    const discountNpr = points > 0 ? await redeemPoints(tx, account.id, points, subtotalNpr) : 0;
     const totalNpr = subtotalNpr - discountNpr;
     if (totalNpr !== order.expectedTotalNpr) {
       throw new HttpError(409, 'Our prices have changed. Please refresh the page and check your bag.');
@@ -80,22 +79,23 @@ export async function saveOrder(
     const inserted = await tx.query<{ id: number; reference: string }>(
       `insert into orders
          (reference, idempotency_key, customer_name, phone, email, address, city, note, gift_wrap,
-          total_npr, discount_npr, points_spent)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+          total_npr, discount_npr, points_spent, customer_id)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
        returning id, reference`,
       [
         createReference(),
         order.idempotencyKey,
         customer.name,
         customer.phone,
-        customer.email ?? null,
+        account.email,
         customer.address,
         customer.city,
         order.note ?? null,
         order.giftWrap,
         totalNpr,
         discountNpr,
-        rewards?.points ?? 0,
+        points,
+        account.id,
       ],
     );
     const { id, reference } = inserted.rows[0]!;
@@ -138,7 +138,7 @@ export async function listOrders(
        (
          select coalesce(sum(past.total_npr / $6::integer), 0)::integer
          from orders past
-         where past.phone_key = o.phone_key and past.status = 'delivered' and o.phone_key <> ''
+         where past.customer_id = o.customer_id and past.status = 'delivered'
        ) as earned,
        o.id, o.reference, o.customer_name as "customerName", o.phone, o.email, o.address, o.city,
        o.note, o.gift_wrap as "giftWrap", o.total_npr as "totalNpr", o.status,
@@ -177,24 +177,18 @@ export interface TrackedOrder extends PlacedOrder {
   placedAt: Date;
   giftWrap: boolean;
   discountNpr: number;
-  /** Added once the order is delivered. */
+  /** Added to the customer's account once the order is delivered. */
   points: number;
-  rewards: Rewards;
   /** When the order last reached each status, where we know. */
   reachedAt: Partial<Record<OrderStatus, string>>;
   items: OrderLine[];
 }
 
-/** The phone number is returned apart from the order, for checking who is asking. */
-export async function findOrderForTracking(
-  db: Database,
-  reference: string,
-): Promise<{ order: TrackedOrder; phone: string } | undefined> {
-  const { rows } = await db.query<
-    Omit<TrackedOrder, 'points' | 'rewards'> & { phone: string; phoneKey: string }
-  >(
-    `select
-       o.phone, o.phone_key as "phoneKey", o.reference, o.status, o.created_at as "placedAt",
+type OrderRow = Omit<TrackedOrder, 'points'> & { hasAccount: boolean };
+
+const TRACKED_COLUMNS = `
+       o.customer_id is not null as "hasAccount",
+       o.reference, o.status, o.created_at as "placedAt",
        o.discount_npr as "discountNpr",
        o.gift_wrap as "giftWrap", o.total_npr as "totalNpr",
        (
@@ -218,21 +212,46 @@ export async function findOrderForTracking(
          ) order by i.position)
          from order_items i
          where i.order_id = o.id
-       ) as items
+       ) as items`;
+
+const describeOrder = ({ hasAccount, ...order }: OrderRow): TrackedOrder => ({
+  ...order,
+  points: hasAccount ? pointsEarnedBy(order.totalNpr) : 0,
+});
+
+/** The phone number is returned apart from the order, for checking who is asking. */
+export async function findOrderForTracking(
+  db: Database,
+  reference: string,
+): Promise<{ order: TrackedOrder; phone: string } | undefined> {
+  const { rows } = await db.query<OrderRow & { phone: string }>(
+    `select o.phone, ${TRACKED_COLUMNS}
      from orders o
      where o.reference = $1`,
     [reference],
   );
   if (!rows[0]) return undefined;
-  const { phone, phoneKey, ...order } = rows[0];
-  return {
-    phone,
-    order: {
-      ...order,
-      points: pointsEarnedBy(order.totalNpr),
-      rewards: await findRewards(db, phoneKey),
-    },
-  };
+  const { phone, ...order } = rows[0];
+  return { phone, order: describeOrder(order) };
+}
+
+/** Enough for any customer so far, without letting one request grow without end. */
+const HISTORY_LIMIT = 100;
+
+/** A customer's own orders, newest first. */
+export async function listCustomerOrders(
+  db: Database,
+  customerId: number,
+): Promise<TrackedOrder[]> {
+  const { rows } = await db.query<OrderRow>(
+    `select ${TRACKED_COLUMNS}
+     from orders o
+     where o.customer_id = $1
+     order by o.id desc
+     limit $2`,
+    [customerId, HISTORY_LIMIT],
+  );
+  return rows.map(describeOrder);
 }
 
 /**

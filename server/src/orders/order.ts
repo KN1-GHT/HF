@@ -22,7 +22,6 @@ export const placeOrderSchema = z.object({
       .string()
       .trim()
       .regex(/^\+?(?=(?:\D*\d){7})[\d\s-]{7,20}$/, 'Enter a phone number we can call.'),
-    email: optional(z.email().max(254)),
     city: text(100),
     address: text(300),
   }),
@@ -41,10 +40,8 @@ export const placeOrderSchema = z.object({
     )
     .min(1)
     .max(50),
-  /** Points to spend, with an earlier order number to show whose they are. */
-  rewards: z
-    .object({ reference: text(30), points: z.number().int().min(1).max(1_000_000) })
-    .optional(),
+  /** Reward points to spend. */
+  points: z.number().int().min(1).max(1_000_000).optional(),
   /** The total the customer saw. */
   expectedTotalNpr: z.number().int(),
 });

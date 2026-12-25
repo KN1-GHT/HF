@@ -50,6 +50,7 @@ function pageCopies(): Plugin {
       }
       writePage('shop', 'ShopPage', 'Shop all perfumes')
       writePage('track', 'TrackPage', 'Track your order')
+      writePage('account', 'AccountPage', 'Your account')
       writePage('faq', 'InfoPages', 'Questions')
       writePage('privacy', 'InfoPages', 'Privacy Policy')
       writePage('unsubscribe', 'InfoPages', 'Unsubscribe')

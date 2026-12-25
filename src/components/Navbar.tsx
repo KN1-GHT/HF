@@ -327,14 +327,17 @@ export function Navbar({
           >
             <Package className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </a>
-          <button
-            type="button"
-            onClick={() => onNavigate('#members')}
-            aria-label="Membership"
+          <a
+            href={pagePath('account')}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('#account');
+            }}
+            aria-label="Your account"
             className={`${ICON_BUTTON} max-sm:hidden`}
           >
             <UserRound className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          </button>
+          </a>
           <button
             type="button"
             onClick={() => onNavigate('#saved')}
@@ -396,6 +399,18 @@ export function Navbar({
                   {item.label}
                 </a>
               ))}
+              <a
+                href={pagePath('account')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileOpen(false);
+                  onNavigate('#account');
+                }}
+                className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-white/10 hover:text-sand"
+              >
+                <UserRound className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                Your account
+              </a>
               <a
                 href={pagePath('track')}
                 onClick={(e) => {

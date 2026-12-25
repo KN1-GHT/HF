@@ -13,8 +13,7 @@ async function startWithStock(t: TestContext) {
     (await readJson(await server.request('GET', '/api/stock'))).left;
   const setStatus = async (id: number, status: string) =>
     (await server.request('PATCH', `/api/staff/orders/${id}`, { status }, headers)).status;
-  const order = (body = anOrder()) => server.request('POST', '/api/orders', body);
-  return { ...server, headers, setStock, left, setStatus, order };
+  return { ...server, headers, setStock, left, setStatus, order: server.placeOrder };
 }
 
 test('counts down only what the shop counts', async (t) => {

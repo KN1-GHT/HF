@@ -56,7 +56,7 @@ const PRIVACY = [
   {
     heading: 'What we ask for',
     text: [
-      'To place an order we need your name, phone number and delivery address. Email and a note are optional. For the newsletter we only need your email address.',
+      'To order, you sign in with Google, which gives us your name and email address. We never see your Google password. We also need a phone number and delivery address. For the newsletter we only need your email address.',
     ],
   },
   {
@@ -68,26 +68,26 @@ const PRIVACY = [
   {
     heading: 'Who can see it',
     text: [
-      'Our staff see orders after signing in. Order tracking needs both the order number and the phone number, and never shows a name or address.',
-      'Orders and newsletter addresses are stored with our hosting company, Render, in Singapore. Like most servers, ours also notes the internet address of each request, to stop misuse.',
+      'You see your own orders after signing in, and our staff see them after signing in to the staff page. Order tracking needs both the order number and the phone number, and never shows a name or address.',
+      'Accounts, orders and newsletter addresses are stored with our hosting company, Render, in Singapore. Like most servers, ours also notes the internet address of each request, to stop misuse.',
     ],
   },
   {
     heading: 'What stays in your browser',
     text: [
-      'Your bag, your wishlist and some perfume descriptions are kept in your own browser, so they are still there when you return. Clearing your browser data removes them. We set no advertising or tracking cookies.',
+      'Your bag, your wishlist, your sign-in and some perfume descriptions are kept in your own browser, so they are still there when you return. Clearing your browser data removes them. We set no advertising or tracking cookies.',
     ],
   },
   {
     heading: 'Other services this website loads',
     text: [
-      'The website is hosted by GitHub, its lettering comes from Google Fonts, and perfume notes come from Scento. Your browser contacts them directly, so they can see your internet address.',
+      'The website is hosted by GitHub, its lettering comes from Google Fonts, and perfume notes come from Scento. When you sign in, the button comes from Google. Your browser contacts them directly, so they can see your internet address.',
     ],
   },
   {
     heading: 'Changing or removing your details',
     text: [
-      'You can ask us to correct or delete your details when we call you about your order. You can leave the newsletter at any time on the Unsubscribe page.',
+      'You can ask us to correct or delete your account and details when we call you about your order. You can leave the newsletter at any time on the Unsubscribe page.',
     ],
   },
 ];
@@ -110,6 +110,12 @@ const QUESTIONS = [
     text: ['You pay nothing on the website. After you order, we call you to agree delivery and payment.'],
   },
   {
+    heading: 'Do I need an account to order?',
+    text: [
+      'Yes. You sign in with Google, so there is no new password to remember. Your orders and points are then kept together under Your Account.',
+    ],
+  },
+  {
     heading: 'What is a decant?',
     text: [
       'A small amount of the original perfume, moved from its bottle into a travel atomizer. It is a good way to wear a scent for a while before buying the full bottle.',
@@ -118,7 +124,7 @@ const QUESTIONS = [
   {
     heading: 'Where is my order?',
     text: [
-      'Open Track Your Order and enter your order number with the phone number you ordered with. The page shows each step from our shelf to your door.',
+      'Open Your Account to see all your orders. You can also open Track Your Order and enter the order number with the phone number you ordered with. Both show each step from our shelf to your door.',
     ],
   },
   {
@@ -129,7 +135,7 @@ const QUESTIONS = [
     heading: 'How do reward points work?',
     text: [
       'You earn 1 point for every Rs. 100 of an order, added when it is delivered. A point is worth Rs. 1, and up to Rs. 3 as you rise through the tiers.',
-      'To spend them, choose Use reward points at checkout and enter the number of an earlier order. Points can pay for up to half of an order, and come back if that order is cancelled.',
+      'Points belong to the account you order with. To spend them, tick Use points at checkout. They can pay for up to half of an order, and come back if that order is cancelled.',
     ],
   },
   {

@@ -94,11 +94,11 @@ test('ends the session on sign out and when it expires', async (t) => {
 });
 
 test('lists orders newest first, a page at a time', async (t) => {
-  const { request, signIn } = await startServer(t);
+  const { request, signIn, placeOrder } = await startServer(t);
   const staff = await signIn('fulfilment');
   const references: string[] = [];
   for (let count = 0; count < 27; count++) {
-    references.unshift((await readJson(await request('POST', '/api/orders', anOrder()))).reference);
+    references.unshift((await readJson(await placeOrder())).reference);
   }
 
   const page = async (query: string) =>
@@ -121,12 +121,12 @@ test('lists orders newest first, a page at a time', async (t) => {
 });
 
 test('finds orders by number, name or phone', async (t) => {
-  const { request, signIn } = await startServer(t);
+  const { request, signIn, placeOrder } = await startServer(t);
   const staff = await signIn('fulfilment');
   const place = async (name: string, phone: string) => {
     const order = anOrder();
     order.customer = { ...order.customer, name, phone };
-    return (await readJson(await request('POST', '/api/orders', order))).reference as string;
+    return (await readJson(await placeOrder(order))).reference as string;
   };
   const asha = await place('Asha Rai', '+977 980-1234567');
   const bikram = await place('Bikram 100% Thapa', '9812345678');
@@ -146,14 +146,14 @@ test('finds orders by number, name or phone', async (t) => {
 });
 
 test('counts orders by status and adds up sales for admins', async (t) => {
-  const { request, signIn, db } = await startServer(t);
+  const { request, signIn, db, placeOrder } = await startServer(t);
   const admin = await signIn('admin');
   const fulfilment = await signIn('fulfilment');
   const get = (path: string, headers = admin) => request('GET', path, undefined, headers);
   const none = { orders: 0, totalNpr: 0 };
   assert.deepEqual(await readJson(await get('/api/staff/sales')), { today: none, week: none, month: none });
 
-  for (let count = 0; count < 3; count++) await request('POST', '/api/orders', anOrder());
+  for (let count = 0; count < 3; count++) await placeOrder();
   await request('PATCH', '/api/staff/orders/1', { status: 'cancelled' }, admin);
   await db.query("update orders set created_at = now() - interval '40 days' where id = 2");
 
@@ -166,9 +166,9 @@ test('counts orders by status and adds up sales for admins', async (t) => {
 });
 
 test('moves an order between statuses', async (t) => {
-  const { request, signIn } = await startServer(t);
+  const { request, signIn, placeOrder } = await startServer(t);
   const staff = await signIn('fulfilment');
-  await request('POST', '/api/orders', anOrder());
+  await placeOrder();
   const list = async (status: string) =>
     (await readJson(await request('GET', `/api/staff/orders?status=${status}`, undefined, staff))).orders;
   const [order] = await list('new');

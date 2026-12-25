@@ -9,6 +9,7 @@ const schema = z
     SITE_ORIGIN: z.url().default('http://localhost:5173'),
     DATABASE_URL: z.preprocess(emptyAsUndefined, z.url().optional()),
     REDIS_URL: z.preprocess(emptyAsUndefined, z.url().optional()),
+    GOOGLE_CLIENT_ID: z.preprocess(emptyAsUndefined, z.string().trim().optional()),
     RESEND_API_KEY: z.preprocess(emptyAsUndefined, z.string().optional()),
     ORDER_ALERT_EMAIL: z.preprocess(emptyAsUndefined, z.email().optional()),
     /** Set by Render. */
@@ -17,6 +18,9 @@ const schema = z
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.DATABASE_URL, {
     message: 'DATABASE_URL is required in production',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.GOOGLE_CLIENT_ID, {
+    message: 'GOOGLE_CLIENT_ID is required in production: customers sign in to order',
   });
 
 /** Alerts are off unless both settings are there. */
@@ -41,6 +45,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     siteOrigin: new URL(values.SITE_ORIGIN).origin,
     databaseUrl: values.DATABASE_URL,
     redisUrl: values.REDIS_URL,
+    googleClientId: values.GOOGLE_CLIENT_ID,
     alerts: readAlerts(values),
     publicUrl: values.RENDER_EXTERNAL_URL,
     trustProxyHops: values.TRUST_PROXY_HOPS,

@@ -10,6 +10,7 @@ shows when a service, or an image, is missing.
 | Perfume description and notes | Scento API, on the perfume page only | Our own copy in `src/data/fragrances.ts` |
 | Note pictures (Bergamot, Oud…) | Our own files in `public/images/notes/` | A drawn icon for the note's kind |
 | Bottle pictures | Our own files in `public/images/` | A drawn bottle (four perfumes); a shimmer while loading |
+| Signing in | Google, only when a customer signs in | A message and a "Try again" button |
 | Fonts | Google Fonts | The system font |
 
 Only the perfume text and notes come from an outside API. **All pictures are served
@@ -17,8 +18,8 @@ from this site**, so no outside service can make a picture disappear.
 
 ## Scento API
 
-The only outside data API the site calls. Our own API, for orders and the
-newsletter, is described in [server/README.md](../server/README.md).
+The only outside data API the site calls. Our own API, for accounts, orders and
+the newsletter, is described in [server/README.md](../server/README.md).
 
 - **Endpoint:** `https://www.scento.com/mcp` (an MCP server, spoken as JSON-RPC over HTTP POST)
 - **Code:** `src/data/scento.ts`, used by `src/components/ScentProfile.tsx`
@@ -120,6 +121,12 @@ All stored in `public/images/`, as WebP.
 - **If a file fails to load:** the shimmer goes away and the box stays empty.
   There is no second picture to fall back to, so check new files are in
   `public/images/` before publishing.
+
+## Google sign-in
+
+`src/data/google.ts` loads `https://accounts.google.com/gsi/client` the first time
+a sign-in button is shown. Google gives the page a signed credential, which our
+server checks and swaps for its own session. No other Google data is requested.
 
 ## Google Fonts
 

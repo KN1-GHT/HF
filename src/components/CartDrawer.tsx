@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
   errorMessage,
   placeOrder,
-  type AppliedRewards,
   type OrderDetails,
   type OrderLookup,
 } from '../data/api';
 import { SPRING_HIGHLIGHTS, formatNpr } from '../data/fragrances';
 import { describeScents } from '../data/bag';
 import { bestUse } from '../data/rewards';
+import { refreshAccount, useAccount } from '../hooks/useAccount';
 import { hasStockFor, refreshStock, useLowStock } from '../hooks/useStock';
 import { useEscape } from '../hooks/useEscape';
 import type { CartItem } from '../types/fragrance';
@@ -22,7 +22,7 @@ import { burstConfetti } from './fx/confetti';
 import { PopNumber } from './fx/PopNumber';
 import { SuccessCheck } from './fx/SuccessCheck';
 import { TextSwap } from './fx/TextSwap';
-import { RewardPoints } from './RewardPoints';
+import { GoogleSignIn } from './GoogleSignIn';
 
 interface CartDrawerProps {
   open: boolean;
@@ -41,7 +41,6 @@ const FREE_DELIVERY_THRESHOLD = 15000;
 const EMPTY_DETAILS: OrderDetails = {
   name: '',
   phone: '',
-  email: '',
   city: '',
   address: '',
   note: '',
@@ -49,6 +48,13 @@ const EMPTY_DETAILS: OrderDetails = {
 
 const PRIMARY_BUTTON =
   'flex h-12 w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover disabled:opacity-50 disabled:hover:bg-action';
+
+interface CheckoutState {
+  /** Whose details these are, so the next person to sign in does not see them. */
+  email: string;
+  details: OrderDetails;
+  usePoints: boolean;
+}
 
 interface OrderReceivedProps {
   reference: string;
@@ -99,8 +105,8 @@ export function CartDrawer({
 }: CartDrawerProps) {
   const [giftWrap, setGiftWrap] = useState(true);
   const [enteringDetails, setEnteringDetails] = useState(false);
-  const [details, setDetails] = useState(EMPTY_DETAILS);
-  const [applied, setApplied] = useState<AppliedRewards | null>(null);
+  const { account } = useAccount();
+  const [form, setForm] = useState<CheckoutState | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
@@ -128,7 +134,17 @@ export function CartDrawer({
     (sum, item) => sum + item.priceNpr * item.quantity,
     0,
   );
-  const discount = applied ? bestUse(applied.rewards, subtotal).discountNpr : 0;
+  const checkout: CheckoutState | null =
+    account &&
+    (form?.email === account.email
+      ? form
+      : {
+          email: account.email,
+          details: { ...EMPTY_DETAILS, name: account.name },
+          usePoints: false,
+        });
+  const offer = account && bestUse(account.rewards, subtotal);
+  const discount = checkout?.usePoints && offer ? offer.discountNpr : 0;
   const stock = useLowStock();
   const inStock = hasStockFor(stock, items);
   const canAddOne = (key: string) =>
@@ -141,28 +157,29 @@ export function CartDrawer({
   const remainingForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
 
   const handleSubmit = async () => {
-    if (sending) return;
+    if (sending || !account || !checkout) return;
+    const { details, usePoints } = checkout;
     setSending(true);
     setError(null);
     try {
-      const placed = await placeOrder({ items, details, giftWrap, applied });
+      const placed = await placeOrder({
+        items,
+        details,
+        giftWrap,
+        rewards: usePoints ? account.rewards : null,
+      });
       if (submitRef.current) burstConfetti(submitRef.current);
       setReference(placed.reference);
-      setDetails(EMPTY_DETAILS);
-      setApplied(null);
+      setForm(null);
       onOrderPlaced({ reference: placed.reference, phone: details.phone });
     } catch (reason) {
       setError(errorMessage(reason));
     } finally {
       setSending(false);
       refreshStock();
+      // The order changed their points, or failed because something else did.
+      void refreshAccount();
     }
-  };
-
-  const handleDetails = (next: OrderDetails) => {
-    setDetails(next);
-    // Points belong to the phone number they were unlocked with.
-    if (applied && applied.phone !== next.phone) setApplied(null);
   };
 
   return (
@@ -214,19 +231,24 @@ export function CartDrawer({
                   onClose={onClose}
                 />
               ) : hasItems && enteringDetails ? (
-                <CheckoutForm
-                  details={details}
-                  onChange={handleDetails}
-                  onSubmit={handleSubmit}
-                  disabled={sending}
-                >
-                  <RewardPoints
-                    phone={details.phone}
-                    subtotalNpr={subtotal}
-                    applied={applied}
-                    onApply={setApplied}
+                checkout ? (
+                  <CheckoutForm
+                    email={checkout.email}
+                    details={checkout.details}
+                    onChange={(details) => setForm({ ...checkout, details })}
+                    onSubmit={handleSubmit}
+                    disabled={sending}
                   />
-                </CheckoutForm>
+                ) : (
+                  <div className="flex min-h-full flex-col items-center justify-center text-center">
+                    <h3 className="font-display text-3xl text-ink">Sign in to order</h3>
+                    <p className="mt-3 mb-7 max-w-xs text-[13px] leading-relaxed font-medium text-muted">
+                      Your Gmail keeps your orders and reward points together. There is nothing to
+                      pay now.
+                    </p>
+                    <GoogleSignIn />
+                  </div>
+                )
               ) : !hasItems ? (
                 <div className="flex min-h-full flex-col items-center justify-center text-center">
                   <CardStack
@@ -363,12 +385,19 @@ export function CartDrawer({
                   />
                 </div>
 
-                <div className="mt-4" inert={sending}>
+                <div className="mt-4 flex flex-col items-start gap-3" inert={sending}>
                   <Checkbox
                     checked={giftWrap}
                     onChange={setGiftWrap}
                     label="Add complimentary gift wrap"
                   />
+                  {enteringDetails && checkout && offer && offer.points > 0 && (
+                    <Checkbox
+                      checked={checkout.usePoints}
+                      onChange={(usePoints) => setForm({ ...checkout, usePoints })}
+                      label={`Use ${offer.points.toLocaleString('en-NP')} points for ${formatNpr(offer.discountNpr)} off`}
+                    />
+                  )}
                 </div>
 
                 <div className="mt-4 flex items-center justify-between text-sm">
@@ -401,7 +430,7 @@ export function CartDrawer({
                       ref={submitRef}
                       type="submit"
                       form={CHECKOUT_FORM_ID}
-                      disabled={sending}
+                      disabled={sending || !checkout}
                       className={PRIMARY_BUTTON}
                     >
                       <TextSwap swapKey={sending ? 'sending' : 'idle'}>

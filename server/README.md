@@ -10,21 +10,27 @@ Needs Node 24. Without a `DATABASE_URL` it uses an embedded Postgres stored in
 
 ```sh
 npm install
-npm run staff:create   # stop the server first when using the embedded database
 npm run dev            # http://localhost:3000, staff page at /staff/
 npm test
 ```
 
-Settings are listed in [.env.example](.env.example). Copy it to `.env` to change them.
+To make a staff account for the embedded database, stop the server and run
+`node src/cli/create-staff.ts`.
+
+Settings are listed in [.env.example](.env.example). `npm run dev` reads them from
+`.env.local`, while `npm start` and `npm run staff:create` read `.env`. Keep the live
+database's address out of `.env.local`, so trying things out never touches real orders.
 
 ## Endpoints
 
 | Endpoint | Who | What |
 | --- | --- | --- |
 | `GET /api/health` | anyone | Checks the server and its database |
-| `POST /api/orders` | the website | Places an order |
+| `GET /api/account/google` | the website | The Google client id for the sign-in button |
+| `POST /api/account/sign-in`, `/sign-out` | the website | Starts and ends a customer's session |
+| `GET /api/account` | customers | Their name, reward points and past orders |
+| `POST /api/orders` | customers | Places an order |
 | `POST /api/orders/track` | the website | Shows an order's progress to someone who knows its number and phone |
-| `POST /api/rewards` | the website | Shows a customer's points, given an earlier order number and its phone |
 | `GET /api/stock` | the website | How many are left of whatever is nearly gone |
 | `POST /api/newsletter` | the website | Subscribes an address |
 | `POST /api/newsletter/unsubscribe` | the website | Removes an address |
@@ -54,8 +60,14 @@ Errors look like `{ "error": { "message": "…" } }`.
   constraint, so sending it twice returns the first order.
 - **Order lines keep their own names and prices**, so later catalogue changes do
   not rewrite past orders.
-- **Points are worked out, not stored.** A balance is what a phone number's
-  delivered orders earned, less what its other orders spent, so cancelling an
+- **Customers sign in with Google to order.** Google has already verified the
+  address, so there are no passwords to store and no codes to email. The server
+  checks Google's signature and that the credential was made for this shop.
+- **A customer's session travels in the `Authorization` header.** The website is on
+  another site, where browsers block our cookies, so it keeps the token itself.
+  Customer and staff sessions are separate tables, and neither works for the other.
+- **Points are worked out, not stored.** A balance is what an account's
+  delivered orders earned, less what its orders have spent, so cancelling an
   order corrects it without a second record to keep in step.
 - **Stock is counted only where the shop wants it.** A size without a count is
   always on sale. The last one cannot be sold twice, and a cancelled order puts
@@ -94,6 +106,18 @@ Errors look like `{ "error": { "message": "…" } }`.
 
 A free Render service sleeps after 15 minutes without visitors and takes about a
 minute to wake. The website wakes it by asking for the stock when it opens.
+
+### Signing in with Google
+
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), create
+   an OAuth client of the type "Web application".
+2. Under "Authorized JavaScript origins" add `https://kn1-ght.github.io`,
+   `http://localhost:5173` and `http://localhost`.
+3. Under "Audience", publish the app, or only the test users you list can sign in.
+4. Set the client id as `GOOGLE_CLIENT_ID` in Render, and in `.env.local` for
+   development. It is public; the client secret is not used.
+
+The server does not start in production without it, so set it before deploying.
 
 ### Order alerts
 
