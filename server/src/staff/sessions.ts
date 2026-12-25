@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { CookieOptions, RequestHandler } from 'express';
-import type { Database } from '../db.ts';
+import type { Database, Queryable } from '../db.ts';
 import { HttpError } from '../errors.ts';
 import { can, type Permission, type Staff } from './accounts.ts';
 
@@ -22,6 +22,13 @@ export async function startSession(db: Database, staffId: number): Promise<strin
 
 export const endSession = (db: Database, token: string) =>
   db.query('delete from sessions where token_hash = $1', [hashToken(token)]);
+
+/** Signs an account out everywhere, except in the session holding `keepToken`. */
+export const endSessionsOf = (db: Queryable, staffId: number, keepToken = '') =>
+  db.query('delete from sessions where staff_id = $1 and token_hash <> $2', [
+    staffId,
+    hashToken(keepToken),
+  ]);
 
 async function findSessionStaff(db: Database, token: string): Promise<Staff | undefined> {
   const { rows } = await db.query<Staff>(

@@ -21,8 +21,13 @@ if (!parsed.success) {
 
 const db = await openDatabase(loadConfig(), pino({ level: 'warn' }));
 try {
-  await createStaff(db, parsed.data);
-  console.log(`Created ${parsed.data.role} account for ${parsed.data.email}.`);
+  const { email, role } = parsed.data;
+  if (await createStaff(db, parsed.data)) {
+    console.log(`Created ${role} account for ${email}.`);
+  } else {
+    console.error(`${email} already has an account.`);
+    process.exitCode = 1;
+  }
 } finally {
   await db.close();
 }

@@ -2,81 +2,52 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
-    <title>Orders — Himalayan Fragrance</title>
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#0e1b29" />
+    <title>Staff — Himalayan Fragrance</title>
+    <link rel="icon" href="logo.webp" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@500;600;700&display=swap"
+    />
     <link rel="stylesheet" href="staff.css" />
-    <script type="module" src="staff.js"></script>
+    <script type="module" src="js/main.js"></script>
   </head>
   <body>
-    <form id="login" class="login" hidden>
-      <h1>Himalayan Fragrance</h1>
-      <p>Sign in to see orders.</p>
-      <label>Email <input name="email" type="email" autocomplete="username" required /></label>
-      <label>
-        Password
-        <input name="password" type="password" autocomplete="current-password" required />
-      </label>
-      <p class="error" role="alert"></p>
-      <button type="submit">Sign in</button>
-    </form>
-
-    <div id="dashboard" hidden>
-      <header>
-        <h1>Himalayan Fragrance</h1>
-        <span id="account"></span>
-        <button id="logout" type="button" class="quiet">Sign out</button>
-      </header>
-      <main>
-        <p id="notice" class="error" role="alert"></p>
-        <section aria-labelledby="orders-heading">
-          <div class="bar">
-            <h2 id="orders-heading">Orders</h2>
-            <label>
-              Show
-              <select id="status-filter">
-                <option value="">All</option>
-              </select>
-            </label>
-            <button id="refresh" type="button" class="quiet">Refresh</button>
-          </div>
-          <p id="no-orders" hidden>No orders here yet.</p>
-          <ul id="orders"></ul>
-          <button id="more" type="button" class="quiet" hidden>Show older orders</button>
-        </section>
-        <section id="subscribers" aria-labelledby="subscribers-heading" hidden>
-          <div class="bar">
-            <h2 id="subscribers-heading">Newsletter</h2>
-            <button id="copy" type="button" class="quiet">Copy all emails</button>
-          </div>
-          <p id="subscriber-count"></p>
-          <ul id="subscriber-list"></ul>
-        </section>
-      </main>
+    <div id="login" class="login" hidden>
+      <form class="login-card">
+        <img src="logo.webp" alt="" width="72" height="72" />
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to look after the shop.</p>
+        <label class="field">
+          Email
+          <input name="email" type="email" autocomplete="username" required />
+        </label>
+        <label class="field">
+          Password
+          <input name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <p class="error" role="alert"></p>
+        <button type="submit" class="button">Sign in</button>
+      </form>
     </div>
 
-    <template id="order-template">
-      <li class="order">
-        <div class="order-head">
-          <strong data-field="reference"></strong>
-          <time data-field="createdAt"></time>
-          <select aria-label="Order status"></select>
-        </div>
-        <div class="order-body">
-          <address>
-            <span data-field="customerName"></span>
-            <a data-field="phone"></a>
-            <a data-field="email"></a>
-            <span data-field="address"></span>
-          </address>
+    <div id="app" class="app" hidden>
+      <header class="sidebar">
+        <div class="brand">
+          <img src="logo.webp" alt="" width="44" height="44" />
           <div>
-            <ul data-field="items"></ul>
-            <p data-field="extras"></p>
-            <p class="total" data-field="total"></p>
+            <strong>Himalayan Fragrance</strong>
+            <span id="role"></span>
           </div>
         </div>
-      </li>
-    </template>
+        <nav id="nav" class="nav" aria-label="Staff"></nav>
+      </header>
+      <main id="view"></main>
+    </div>
+
+    <div id="toasts" class="toasts" role="status"></div>
   </body>
 </html>

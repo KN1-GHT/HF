@@ -27,9 +27,15 @@ Settings are listed in [.env.example](.env.example). Copy it to `.env` to change
 | `POST /api/newsletter` | the website | Subscribes an address |
 | `POST /api/staff/login`, `/logout` | staff | Starts and ends a session |
 | `GET /api/staff/me` | staff | The signed-in account and its permissions |
-| `GET /api/staff/orders?status=&before=` | admin, fulfilment | Orders, newest first, 25 at a time |
+| `PUT /api/staff/me/password` | staff | Changes your own password |
+| `GET /api/staff/orders?status=&search=&before=` | admin, fulfilment | Orders, newest first, 25 at a time |
+| `GET /api/staff/orders/counts` | admin, fulfilment | How many orders have each status |
 | `PATCH /api/staff/orders/:id` | admin, fulfilment | Changes an order's status |
+| `GET /api/staff/sales` | admin | Sales today, in the last 7 days and this month |
 | `GET /api/staff/subscribers` | admin | Newsletter addresses |
+| `GET`, `POST /api/staff/accounts` | admin | Lists and adds staff accounts |
+| `PUT /api/staff/accounts/:id/role`, `/password` | admin | Changes a role or resets a password |
+| `DELETE /api/staff/accounts/:id` | admin | Removes an account |
 
 Errors look like `{ "error": { "message": "…" } }`.
 
@@ -52,6 +58,10 @@ Errors look like `{ "error": { "message": "…" } }`.
 - **Staff cookies are `HttpOnly`, `Secure`, `SameSite=Strict`** and prefixed
   `__Host-`. This is why the staff page is served from here rather than from the
   website: browsers block cookies between different sites.
+- **Admins cannot demote or remove themselves**, so a slip cannot lock everyone
+  out. Resetting a password or removing an account ends its sessions at once.
+- **The staff page is plain JavaScript modules** in `public/`, with no build step
+  or framework. It hides what an account may not use, but the server decides.
 - **Redis holds rate limit counts only.** One server can count in memory; several
   need to share. If Redis fails, requests are let through.
 

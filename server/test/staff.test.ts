@@ -48,7 +48,15 @@ test('keeps strangers out of every staff route', async (t) => {
     ['GET', '/api/staff/me'],
     ['GET', '/api/staff/orders'],
     ['PATCH', '/api/staff/orders/1'],
+    ['GET', '/api/staff/orders/counts'],
+    ['GET', '/api/staff/sales'],
     ['GET', '/api/staff/subscribers'],
+    ['PUT', '/api/staff/me/password'],
+    ['GET', '/api/staff/accounts'],
+    ['POST', '/api/staff/accounts'],
+    ['PUT', '/api/staff/accounts/1/role'],
+    ['PUT', '/api/staff/accounts/1/password'],
+    ['DELETE', '/api/staff/accounts/1'],
   ] as const;
 
   for (const [method, path] of routes) {
@@ -107,6 +115,51 @@ test('lists orders newest first, a page at a time', async (t) => {
     unitPriceNpr: 5350,
     quantity: 1,
   });
+});
+
+test('finds orders by number, name or phone', async (t) => {
+  const { request, signIn } = await startServer(t);
+  const staff = await signIn('fulfilment');
+  const place = async (name: string, phone: string) => {
+    const order = anOrder();
+    order.customer = { ...order.customer, name, phone };
+    return (await readJson(await request('POST', '/api/orders', order))).reference as string;
+  };
+  const asha = await place('Asha Rai', '+977 980-1234567');
+  const bikram = await place('Bikram 100% Thapa', '9812345678');
+  const search = async (text: string) => {
+    const query = new URLSearchParams({ search: text });
+    const response = await request('GET', `/api/staff/orders?${query}`, undefined, staff);
+    return (await readJson(response)).orders.map((order: { reference: string }) => order.reference);
+  };
+
+  assert.deepEqual(await search(asha.toLowerCase()), [asha]);
+  assert.deepEqual(await search('asha'), [asha]);
+  assert.deepEqual(await search('+977 9801234567'), [asha]);
+  assert.deepEqual(await search('981 234'), [bikram]);
+  assert.deepEqual(await search('100%'), [bikram]);
+  assert.deepEqual(await search('_'), []);
+  assert.deepEqual(await search(''), [bikram, asha]);
+});
+
+test('counts orders by status and adds up sales for admins', async (t) => {
+  const { request, signIn, db } = await startServer(t);
+  const admin = await signIn('admin');
+  const fulfilment = await signIn('fulfilment');
+  const get = (path: string, headers = admin) => request('GET', path, undefined, headers);
+  const none = { orders: 0, totalNpr: 0 };
+  assert.deepEqual(await readJson(await get('/api/staff/sales')), { today: none, week: none, month: none });
+
+  for (let count = 0; count < 3; count++) await request('POST', '/api/orders', anOrder());
+  await request('PATCH', '/api/staff/orders/1', { status: 'cancelled' }, admin);
+  await db.query("update orders set created_at = now() - interval '40 days' where id = 2");
+
+  assert.deepEqual(await readJson(await get('/api/staff/orders/counts', fulfilment)), {
+    new: 2, confirmed: 0, dispatched: 0, delivered: 0, cancelled: 1,
+  });
+  const one = { orders: 1, totalNpr: 54350 };
+  assert.deepEqual(await readJson(await get('/api/staff/sales')), { today: one, week: one, month: one });
+  assert.equal((await get('/api/staff/sales', fulfilment)).status, 403);
 });
 
 test('moves an order between statuses', async (t) => {

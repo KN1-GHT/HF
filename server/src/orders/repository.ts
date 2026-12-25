@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import type { Database } from '../db.ts';
-import type { OrderLine, OrderStatus, PlaceOrder } from './order.ts';
+import { ORDER_STATUSES, type OrderLine, type OrderStatus, type PlaceOrder } from './order.ts';
+import { subscriberNumber } from './tracking.ts';
 
 export interface PlacedOrder {
   reference: string;
@@ -81,13 +82,21 @@ export async function saveOrder(
 
 export interface OrderPage {
   status?: OrderStatus;
+  /** Part of an order number, a name or a phone number. */
+  search?: string;
   /** Return orders older than this id. */
   before?: number;
   limit: number;
 }
 
 /** Newest first. The items come back with their orders, in a single query. */
-export async function listOrders(db: Database, { status, before, limit }: OrderPage): Promise<Order[]> {
+export async function listOrders(
+  db: Database,
+  { status, search, before, limit }: OrderPage,
+): Promise<Order[]> {
+  // Phone numbers are stored as typed, so compare digits. Text with letters in it
+  // is a name or an order number, whose digits should not match someone's phone.
+  const phoneDigits = search && !/\p{L}/u.test(search) ? subscriberNumber(search) : '';
   const { rows } = await db.query<Order>(
     `select
        o.id, o.reference, o.customer_name as "customerName", o.phone, o.email, o.address, o.city,
@@ -107,9 +116,15 @@ export async function listOrders(db: Database, { status, before, limit }: OrderP
      from orders o
      where ($1::text is null or o.status = $1)
        and ($2::integer is null or o.id < $2)
+       and (
+         $4::text is null
+         or strpos(lower(o.reference), lower($4)) > 0
+         or strpos(lower(o.customer_name), lower($4)) > 0
+         or ($5::text <> '' and strpos(regexp_replace(o.phone, '\\D', '', 'g'), $5) > 0)
+       )
      order by o.id desc
      limit $3`,
-    [status ?? null, before ?? null, limit],
+    [status ?? null, before ?? null, limit, search || null, phoneDigits],
   );
   return rows;
 }
@@ -185,4 +200,50 @@ export async function updateOrderStatus(
     [id, status],
   );
   return rows.length > 0;
+}
+
+export async function countOrders(db: Database): Promise<Record<OrderStatus, number>> {
+  const { rows } = await db.query<{ status: OrderStatus; count: number }>(
+    'select status, count(*)::integer as count from orders group by status',
+  );
+  const counts = new Map(rows.map(({ status, count }) => [status, count]));
+  return Object.fromEntries(
+    ORDER_STATUSES.map((status) => [status, counts.get(status) ?? 0]),
+  ) as Record<OrderStatus, number>;
+}
+
+interface Sales {
+  orders: number;
+  totalNpr: number;
+}
+
+export type SalesSummary = Record<'today' | 'week' | 'month', Sales>;
+
+/** Orders placed today, in the last 7 days and this month, by Nepal's clock. Skips cancelled ones. */
+export async function summarizeSales(db: Database): Promise<SalesSummary> {
+  const { rows } = await db.query<SalesSummary>(
+    `with nepal as (
+       select date_trunc('day', now() at time zone 'Asia/Kathmandu') as today
+     ), placed as (
+       select total_npr, created_at at time zone 'Asia/Kathmandu' as placed_at
+       from orders
+       where status <> 'cancelled'
+     ), since as (
+       select 'today' as period, today as start from nepal
+       union all select 'week', today - interval '6 days' from nepal
+       union all select 'month', date_trunc('month', today) from nepal
+     ), sales as (
+       select period, json_build_object(
+         'orders', count(total_npr),
+         'totalNpr', coalesce(sum(total_npr), 0)
+       ) as sales
+       from since left join placed on placed_at >= start
+       group by period
+     )
+     select
+       (select sales from sales where period = 'today') as today,
+       (select sales from sales where period = 'week') as week,
+       (select sales from sales where period = 'month') as month`,
+  );
+  return rows[0]!;
 }

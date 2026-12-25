@@ -5,10 +5,30 @@ import type { Database } from '../db.ts';
 import { HttpError } from '../errors.ts';
 import { listSubscribers } from '../newsletter.ts';
 import { ORDER_STATUSES } from '../orders/order.ts';
-import { listOrders, updateOrderStatus } from '../orders/repository.ts';
-import { authenticate, loginSchema, permissionsOf, type Staff } from './accounts.ts';
+import {
+  countOrders,
+  listOrders,
+  summarizeSales,
+  updateOrderStatus,
+} from '../orders/repository.ts';
+import {
+  authenticate,
+  changePasswordSchema,
+  createStaff,
+  listStaff,
+  loginSchema,
+  newStaffSchema,
+  permissionsOf,
+  removeStaff,
+  resetPasswordSchema,
+  roleSchema,
+  setPassword,
+  setRole,
+  type Staff,
+} from './accounts.ts';
 import {
   endSession,
+  endSessionsOf,
   readToken,
   requirePermission,
   requireStaff,
@@ -20,11 +40,20 @@ const PAGE_SIZE = 25;
 const id = z.coerce.number().int().positive().max(2_147_483_647);
 const status = z.enum(ORDER_STATUSES);
 
-const listQuery = z.object({ status: status.optional(), before: id.optional() });
-const orderParams = z.object({ id });
+const listQuery = z.object({
+  status: status.optional(),
+  search: z.string().trim().max(100).optional(),
+  before: id.optional(),
+});
+const idParams = z.object({ id });
 const orderUpdate = z.object({ status });
 
-const describe = ({ email, role }: Staff) => ({ email, role, permissions: permissionsOf(role) });
+const describe = ({ id, email, role }: Staff) => ({
+  id,
+  email,
+  role,
+  permissions: permissionsOf(role),
+});
 
 interface StaffRoutesOptions {
   db: Database;
@@ -63,6 +92,19 @@ export function staffRoutes({ db, isProduction, loginLimit }: StaffRoutesOptions
     res.json(describe(res.locals.staff as Staff));
   });
 
+  router.put('/me/password', loginLimit, async (req, res) => {
+    const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
+    const { id: ownId, email } = res.locals.staff as Staff;
+    if (!(await authenticate(db, { email, password: currentPassword }))) {
+      throw new HttpError(400, 'Your current password is not right.');
+    }
+    await db.transaction(async (tx) => {
+      await setPassword(tx, ownId, newPassword);
+      await endSessionsOf(tx, ownId, readToken(req.cookies, cookie.name));
+    });
+    res.status(204).end();
+  });
+
   router.get('/orders', requirePermission('orders:read'), async (req, res) => {
     const query = listQuery.parse(req.query);
     // One extra row tells us whether there is another page.
@@ -71,8 +113,16 @@ export function staffRoutes({ db, isProduction, loginLimit }: StaffRoutesOptions
     res.json({ orders, nextBefore: rows.length > PAGE_SIZE ? orders.at(-1)!.id : null });
   });
 
+  router.get('/orders/counts', requirePermission('orders:read'), async (_req, res) => {
+    res.json(await countOrders(db));
+  });
+
+  router.get('/sales', requirePermission('sales:read'), async (_req, res) => {
+    res.json(await summarizeSales(db));
+  });
+
   router.patch('/orders/:id', requirePermission('orders:update'), async (req, res) => {
-    const params = orderParams.parse(req.params);
+    const params = idParams.parse(req.params);
     const update = orderUpdate.parse(req.body);
     if (!(await updateOrderStatus(db, params.id, update.status))) {
       throw new HttpError(404, 'There is no such order.');
@@ -82,6 +132,50 @@ export function staffRoutes({ db, isProduction, loginLimit }: StaffRoutesOptions
 
   router.get('/subscribers', requirePermission('subscribers:read'), async (_req, res) => {
     res.json({ subscribers: await listSubscribers(db) });
+  });
+
+  router.use('/accounts', requirePermission('staff:manage'));
+
+  router.get('/accounts', async (_req, res) => {
+    res.json({ accounts: await listStaff(db) });
+  });
+
+  router.post('/accounts', async (req, res) => {
+    if (!(await createStaff(db, newStaffSchema.parse(req.body)))) {
+      throw new HttpError(409, 'That email already has an account.');
+    }
+    res.status(201).end();
+  });
+
+  /** Admins cannot demote or remove themselves, so there is always one left. */
+  const readOtherId = (params: unknown, staff: Staff) => {
+    const { id: accountId } = idParams.parse(params);
+    if (accountId === staff.id) throw new HttpError(409, 'Another admin has to change your account.');
+    return accountId;
+  };
+  const requireFound = (found: boolean) => {
+    if (!found) throw new HttpError(404, 'There is no such account.');
+  };
+
+  router.put('/accounts/:id/role', async (req, res) => {
+    const accountId = readOtherId(req.params, res.locals.staff as Staff);
+    requireFound(await setRole(db, accountId, roleSchema.parse(req.body).role));
+    res.status(204).end();
+  });
+
+  router.put('/accounts/:id/password', async (req, res) => {
+    const accountId = readOtherId(req.params, res.locals.staff as Staff);
+    const { password } = resetPasswordSchema.parse(req.body);
+    await db.transaction(async (tx) => {
+      requireFound(await setPassword(tx, accountId, password));
+      await endSessionsOf(tx, accountId);
+    });
+    res.status(204).end();
+  });
+
+  router.delete('/accounts/:id', async (req, res) => {
+    requireFound(await removeStaff(db, readOtherId(req.params, res.locals.staff as Staff)));
+    res.status(204).end();
   });
 
   return router;
