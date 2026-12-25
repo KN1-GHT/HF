@@ -1,4 +1,4 @@
-// Without a language, the button follows the visitor's location, not our English site.
+// Google needs the language here and on the button, or it follows the visitor's location.
 const SCRIPT_URL = 'https://accounts.google.com/gsi/client?hl=en';
 
 /** The parts we use of https://developers.google.com/identity/gsi/web/reference/js-reference */

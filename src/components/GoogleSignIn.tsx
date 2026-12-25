@@ -20,6 +20,7 @@ export function GoogleSignIn() {
           size: 'large',
           text: 'continue_with',
           width: 280,
+          locale: 'en',
         });
         setStatus('ready');
       })
