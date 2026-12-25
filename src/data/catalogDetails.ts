@@ -315,6 +315,12 @@ export interface ShopFilters {
   sort: SortId;
 }
 
+/** How many perfumes the shop shows for a given set of filters. */
+export interface ShopPaging {
+  filters: ShopFilters;
+  count: number;
+}
+
 export const EMPTY_FILTERS: ShopFilters = {
   query: '',
   wear: [],
@@ -344,7 +350,8 @@ const allNotesOf = (f: Fragrance) => [
 
 export const ALL_NOTES = [...new Set(FULL_CATALOG.flatMap(allNotesOf))].sort();
 
-const norm = (text: string) =>
+/** For comparing text without regard to capitals or accents. */
+export const norm = (text: string) =>
   text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 const SEASON_IDS = new Set<WearId>(SEASONS.map((s) => s.id));

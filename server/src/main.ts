@@ -1,0 +1,30 @@
+import { Redis } from 'ioredis';
+import { pino } from 'pino';
+import { createApp } from './app.ts';
+import { loadConfig } from './config.ts';
+import { openDatabase } from './open-database.ts';
+
+const logger = pino();
+const config = loadConfig();
+const db = await openDatabase(config, logger);
+
+const redis = config.redisUrl
+  ? new Redis(config.redisUrl, { lazyConnect: true, maxRetriesPerRequest: 1, commandTimeout: 2000 })
+  : undefined;
+redis?.on('error', (err) => logger.error({ err }, 'redis error'));
+await redis?.connect();
+
+const server = createApp({ config, db, redis, logger }).listen(config.port, (error) => {
+  if (error) throw error;
+  logger.info({ port: config.port }, 'listening');
+});
+
+function shutDown() {
+  logger.info('shutting down');
+  server.close(async () => {
+    redis?.disconnect();
+    await db.close();
+  });
+}
+process.once('SIGTERM', shutDown);
+process.once('SIGINT', shutDown);

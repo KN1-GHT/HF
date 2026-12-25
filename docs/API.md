@@ -12,12 +12,13 @@ shows when a service, or an image, is missing.
 | Bottle pictures | Our own files in `public/images/` | A drawn bottle (four perfumes); a shimmer while loading |
 | Fonts | Google Fonts | The system font |
 
-Only the perfume text and notes come from an API. **All pictures are served
+Only the perfume text and notes come from an outside API. **All pictures are served
 from this site**, so no outside service can make a picture disappear.
 
 ## Scento API
 
-The only data API the site calls.
+The only outside data API the site calls. Our own API, for orders and the
+newsletter, is described in [server/README.md](../server/README.md).
 
 - **Endpoint:** `https://www.scento.com/mcp` (an MCP server, spoken as JSON-RPC over HTTP POST)
 - **Code:** `src/data/scento.ts`, used by `src/components/ScentProfile.tsx`
@@ -72,8 +73,8 @@ instead when any of these happens:
 While waiting, the page shows a pulsing placeholder. The "Notes from Scento"
 credit only appears when Scento's data is shown.
 
-Answers are cached per perfume until the page reloads. A failed request is
-not cached, so opening the perfume again tries again.
+Answers are cached per perfume in the visitor's browser (`localStorage`) for one
+day, so reopening a perfume makes no new request. A failed request is not cached, so opening the perfume again tries again.
 
 ## Note pictures
 

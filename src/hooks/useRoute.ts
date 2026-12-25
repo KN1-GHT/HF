@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -25,6 +26,20 @@ function readRoute(): Route {
 const savedScroll = (): number =>
   (window.history.state as { scrollY?: number } | null)?.scrollY ?? 0;
 
+/** Cross-fades from the old page to the new one, where the browser supports it. */
+function withPageTransition(update: () => void) {
+  if (
+    typeof document.startViewTransition !== 'function' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    update();
+    return;
+  }
+  const transition = document.startViewTransition(() => flushSync(update));
+  // Rejects when another navigation interrupts the fade, which is harmless.
+  transition.ready.catch(() => {});
+}
+
 /** Which page the address bar points at: home, the shop, or a perfume. */
 export function useRoute() {
   const [state, setState] = useState(() => ({
@@ -34,7 +49,12 @@ export function useRoute() {
   }));
 
   useLayoutEffect(() => {
-    const onPopState = () => setState({ route: readRoute(), scrollY: savedScroll() });
+    const onPopState = (event: PopStateEvent) => {
+      const update = () => setState({ route: readRoute(), scrollY: savedScroll() });
+      // Swiping back on a phone already animates the page.
+      if (event.hasUAVisualTransition) update();
+      else withPageTransition(update);
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -49,7 +69,7 @@ export function useRoute() {
     // Remember where we were, so Back returns to the same card.
     window.history.replaceState({ scrollY: window.scrollY }, '');
     window.history.pushState(null, '', pathOf(route));
-    setState({ route, scrollY: 0 });
+    withPageTransition(() => setState({ route, scrollY: 0 }));
   }, []);
 
   return { route: state.route, navigate };

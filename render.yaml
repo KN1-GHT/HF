@@ -1,0 +1,23 @@
+# Render blueprint for the API. Values marked sync: false are asked for on setup.
+services:
+  - type: web
+    name: himalayan-fragrance-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: SITE_ORIGIN
+        value: https://kn1-ght.github.io
+      # See "Client addresses" in server/README.md before raising this.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: DATABASE_URL
+        sync: false

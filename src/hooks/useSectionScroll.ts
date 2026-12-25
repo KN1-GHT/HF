@@ -1,7 +1,6 @@
 import { useReducedMotion } from 'framer-motion';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import Snap from 'lenis/snap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface SectionDefinition {
@@ -11,6 +10,8 @@ export interface SectionDefinition {
 
 interface UseSectionScrollOptions {
   sections: SectionDefinition[];
+  /** Changes with every page, so each one starts with the scroll at rest. */
+  pageKey: string;
   headerOffset?: number;
   disabled?: boolean;
 }
@@ -20,13 +21,13 @@ const LUXURY_EASE = (t: number) =>
 
 export function useSectionScroll({
   sections,
+  pageKey,
   headerOffset = 64,
   disabled = false,
 }: UseSectionScrollOptions) {
   const prefersReduced = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const lenisRef = useRef<Lenis | null>(null);
-  const snapRef = useRef<Snap | null>(null);
 
   const updateActiveSection = useCallback(() => {
     const probeY = headerOffset + window.innerHeight * 0.34;
@@ -55,57 +56,14 @@ export function useSectionScroll({
     setActiveIndex(closestIdx);
   }, [headerOffset, sections]);
 
-  // Initialize continuous Lenis smooth scroll + gentle section-wise Snap settling
+  // Free-flowing smooth scroll: the page glides after the wheel and rests wherever it stops.
   useEffect(() => {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      lerp: 0.08,
-      smoothWheel: true,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.2,
+      duration: 1.5,
     });
-
-    const snap = new Snap(lenis, {
-      type: 'proximity',
-      distanceThreshold: '42%',
-      debounce: 240,
-      duration: 1.15,
-      easing: LUXURY_EASE,
-    });
-
     lenisRef.current = lenis;
-    snapRef.current = snap;
-
-    let cleanups: Array<() => void> = [];
-    const registerSectionSnaps = () => {
-      cleanups.forEach((fn) => fn());
-      cleanups = [];
-
-      const maxScroll = Math.max(
-        0,
-        document.documentElement.scrollHeight - window.innerHeight,
-      );
-
-      sections.forEach((sec, idx) => {
-        const el = document.getElementById(sec.id);
-        if (!el) return;
-        const rawTop = Math.max(
-          0,
-          Math.round(window.scrollY + el.getBoundingClientRect().top - headerOffset),
-        );
-        const clampedTop = idx === 0 ? 0 : Math.min(rawTop, maxScroll);
-        cleanups.push(snap.add(clampedTop));
-      });
-    };
-
-    registerSectionSnaps();
-
-    const resizeObserver = new ResizeObserver(() => {
-      registerSectionSnaps();
-      snap.resize();
-    });
-    resizeObserver.observe(document.body);
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -116,54 +74,26 @@ export function useSectionScroll({
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
-      cleanups.forEach((fn) => fn());
-      snap.destroy();
       lenis.destroy();
-      snapRef.current = null;
       lenisRef.current = null;
     };
-  }, [headerOffset, prefersReduced, sections, updateActiveSection]);
+    // Restarted on every page change, so leftover glide never moves the next page.
+  }, [prefersReduced, pageKey]);
 
-  // Pause background smooth scroll & snapping while modals/drawers are open
+  // Pause background smooth scroll while modals/drawers are open
   useEffect(() => {
     const lenis = lenisRef.current;
-    const snap = snapRef.current;
-    if (!lenis || !snap) return;
+    if (!lenis) return;
 
     if (disabled) {
-      snap.stop();
       lenis.stop();
     } else {
       lenis.start();
-      snap.start();
     }
-  }, [disabled]);
+  }, [disabled, prefersReduced, pageKey]);
 
-  // Native scroll fallback & keyboard section stepping
+  // Track which section is in view
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (disabled || !snapRef.current || sections.length === 0) return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-
-      if (e.key === 'PageDown') {
-        e.preventDefault();
-        snapRef.current.next();
-      } else if (e.key === 'PageUp') {
-        e.preventDefault();
-        snapRef.current.previous();
-      }
-    };
-
     // Measure at most once a frame, so scrolling never waits on layout reads.
     let frame = 0;
     const handleScroll = () => {
@@ -175,13 +105,11 @@ export function useSectionScroll({
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [disabled, sections, updateActiveSection]);
+  }, [updateActiveSection]);
 
   const scrollToIndex = useCallback(
     (index: number) => {

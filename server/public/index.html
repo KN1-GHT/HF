@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Orders — Himalayan Fragrance</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="staff.css" />
+    <script type="module" src="staff.js"></script>
+  </head>
+  <body>
+    <form id="login" class="login" hidden>
+      <h1>Himalayan Fragrance</h1>
+      <p>Sign in to see orders.</p>
+      <label>Email <input name="email" type="email" autocomplete="username" required /></label>
+      <label>
+        Password
+        <input name="password" type="password" autocomplete="current-password" required />
+      </label>
+      <p class="error" role="alert"></p>
+      <button type="submit">Sign in</button>
+    </form>
+
+    <div id="dashboard" hidden>
+      <header>
+        <h1>Himalayan Fragrance</h1>
+        <span id="account"></span>
+        <button id="logout" type="button" class="quiet">Sign out</button>
+      </header>
+      <main>
+        <p id="notice" class="error" role="alert"></p>
+        <section aria-labelledby="orders-heading">
+          <div class="bar">
+            <h2 id="orders-heading">Orders</h2>
+            <label>
+              Show
+              <select id="status-filter">
+                <option value="">All</option>
+              </select>
+            </label>
+            <button id="refresh" type="button" class="quiet">Refresh</button>
+          </div>
+          <p id="no-orders" hidden>No orders here yet.</p>
+          <ul id="orders"></ul>
+          <button id="more" type="button" class="quiet" hidden>Show older orders</button>
+        </section>
+        <section id="subscribers" aria-labelledby="subscribers-heading" hidden>
+          <div class="bar">
+            <h2 id="subscribers-heading">Newsletter</h2>
+            <button id="copy" type="button" class="quiet">Copy all emails</button>
+          </div>
+          <p id="subscriber-count"></p>
+          <ul id="subscriber-list"></ul>
+        </section>
+      </main>
+    </div>
+
+    <template id="order-template">
+      <li class="order">
+        <div class="order-head">
+          <strong data-field="reference"></strong>
+          <time data-field="createdAt"></time>
+          <select aria-label="Order status"></select>
+        </div>
+        <div class="order-body">
+          <address>
+            <span data-field="customerName"></span>
+            <a data-field="phone"></a>
+            <a data-field="email"></a>
+            <span data-field="address"></span>
+          </address>
+          <div>
+            <ul data-field="items"></ul>
+            <p data-field="extras"></p>
+            <p class="total" data-field="total"></p>
+          </div>
+        </div>
+      </li>
+    </template>
+  </body>
+</html>

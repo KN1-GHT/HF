@@ -106,7 +106,7 @@ const SOCIAL_ICONS: { name: string; art: ReactNode }[] = [
 
 interface FooterProps {
   onAction: (action: FooterAction) => void;
-  onSubscribe: (email: string) => void;
+  onSubscribe: (email: string) => Promise<void>;
 }
 
 export function Footer({ onAction, onSubscribe }: FooterProps) {

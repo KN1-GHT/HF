@@ -76,6 +76,8 @@ function perfumePages(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   base: BASE,
+  // In development, the API runs from server/ on its own port.
+  server: { proxy: { '/api': 'http://localhost:3000' } },
   plugins: [react(), tailwindcss(), perfumePages()],
   build: {
     rolldownOptions: {

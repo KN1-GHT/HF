@@ -2,9 +2,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { FULL_CATALOG, formatNpr } from '../data/fragrances';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useEscape } from '../hooks/useEscape';
 import type { Fragrance } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
+
+const SUGGESTIONS = ['Oud', 'Vanilla', 'Bergamot', 'Rose'];
 
 interface SearchModalProps {
   open: boolean;
@@ -20,8 +23,12 @@ export function SearchModal({ open, onClose, onSelectFragrance }: SearchModalPro
   const inputRef = useRef<HTMLInputElement>(null);
   useEscape(open, onClose);
 
+  // Search once typing pauses; clearing the box takes effect at once.
+  const settledQuery = useDebouncedValue(query);
+  const searched = query.trim() ? settledQuery.trim() : '';
+
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = searched.toLowerCase();
     if (!q) return FULL_CATALOG.slice(0, 5);
     return FULL_CATALOG.filter(
       (item) =>
@@ -29,7 +36,7 @@ export function SearchModal({ open, onClose, onSelectFragrance }: SearchModalPro
         item.family.toLowerCase().includes(q) ||
         item.notes.some((n) => n.name.toLowerCase().includes(q)),
     );
-  }, [query]);
+  }, [searched]);
 
   const handleClear = () => {
     const words = query.trim().split(/\s+/).filter(Boolean);
@@ -146,9 +153,30 @@ export function SearchModal({ open, onClose, onSelectFragrance }: SearchModalPro
               className="max-h-[min(400px,60svh)] overflow-y-auto p-3"
             >
               {results.length === 0 ? (
-                <p className="py-8 text-center text-[13px] font-medium break-words text-muted">
-                  No fragrances found matching “{query}”.
-                </p>
+                <div className="px-3 py-8 text-center">
+                  <p role="status" className="font-display text-2xl break-words text-ink">
+                    Nothing found for “{searched}”
+                  </p>
+                  <p className="mt-2 text-[13px] font-medium text-muted">
+                    Check the spelling, or try one of these.
+                  </p>
+                  <ul className="mt-4 flex flex-wrap justify-center gap-2">
+                    {SUGGESTIONS.map((term) => (
+                      <li key={term}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuery(term);
+                            inputRef.current?.focus();
+                          }}
+                          className="h-9 rounded-full border border-line px-4 text-[13px] font-semibold text-ink transition-colors hover:bg-white/10"
+                        >
+                          {term}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : (
                 <ul className="divide-y divide-line">
                   {results.map((item) => (

@@ -1,40 +1,42 @@
-# React + TypeScript + Vite
+# Himalayan Fragrance
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An online perfume shop for Nepal, selling full bottles and travel decants.
+[See it live](https://kn1-ght.github.io/HF/).
 
-Currently, two official plugins are available:
+| Part | Built with | Hosted on |
+| --- | --- | --- |
+| Website, in `src/` | React 19, TypeScript, Tailwind CSS 4, Framer Motion, Vite | GitHub Pages |
+| API and staff page, in [`server/`](server/README.md) | Node 24, Express 5, Postgres, Redis (optional) | Render |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it
 
-## React Compiler
+Needs Node 24.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+npm install
+npm run dev                             # website, http://localhost:5173/HF/
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+cd server
+npm install
+npm run dev                             # API, http://localhost:3000
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+In development the website passes `/api` requests on to the API. The API needs no
+database of its own: it starts an embedded one.
 
-## GitHub Pages
+## Scripts
 
-The site deploys to [GitHub Pages](https://kn1-ght.github.io/HF/) whenever changes are pushed to `main`. The deployment workflow is defined in `.github/workflows/deploy.yml`.
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Type-checks and builds the website into `dist/` |
+| `npm run lint` | Lints the website and the API |
+| `npm run catalogue` | Copies perfumes and prices to the API. Run it after changing either |
 
-## External services and images
+## Deployment
 
-The APIs the site calls, and what it shows when an API or an image is missing, are described in [docs/API.md](docs/API.md).
+Pushing to `main` publishes the website. The build reads the API's address from
+the `VITE_API_URL` Actions variable; without it, checkout and the newsletter say
+they are not available yet. [Deploying the API](server/README.md#deploy) comes first.
+
+The outside services the site uses, and what happens when one is missing, are
+described in [docs/API.md](docs/API.md).

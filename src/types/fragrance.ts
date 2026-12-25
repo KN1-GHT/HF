@@ -60,11 +60,12 @@ export interface CartItem {
   /** Same perfume in another size or atomizer is a separate line. */
   key: string;
   fragrance: Fragrance;
+  sizeId: string;
   sizeLabel: string;
   /** Price of one, for the chosen size. */
   priceNpr: number;
   /** Set for decants. */
-  atomizer?: { label: string; color: string };
+  atomizer?: { id: string; label: string; color: string };
   quantity: number;
 }
 

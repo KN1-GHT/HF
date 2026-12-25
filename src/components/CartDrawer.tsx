@@ -1,10 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { errorMessage, placeOrder, wakeServer, type OrderDetails } from '../data/api';
 import { SPRING_HIGHLIGHTS, formatNpr } from '../data/fragrances';
 import { useEscape } from '../hooks/useEscape';
 import type { CartItem } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
+import { CHECKOUT_FORM_ID, CheckoutForm } from './CheckoutForm';
 import { CardStack } from './fx/CardStack';
 import { Checkbox } from './fx/Checkbox';
 import { burstConfetti } from './fx/confetti';
@@ -18,12 +20,47 @@ interface CartDrawerProps {
   onClose: () => void;
   onUpdateQty: (id: string, delta: number) => void;
   onRemove: (id: string) => void;
-  onCheckout: () => void;
+  /** Called once the server has saved the order. */
+  onOrderPlaced: () => void;
   onBrowse: () => void;
 }
 
 const FREE_DELIVERY_THRESHOLD = 15000;
-const CONFIRMATION_MS = 1900;
+
+const EMPTY_DETAILS: OrderDetails = {
+  name: '',
+  phone: '',
+  email: '',
+  city: '',
+  address: '',
+  note: '',
+};
+
+const PRIMARY_BUTTON =
+  'flex h-12 w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover disabled:hover:bg-action';
+
+function OrderReceived({ reference, onClose }: { reference: string; onClose: () => void }) {
+  return (
+    <div className="flex min-h-full flex-col items-center justify-center text-center text-ink">
+      <SuccessCheck className="h-14 w-14 text-success" />
+      <h3
+        ref={(heading) => heading?.focus()}
+        tabIndex={-1}
+        className="mt-5 font-display text-3xl outline-none"
+      >
+        Order received
+      </h3>
+      <p className="mt-3 text-[13px] font-medium text-muted">Your order number</p>
+      <p className="mt-1 text-xl font-bold tracking-wider select-all">{reference}</p>
+      <p className="mt-4 max-w-xs text-[13px] leading-relaxed font-medium text-muted">
+        Please keep this number. We will call you to confirm delivery and payment.
+      </p>
+      <button type="button" onClick={onClose} className={`mt-7 max-w-60 ${PRIMARY_BUTTON}`}>
+        Continue shopping
+      </button>
+    </div>
+  );
+}
 
 export function CartDrawer({
   open,
@@ -31,15 +68,33 @@ export function CartDrawer({
   onClose,
   onUpdateQty,
   onRemove,
-  onCheckout,
+  onOrderPlaced,
   onBrowse,
 }: CartDrawerProps) {
   const [giftWrap, setGiftWrap] = useState(true);
-  const [confirming, setConfirming] = useState(false);
-  const timerRef = useRef<number | undefined>(undefined);
+  const [enteringDetails, setEnteringDetails] = useState(false);
+  const [details, setDetails] = useState(EMPTY_DETAILS);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reference, setReference] = useState<string | null>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  useEscape(open && !sending, onClose);
 
-  useEffect(() => () => window.clearTimeout(timerRef.current), []);
-  useEscape(open && !confirming, onClose);
+  // Always open on the bag itself, not on where the last visit ended.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setEnteringDetails(false);
+      setError(null);
+      setReference(null);
+    }
+  }
+
+  const hasItems = items.length > 0;
+  useEffect(() => {
+    if (open && hasItems) wakeServer();
+  }, [open, hasItems]);
 
   const subtotal = items.reduce(
     (sum, item) => sum + item.priceNpr * item.quantity,
@@ -48,13 +103,21 @@ export function CartDrawer({
   const deliveryProgress = Math.min(1, subtotal / FREE_DELIVERY_THRESHOLD);
   const remainingForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
 
-  const handleCheckout = (button: HTMLButtonElement) => {
-    setConfirming(true);
-    burstConfetti(button);
-    timerRef.current = window.setTimeout(() => {
-      setConfirming(false);
-      onCheckout();
-    }, CONFIRMATION_MS);
+  const handleSubmit = async () => {
+    if (sending) return;
+    setSending(true);
+    setError(null);
+    try {
+      const placed = await placeOrder({ items, details, giftWrap });
+      if (submitRef.current) burstConfetti(submitRef.current);
+      setReference(placed.reference);
+      setDetails(EMPTY_DETAILS);
+      onOrderPlaced();
+    } catch (reason) {
+      setError(errorMessage(reason));
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -66,7 +129,7 @@ export function CartDrawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={confirming ? undefined : onClose}
+            onClick={sending ? undefined : onClose}
             className="fixed inset-0 z-50 bg-navy-deep/70"
           />
 
@@ -90,7 +153,7 @@ export function CartDrawer({
                 type="button"
                 autoFocus
                 onClick={onClose}
-                disabled={confirming}
+                disabled={sending}
                 aria-label="Close bag"
                 className="grid h-9 w-9 place-items-center rounded-full text-ink transition-colors hover:bg-white/10"
               >
@@ -99,7 +162,16 @@ export function CartDrawer({
             </div>
 
             <div data-lenis-prevent className="flex-1 overflow-y-auto px-6 py-5">
-              {items.length === 0 ? (
+              {reference ? (
+                <OrderReceived reference={reference} onClose={onClose} />
+              ) : hasItems && enteringDetails ? (
+                <CheckoutForm
+                  details={details}
+                  onChange={setDetails}
+                  onSubmit={handleSubmit}
+                  disabled={sending}
+                />
+              ) : !hasItems ? (
                 <div className="flex min-h-full flex-col items-center justify-center text-center">
                   <CardStack
                     images={SPRING_HIGHLIGHTS.slice(0, 3).map((item) => item.image)}
@@ -162,7 +234,6 @@ export function CartDrawer({
                           <button
                             type="button"
                             onClick={() => onRemove(key)}
-                            disabled={confirming}
                             aria-label={`Remove ${fragrance.name}`}
                             className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-navy/10 hover:text-danger"
                           >
@@ -175,7 +246,6 @@ export function CartDrawer({
                             <button
                               type="button"
                               onClick={() => onUpdateQty(key, -1)}
-                              disabled={confirming}
                               aria-label={`One fewer ${fragrance.name}`}
                               className="grid h-7 w-7 place-items-center text-ink hover:bg-navy/10"
                             >
@@ -187,7 +257,6 @@ export function CartDrawer({
                             <button
                               type="button"
                               onClick={() => onUpdateQty(key, 1)}
-                              disabled={confirming}
                               aria-label={`One more ${fragrance.name}`}
                               className="grid h-7 w-7 place-items-center text-ink hover:bg-navy/10"
                             >
@@ -206,7 +275,7 @@ export function CartDrawer({
               )}
             </div>
 
-            {items.length > 0 && (
+            {hasItems && (
               <div className="border-t border-line bg-navy-deep px-6 py-5">
                 <p className="text-xs font-medium text-muted">
                   {remainingForFreeDelivery === 0 ? (
@@ -232,7 +301,7 @@ export function CartDrawer({
                   />
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-4" inert={sending}>
                   <Checkbox
                     checked={giftWrap}
                     onChange={setGiftWrap}
@@ -247,23 +316,41 @@ export function CartDrawer({
                     className="text-base font-bold text-ink"
                   />
                 </div>
-                <button
-                  type="button"
-                  disabled={confirming}
-                  onClick={(e) => handleCheckout(e.currentTarget)}
-                  className="mt-4 flex h-12 w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover disabled:hover:bg-action"
-                >
-                  <TextSwap swapKey={confirming ? 'done' : 'idle'}>
-                    {confirming ? (
-                      <>
-                        <SuccessCheck />
-                        Request received
-                      </>
-                    ) : (
-                      'Proceed to checkout'
-                    )}
-                  </TextSwap>
-                </button>
+                <p role="alert" className="mt-3 text-[13px] font-medium text-danger empty:hidden">
+                  {error}
+                </p>
+                {enteringDetails ? (
+                  <div className="mt-4 flex gap-3">
+                    <button
+                      type="button"
+                      disabled={sending}
+                      onClick={() => setEnteringDetails(false)}
+                      aria-label="Back to your bag"
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-md border border-line text-ink transition-colors hover:bg-white/10"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      ref={submitRef}
+                      type="submit"
+                      form={CHECKOUT_FORM_ID}
+                      disabled={sending}
+                      className={PRIMARY_BUTTON}
+                    >
+                      <TextSwap swapKey={sending ? 'sending' : 'idle'}>
+                        {sending ? 'Sending your order…' : 'Place order'}
+                      </TextSwap>
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setEnteringDetails(true)}
+                    className={`mt-4 ${PRIMARY_BUTTON}`}
+                  >
+                    Proceed to checkout
+                  </button>
+                )}
               </div>
             )}
           </motion.aside>

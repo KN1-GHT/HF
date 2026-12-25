@@ -1,0 +1,78 @@
+# Himalayan Fragrance API
+
+Takes orders and newsletter sign-ups from the website, and gives staff a page to
+work through them. Express 5, TypeScript and Postgres, with optional Redis.
+
+## Run it
+
+Needs Node 24. Without a `DATABASE_URL` it uses an embedded Postgres stored in
+`.data/`, so there is nothing else to install.
+
+```sh
+npm install
+npm run staff:create   # stop the server first when using the embedded database
+npm run dev            # http://localhost:3000, staff page at /staff/
+npm test
+```
+
+Settings are listed in [.env.example](.env.example). Copy it to `.env` to change them.
+
+## Endpoints
+
+| Endpoint | Who | What |
+| --- | --- | --- |
+| `GET /api/health` | anyone | Checks the server and its database |
+| `POST /api/orders` | the website | Places an order |
+| `POST /api/newsletter` | the website | Subscribes an address |
+| `POST /api/staff/login`, `/logout` | staff | Starts and ends a session |
+| `GET /api/staff/me` | staff | The signed-in account and its permissions |
+| `GET /api/staff/orders?status=&before=` | admin, fulfilment | Orders, newest first, 25 at a time |
+| `PATCH /api/staff/orders/:id` | admin, fulfilment | Changes an order's status |
+| `GET /api/staff/subscribers` | admin | Newsletter addresses |
+
+Errors look like `{ "error": { "message": "…" } }`.
+
+## Decisions worth knowing
+
+- **The server sets the prices.** The browser sends perfume, size and quantity,
+  plus the total it displayed. If that total differs from ours the order is
+  refused, so nobody is charged a price they did not see. Prices come from
+  `src/catalogue.json`, generated from the website's data by `npm run catalogue`
+  in the project root. Deployment stops if the two have drifted apart.
+- **Retrying is safe.** Each order carries an idempotency key with a unique
+  constraint, so sending it twice returns the first order.
+- **Order lines keep their own names and prices**, so later catalogue changes do
+  not rewrite past orders.
+- **Sessions live in the database, not in tokens**, so signing out takes effect
+  at once. Only a hash of each session token is stored.
+- **Staff cookies are `HttpOnly`, `Secure`, `SameSite=Strict`** and prefixed
+  `__Host-`. This is why the staff page is served from here rather than from the
+  website: browsers block cookies between different sites.
+- **Redis holds rate limit counts only.** One server can count in memory; several
+  need to share. If Redis fails, requests are let through.
+
+## Deploy
+
+[`render.yaml`](../render.yaml) describes the service for Render.
+
+1. Create a Postgres database. Render's free one is deleted after 30 days, so use
+   a host that keeps free databases, such as Neon, or a paid plan.
+2. In Render, create a Blueprint from this repository and paste the database's
+   connection string as `DATABASE_URL`. Tables are created on first start.
+3. Put `DATABASE_URL` in `server/.env` on your computer and run
+   `npm run staff:create` to make the first admin. For a Render database, use the
+   internal URL in step 2 and the external one here, with `?sslmode=require` added
+   to the end: connections from outside Render must be encrypted.
+4. In the GitHub repository, add an Actions variable `VITE_API_URL` with the
+   service's address, then run the Pages deployment.
+
+A free Render service sleeps after 15 minutes without visitors and takes about a
+minute to wake. The website wakes it when a customer opens their bag.
+
+### Client addresses
+
+Rate limits are per IP address, which behind a proxy comes from a header that
+`TRUST_PROXY_HOPS` tells Express how far to trust. After deploying, open
+`/api/health` and find that request in the logs. If its `ip` is not your own
+public address, raise the number by one and check again. Never set it higher than
+needed, or callers can invent an address and avoid the limits.

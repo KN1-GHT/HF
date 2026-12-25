@@ -272,6 +272,11 @@
   scrollbar-width: none;
 }
 
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
 /* Hero: the stops follow an ease curve so the vignette has no visible edge. */
 .hero-backdrop {
   background:
@@ -523,4 +528,11 @@
   .skeleton {
     transition: none;
   }
+}
+
+/* Pages cross-fade when you move between them. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: ease;
 }

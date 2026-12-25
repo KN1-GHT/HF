@@ -97,16 +97,49 @@ async function requestProfile(fragrance: Fragrance): Promise<ScentoProfile | nul
 
 const cache = new Map<string, Promise<ScentoProfile | null>>();
 
+const STORAGE_PREFIX = 'hf:scento:v1:';
+const STORAGE_MS = 24 * 60 * 60 * 1000;
+
+/** The answer saved on this device in the last day, or undefined if there is none. */
+function readSaved(id: string): ScentoProfile | null | undefined {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_PREFIX + id) ?? 'null') as {
+      at: number;
+      profile: ScentoProfile | null;
+    } | null;
+    return saved && Date.now() - saved.at < STORAGE_MS ? saved.profile : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function save(id: string, profile: ScentoProfile | null) {
+  try {
+    localStorage.setItem(STORAGE_PREFIX + id, JSON.stringify({ at: Date.now(), profile }));
+  } catch {
+    // Storage can be full or blocked. The page works without it.
+  }
+}
+
 /** Resolves to null when Scento lacks this perfume or its tiers, or cannot be reached. */
 export function loadScentoProfile(fragrance: Fragrance): Promise<ScentoProfile | null> {
   const cached = cache.get(fragrance.id);
   if (cached) return cached;
 
-  const request = requestProfile(fragrance).catch(() => {
-    // Forget failures so reopening the card tries again.
-    cache.delete(fragrance.id);
-    return null;
-  });
+  const saved = readSaved(fragrance.id);
+  const request =
+    saved !== undefined
+      ? Promise.resolve(saved)
+      : requestProfile(fragrance)
+          .then((profile) => {
+            save(fragrance.id, profile);
+            return profile;
+          })
+          .catch(() => {
+            // Forget failures so reopening the card tries again.
+            cache.delete(fragrance.id);
+            return null;
+          });
   cache.set(fragrance.id, request);
   return request;
 }

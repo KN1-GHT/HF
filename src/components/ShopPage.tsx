@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   ALL_BRANDS,
   ALL_NOTES,
@@ -27,13 +28,17 @@ import {
   matchesFilters,
   sortFragrances,
   type ShopFilters,
+  type ShopPaging,
   type SortId,
   type WearId,
 } from '../data/catalogDetails';
 import { FULL_CATALOG, formatNpr } from '../data/fragrances';
+import { toScentNote } from '../data/scento';
 import { useEscape } from '../hooks/useEscape';
 import type { Fragrance } from '../types/fragrance';
+import { FilterSearch, type FilterOption } from './FilterSearch';
 import { ProductCard } from './ProductCard';
+import { NotePicture } from './ScentNoteBadge';
 import { WEAR_ICONS } from './wearIcons';
 
 const WEAR_OPTIONS = [...SEASONS, ...TIMES];
@@ -193,102 +198,51 @@ function PriceRange({
   );
 }
 
-/** Text box with suggestions and an Add button; added values show as chips. */
-function TagSearch({
-  label,
-  placeholder,
-  options,
-  values,
-  onChange,
-  allowFreeText,
+/** Each name with the ids of the perfumes that choosing it alone would show. */
+const indexBy = (key: 'brands' | 'notes', names: string[]) =>
+  names.map((name) => ({
+    name,
+    perfumeIds: new Set(
+      FULL_CATALOG.filter((f) => matchesFilters(f, { ...EMPTY_FILTERS, [key]: [name] }, [])).map(
+        (f) => f.id,
+      ),
+    ),
+  }));
+
+const BRAND_INDEX = indexBy('brands', ALL_BRANDS);
+/** The notes found in most perfumes come first. */
+const NOTE_INDEX = indexBy('notes', ALL_NOTES).sort(
+  (a, b) => b.perfumeIds.size - a.perfumeIds.size,
+);
+
+const countWithin = (index: typeof BRAND_INDEX, perfumes: Fragrance[]): FilterOption[] =>
+  index.map(({ name, perfumeIds }) => ({
+    name,
+    count: perfumes.filter((f) => perfumeIds.has(f.id)).length,
+  }));
+
+function FilterPanel({
+  filters,
+  setFilters,
+  wishlist,
 }: {
-  label: string;
-  placeholder: string;
-  options: string[];
-  values: string[];
-  onChange: (next: string[]) => void;
-  allowFreeText: boolean;
+  filters: ShopFilters;
+  setFilters: SetFilters;
+  wishlist: string[];
 }) {
-  const [text, setText] = useState('');
-  const [hint, setHint] = useState('');
-  const listId = useId();
-
-  const add = () => {
-    const wanted = text.trim().toLowerCase();
-    if (!wanted) return;
-    const match =
-      options.find((o) => o.toLowerCase() === wanted) ??
-      options.find((o) => o.toLowerCase().includes(wanted)) ??
-      (allowFreeText ? text.trim() : undefined);
-    if (!match) {
-      setHint(`Nothing in the collection matches “${text.trim()}”.`);
-      return;
-    }
-    if (!values.some((v) => v.toLowerCase() === match.toLowerCase())) {
-      onChange([...values, match]);
-    }
-    setText('');
-    setHint('');
-  };
-
-  return (
-    <div>
-      <form
-        className="flex items-end gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          add();
-        }}
-      >
-        <input
-          type="text"
-          list={listId}
-          value={text}
-          aria-label={label}
-          placeholder={placeholder}
-          onChange={(e) => {
-            setText(e.target.value);
-            setHint('');
-          }}
-          className="h-10 min-w-0 flex-1 border-b border-line bg-transparent px-1 text-[14px] text-ink outline-none placeholder:text-faint focus:border-ink"
-        />
-        <datalist id={listId}>
-          {options.map((o) => (
-            <option key={o} value={o} />
-          ))}
-        </datalist>
-        <button
-          type="submit"
-          className="h-10 rounded-md bg-night px-4 text-[11px] font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-[#25415F]"
-        >
-          Add
-        </button>
-      </form>
-      {hint && <p className="mt-2 text-xs text-danger" role="status">{hint}</p>}
-      {values.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-1.5">
-          {values.map((v) => (
-            <li key={v}>
-              <button
-                type="button"
-                onClick={() => onChange(values.filter((x) => x !== v))}
-                aria-label={`Remove ${v}`}
-                className="inline-flex h-7 items-center gap-1 rounded-full bg-[#F3E9D8] pr-2 pl-3 text-xs font-semibold text-ink transition-colors hover:bg-sand-light"
-              >
-                {v}
-                <X className="h-3 w-3" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-function FilterPanel({ filters, setFilters }: { filters: ShopFilters; setFilters: SetFilters }) {
   const set = <K extends keyof ShopFilters>(key: K, value: ShopFilters[K]) =>
     setFilters((prev) => ({ ...prev, [key]: value }));
+
+  const brandOptions = useMemo(() => {
+    // Another brand widens the results, so ignore the brands already chosen.
+    const others = { ...filters, brands: [] };
+    return countWithin(BRAND_INDEX, FULL_CATALOG.filter((f) => matchesFilters(f, others, wishlist)));
+  }, [filters, wishlist]);
+  const noteOptions = useMemo(
+    // Another note narrows them: a perfume must have every note chosen.
+    () => countWithin(NOTE_INDEX, FULL_CATALOG.filter((f) => matchesFilters(f, filters, wishlist))),
+    [filters, wishlist],
+  );
 
   return (
     <div>
@@ -333,25 +287,22 @@ function FilterPanel({ filters, setFilters }: { filters: ShopFilters; setFilters
         </div>
       </FilterGroup>
 
-      <FilterGroup title="Search brand">
-        <TagSearch
-          label="Brand"
-          placeholder="Type to search…"
-          options={ALL_BRANDS}
+      <FilterGroup title="Brand">
+        <FilterSearch
+          noun="brands"
+          options={brandOptions}
           values={filters.brands}
           onChange={(next) => set('brands', next)}
-          allowFreeText={false}
         />
       </FilterGroup>
 
-      <FilterGroup title="Search notes">
-        <TagSearch
-          label="Note"
-          placeholder="e.g. Vanilla, Oud…"
-          options={ALL_NOTES}
+      <FilterGroup title="Notes">
+        <FilterSearch
+          noun="notes"
+          options={noteOptions}
           values={filters.notes}
           onChange={(next) => set('notes', next)}
-          allowFreeText
+          renderIcon={(name) => <NotePicture note={toScentNote(name)} />}
         />
       </FilterGroup>
 
@@ -435,6 +386,9 @@ function ActiveChips({ filters, setFilters }: { filters: ShopFilters; setFilters
 interface ShopPageProps {
   filters: ShopFilters;
   setFilters: SetFilters;
+  /** Null until the visitor asks for more than the first page. */
+  paging: ShopPaging | null;
+  onPage: (paging: ShopPaging) => void;
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
   onAddToBag: (fragrance: Fragrance) => void;
@@ -444,9 +398,28 @@ interface ShopPageProps {
   onDrawerChange: (open: boolean) => void;
 }
 
+const PAGE_SIZE = 12;
+
+/** The filters, except that a typed search waits for a pause in typing. */
+function useSettledFilters(filters: ShopFilters) {
+  const [settled, setSettled] = useState(filters);
+  const typing = filters.query !== settled.query && filters.query !== '';
+  if (!typing && filters !== settled) setSettled(filters);
+
+  useEffect(() => {
+    if (!typing) return;
+    const timer = window.setTimeout(() => setSettled(filters), 200);
+    return () => window.clearTimeout(timer);
+  }, [filters, typing]);
+
+  return settled;
+}
+
 export function ShopPage({
   filters,
   setFilters,
+  paging,
+  onPage,
   wishlist,
   onToggleWishlist,
   onAddToBag,
@@ -472,7 +445,7 @@ export function ShopPage({
   }, []);
 
   // The controls update at once; the grid follows when the browser has time.
-  const shownFilters = useDeferredValue(filters);
+  const shownFilters = useDeferredValue(useSettledFilters(filters));
   const results = useMemo(
     () =>
       sortFragrances(
@@ -482,6 +455,18 @@ export function ShopPage({
     [shownFilters, wishlist],
   );
   const activeCount = countActive(filters);
+
+  // Any change to the filters starts again from the first page.
+  const shownCount = paging?.filters === shownFilters ? paging.count : PAGE_SIZE;
+  const visible = results.slice(0, shownCount);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const showMore = () => {
+    flushSync(() => onPage({ filters: shownFilters, count: shownCount + PAGE_SIZE }));
+    // Keyboard users carry on from the first new perfume.
+    gridRef.current?.children[shownCount]
+      ?.querySelector<HTMLElement>('a')
+      ?.focus({ preventScroll: true });
+  };
 
   return (
     <div className="on-light bg-ivory text-ink">
@@ -554,7 +539,7 @@ export function ShopPage({
                   </button>
                 )}
               </div>
-              <FilterPanel filters={filters} setFilters={setFilters} />
+              <FilterPanel filters={filters} setFilters={setFilters} wishlist={wishlist} />
             </div>
           </aside>
 
@@ -605,16 +590,16 @@ export function ShopPage({
             <ActiveChips filters={filters} setFilters={setFilters} />
 
             {results.length > 0 ? (
-              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div ref={gridRef} className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 <AnimatePresence mode="popLayout" initial={false}>
-                  {results.map((fragrance, idx) => (
+                  {visible.map((fragrance, idx) => (
                     <motion.div
                       key={fragrance.id}
                       layout="position"
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.98 }}
-                      transition={{ duration: 0.35, delay: Math.min(idx, 8) * 0.03, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.35, delay: Math.min(idx % PAGE_SIZE, 8) * 0.03, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <ProductCard
                         fragrance={fragrance}
@@ -645,6 +630,21 @@ export function ShopPage({
                   className="mt-6 h-11 rounded-md bg-night px-7 text-[12px] font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-[#25415F]"
                 >
                   Show all perfumes
+                </button>
+              </div>
+            )}
+
+            {results.length > visible.length && (
+              <div className="mt-10 flex flex-col items-center gap-4">
+                <p className="text-[13px] text-muted">
+                  Showing {visible.length} of {results.length}
+                </p>
+                <button
+                  type="button"
+                  onClick={showMore}
+                  className="h-11 rounded-md bg-night px-7 text-[12px] font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-[#25415F]"
+                >
+                  Show more
                 </button>
               </div>
             )}
@@ -687,7 +687,7 @@ export function ShopPage({
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto px-5" data-lenis-prevent>
-                <FilterPanel filters={filters} setFilters={setFilters} />
+                <FilterPanel filters={filters} setFilters={setFilters} wishlist={wishlist} />
               </div>
               <div className="flex gap-3 border-t border-line px-5 py-4">
                 <button

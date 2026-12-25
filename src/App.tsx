@@ -12,14 +12,17 @@ import { HeroSection } from './components/HeroSection';
 import { LoadBoundary } from './components/LoadBoundary';
 import { MembersSection } from './components/MembersSection';
 import { Navbar } from './components/Navbar';
+import { ProductSkeleton, ShopSkeleton } from './components/PageSkeletons';
 import { ScrollProgress } from './components/ScrollProgress';
 import { Toast, type ToastMessage } from './components/Toast';
 import { TrustBar } from './components/TrustBar';
+import { subscribe } from './data/api';
 import {
   EMPTY_FILTERS,
   fullBottleOf,
   type BagChoice,
   type ShopFilters,
+  type ShopPaging,
 } from './data/catalogDetails';
 import { FULL_CATALOG } from './data/fragrances';
 import { useRoute } from './hooks/useRoute';
@@ -140,6 +143,8 @@ export function App() {
   const onShop = route.name === 'shop';
   const onHome = openFragrance === null && !onShop;
   const [shopFilters, setShopFilters] = useState<ShopFilters>(EMPTY_FILTERS);
+  // Kept here so Back from a perfume returns to a list of the same length.
+  const [shopPaging, setShopPaging] = useState<ShopPaging | null>(null);
   const pendingSectionRef = useRef<string | null>(null);
   const [activeTab, setActiveTab] = useState<EssentialCategory>('best-sellers');
   const [activeFamilyFilter, setActiveFamilyFilter] =
@@ -183,6 +188,7 @@ export function App() {
 
   const { activeIndex, scrollToId } = useSectionScroll({
     sections: onHome ? PAGE_SECTIONS : NO_SECTIONS,
+    pageKey: route.name === 'perfume' ? `perfume/${route.id}` : route.name,
     headerOffset: 84,
     disabled: hasOverlayOpen,
   });
@@ -246,9 +252,10 @@ export function App() {
         {
           key,
           fragrance,
+          sizeId: size.id,
           sizeLabel: size.kind === 'decant' ? `${size.label} decant` : size.label,
           priceNpr: size.priceNpr,
-          atomizer: atomizer && { label: atomizer.label, color: atomizer.color },
+          atomizer: atomizer && { id: atomizer.id, label: atomizer.label, color: atomizer.color },
           quantity,
         },
       ];
@@ -284,12 +291,6 @@ export function App() {
     setCart((prev) => prev.filter((entry) => entry.key !== key));
   };
 
-  const handleCheckout = () => {
-    setCartOpen(false);
-    setCart([]);
-    showToast('Order request received. Thank you for choosing Himalayan Fragrance.');
-  };
-
   const handleExploreFamily = (family: FragranceFamilyId) => {
     setActiveFamilyFilter(family);
     setActiveBrandFilter(null);
@@ -321,7 +322,8 @@ export function App() {
     goToSection('curated-essentials');
   };
 
-  const handleSubscribe = (email: string) => {
+  const handleSubscribe = async (email: string) => {
+    await subscribe(email);
     showToast(`Welcome to our weekly news, ${email}.`);
   };
 
@@ -405,7 +407,7 @@ export function App() {
                 </div>
               }
             >
-              <Suspense fallback={<div className="min-h-screen bg-ivory" aria-busy="true" />}>
+              <Suspense fallback={<ProductSkeleton />}>
                 <ProductPage
                   key={openFragrance.id}
                   fragrance={openFragrance}
@@ -435,10 +437,12 @@ export function App() {
                 </div>
               }
             >
-              <Suspense fallback={<div className="min-h-screen bg-ivory" aria-busy="true" />}>
+              <Suspense fallback={<ShopSkeleton />}>
                 <ShopPage
                   filters={shopFilters}
                   setFilters={setShopFilters}
+                  paging={shopPaging}
+                  onPage={setShopPaging}
                   wishlist={wishlist}
                   onToggleWishlist={handleToggleWishlist}
                   onAddToBag={handleAddToBag}
@@ -499,7 +503,7 @@ export function App() {
                 onClose={() => setCartOpen(false)}
                 onUpdateQty={handleUpdateQty}
                 onRemove={handleRemoveFromCart}
-                onCheckout={handleCheckout}
+                onOrderPlaced={() => setCart([])}
                 onBrowse={() => {
                   // Scrolling is paused while the bag is open, so close it first.
                   flushSync(() => setCartOpen(false));
