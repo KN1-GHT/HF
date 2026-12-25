@@ -1,6 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
+import { sizesOf } from '../data/catalogDetails';
 import { formatNpr } from '../data/fragrances';
+import { leftOf, useLowStock } from '../hooks/useStock';
 import type { Fragrance } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
 import { LikeButton } from './fx/LikeButton';
@@ -14,7 +16,8 @@ interface ProductCardProps {
   fragrance: Fragrance;
   isWishlisted: boolean;
   onToggleWishlist: (id: string) => void;
-  onAddToBag: (fragrance: Fragrance) => void;
+  /** False when it could not be added. */
+  onAddToBag: (fragrance: Fragrance) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
 }
 
@@ -33,8 +36,18 @@ export const ProductCard = memo(function ProductCard({
 
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
+  // The button adds a full bottle. Without one, there may still be decants.
+  const stock = useLowStock();
+  const bottleGone = leftOf(stock, fragrance.id, 'bottle') === 0;
+  const soldOut =
+    bottleGone && sizesOf(fragrance).every(({ id }) => leftOf(stock, fragrance.id, id) === 0);
+
   const handleAdd = () => {
-    onAddToBag(fragrance);
+    if (bottleGone) {
+      onOpenProduct(fragrance);
+      return;
+    }
+    if (!onAddToBag(fragrance)) return;
     setJustAdded(true);
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setJustAdded(false), 1600);
@@ -98,10 +111,15 @@ export const ProductCard = memo(function ProductCard({
         <button
           type="button"
           onClick={handleAdd}
-          className="mt-[18px] flex h-[39px] w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover"
+          disabled={soldOut}
+          className="mt-[18px] flex h-[39px] w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover disabled:opacity-50 disabled:hover:bg-action"
         >
-          <TextSwap swapKey={justAdded ? 'added' : 'add'}>
-            {justAdded ? (
+          <TextSwap swapKey={soldOut ? 'sold-out' : bottleGone ? 'sizes' : justAdded ? 'added' : 'add'}>
+            {soldOut ? (
+              'Sold out'
+            ) : bottleGone ? (
+              'See decants'
+            ) : justAdded ? (
               <>
                 Added
                 <SuccessCheck className="h-[18px] w-[18px]" />

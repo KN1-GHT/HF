@@ -65,8 +65,8 @@ export function HeroSection({ onExplore }: HeroSectionProps) {
         <motion.img
           src={`${import.meta.env.BASE_URL}images/figma/hero-bottle.webp`}
           alt="Amber perfume bottle framed by palm leaves and frangipani flowers"
-          width={840}
-          height={1039}
+          width={760}
+          height={940}
           fetchPriority="high"
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}

@@ -391,7 +391,7 @@ interface ShopPageProps {
   onPage: (paging: ShopPaging) => void;
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
-  onAddToBag: (fragrance: Fragrance) => void;
+  onAddToBag: (fragrance: Fragrance) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
   onGoHome: () => void;
   /** Told when the mobile filter drawer opens or closes, to pause page scrolling. */

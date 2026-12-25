@@ -639,6 +639,56 @@ address strong {
   margin: 20px auto 0;
 }
 
+.tier {
+  color: var(--ochre);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Stock */
+
+.stock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px 20px;
+}
+
+.stock h2 {
+  flex: 1 1 220px;
+  font-size: 15px;
+}
+
+.sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sizes label {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sizes input {
+  width: 74px;
+  color: var(--ink);
+  text-align: center;
+}
+
+.sizes .sold-out {
+  color: var(--danger);
+}
+
+.sizes .sold-out input {
+  border-color: var(--danger);
+}
+
 /* Lists of people */
 
 .rows li:not(.message, .skeleton) {
@@ -712,6 +762,10 @@ address strong {
 
 .skeleton-order {
   height: 226px;
+}
+
+.skeleton-stock {
+  height: 88px;
 }
 
 .skeleton-row {
@@ -976,7 +1030,24 @@ address strong {
   }
 }
 
+@media (width < 360px) {
+  .nav a {
+    font-size: 10.5px;
+  }
+}
+
 @media (width < 620px) {
+  .sizes {
+    display: grid;
+    flex: 1 1 100%;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .sizes input {
+    width: 100%;
+    padding-inline: 4px;
+  }
+
   .sales {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;

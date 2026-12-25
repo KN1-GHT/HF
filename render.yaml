@@ -16,8 +16,14 @@ services:
         value: production
       - key: SITE_ORIGIN
         value: https://kn1-ght.github.io
-      # See "Client addresses" in server/README.md before raising this.
+      # Render puts three proxies in front of the service.
+      # See "Client addresses" in server/README.md before changing this.
       - key: TRUST_PROXY_HOPS
-        value: "1"
+        value: "3"
       - key: DATABASE_URL
+        sync: false
+      # Optional, for an email about each new order.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ORDER_ALERT_EMAIL
         sync: false

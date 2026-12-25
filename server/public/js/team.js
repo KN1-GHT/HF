@@ -3,8 +3,8 @@ import { h, message, plural, skeletons } from './dom.js';
 import { openDialog, toast } from './feedback.js';
 
 export const ROLES = {
-  admin: { label: 'Admin', text: 'Orders, sales, newsletter and staff accounts' },
-  fulfilment: { label: 'Fulfilment', text: 'Orders only' },
+  admin: { label: 'Admin', text: 'Orders, stock, sales, newsletter and staff accounts' },
+  fulfilment: { label: 'Fulfilment', text: 'Orders and stock' },
 };
 export const MIN_PASSWORD = 12;
 

@@ -33,6 +33,17 @@ test('returns the first order when the same one is sent again', async (t) => {
   assert.equal(rows[0]?.count, 2);
 });
 
+test('tells the shop about a new order once', async (t) => {
+  const { request, alerts } = await startServer(t);
+  const order = anOrder();
+
+  const { reference } = await readJson(await request('POST', '/api/orders', order));
+  await request('POST', '/api/orders', order);
+  await request('POST', '/api/orders', { ...anOrder(), expectedTotalNpr: 1 });
+
+  assert.deepEqual(alerts, [{ reference, totalNpr: 54350 }]);
+});
+
 test('refuses a total that does not match the catalogue', async (t) => {
   const { request, db } = await startServer(t);
 
@@ -57,6 +68,7 @@ test('refuses orders that make no sense', async (t) => {
     ['bottle with an atomizer', { ...order, items: [{ ...bottle, atomizerId: 'onyx' }] }, 400],
     ['blank name', { ...order, customer: { ...order.customer, name: '   ' } }, 400],
     ['bad phone', { ...order, customer: { ...order.customer, phone: 'call me' } }, 400],
+    ['phone without digits', { ...order, customer: { ...order.customer, phone: '-- -- --' } }, 400],
     ['bad email', { ...order, customer: { ...order.customer, email: 'asha' } }, 400],
   ];
 

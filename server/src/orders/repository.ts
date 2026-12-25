@@ -1,6 +1,22 @@
 import { randomInt } from 'node:crypto';
-import type { Database } from '../db.ts';
-import { ORDER_STATUSES, type OrderLine, type OrderStatus, type PlaceOrder } from './order.ts';
+import type { Database, Queryable } from '../db.ts';
+import { HttpError } from '../errors.ts';
+import {
+  describeRewards,
+  findRewards,
+  NPR_PER_POINT,
+  pointsEarnedBy,
+  redeemPoints,
+  type Rewards,
+} from '../rewards.ts';
+import { recordStock, retakeStock, returnStock, takeStock } from '../stock.ts';
+import {
+  ORDER_STATUSES,
+  type OrderLine,
+  type OrderStatus,
+  type PlaceOrder,
+  type PricedOrder,
+} from './order.ts';
 import { subscriberNumber } from './tracking.ts';
 
 export interface PlacedOrder {
@@ -19,6 +35,9 @@ export interface Order extends PlacedOrder {
   giftWrap: boolean;
   status: OrderStatus;
   createdAt: Date;
+  discountNpr: number;
+  /** The customer's reward tier, for the perks that come with it. */
+  tier: string;
   items: Omit<OrderLine, 'perfumeId'>[];
 }
 
@@ -28,20 +47,41 @@ const REFERENCE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const createReference = () =>
   `HF-${Array.from({ length: 8 }, () => REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)]).join('')}`;
 
+/** Makes transactions about the same thing take turns, until each one ends. */
+const takeTurns = (tx: Queryable, key: string) =>
+  tx.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [key]);
+
 /** Saves the order, or returns the one already saved under the same idempotency key. */
 export async function saveOrder(
   db: Database,
   order: PlaceOrder,
-  lines: OrderLine[],
-  totalNpr: number,
+  { lines, uses, subtotalNpr }: PricedOrder,
 ): Promise<PlacedOrder & { created: boolean }> {
   return db.transaction(async (tx) => {
-    const { customer } = order;
+    const { customer, rewards } = order;
+    const phoneKey = subscriberNumber(customer.phone);
+
+    await takeTurns(tx, `order ${order.idempotencyKey}`);
+    const existing = await tx.query<PlacedOrder>(
+      'select reference, total_npr as "totalNpr" from orders where idempotency_key = $1',
+      [order.idempotencyKey],
+    );
+    if (existing.rows[0]) return { ...existing.rows[0], created: false };
+
+    // The same points cannot be spent by two orders at once.
+    if (rewards) await takeTurns(tx, `rewards ${phoneKey}`);
+    const discountNpr = rewards ? await redeemPoints(tx, rewards, phoneKey, subtotalNpr) : 0;
+    const totalNpr = subtotalNpr - discountNpr;
+    if (totalNpr !== order.expectedTotalNpr) {
+      throw new HttpError(409, 'Our prices have changed. Please refresh the page and check your bag.');
+    }
+    const taken = await takeStock(tx, uses);
+
     const inserted = await tx.query<{ id: number; reference: string }>(
       `insert into orders
-         (reference, idempotency_key, customer_name, phone, email, address, city, note, gift_wrap, total_npr)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-       on conflict (idempotency_key) do nothing
+         (reference, idempotency_key, customer_name, phone, email, address, city, note, gift_wrap,
+          total_npr, discount_npr, points_spent)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        returning id, reference`,
       [
         createReference(),
@@ -54,29 +94,24 @@ export async function saveOrder(
         order.note ?? null,
         order.giftWrap,
         totalNpr,
+        discountNpr,
+        rewards?.points ?? 0,
       ],
     );
-
-    const row = inserted.rows[0];
-    if (!row) {
-      const existing = await tx.query<PlacedOrder>(
-        'select reference, total_npr as "totalNpr" from orders where idempotency_key = $1',
-        [order.idempotencyKey],
-      );
-      return { ...existing.rows[0]!, created: false };
-    }
+    const { id, reference } = inserted.rows[0]!;
 
     await tx.query(
       `insert into order_items
-         (order_id, position, perfume_id, perfume_name, size_label, atomizer_label, unit_price_npr, quantity)
-       select $1::integer, position, "perfumeId", "perfumeName", "sizeLabel", "atomizerLabel", "unitPriceNpr", quantity
+         (order_id, position, perfume_id, perfume_name, size_label, atomizer_label, contents, unit_price_npr, quantity)
+       select $1::integer, position, "perfumeId", "perfumeName", "sizeLabel", "atomizerLabel", contents, "unitPriceNpr", quantity
        from jsonb_to_recordset($2::jsonb) as line (
          position smallint, "perfumeId" text, "perfumeName" text, "sizeLabel" text,
-         "atomizerLabel" text, "unitPriceNpr" integer, quantity smallint
+         "atomizerLabel" text, contents text, "unitPriceNpr" integer, quantity smallint
        )`,
-      [row.id, JSON.stringify(lines.map((line, position) => ({ ...line, position })))],
+      [id, JSON.stringify(lines.map((line, position) => ({ ...line, position })))],
     );
-    return { reference: row.reference, totalNpr, created: true };
+    await recordStock(tx, id, taken);
+    return { reference, totalNpr, created: true };
   });
 }
 
@@ -97,8 +132,14 @@ export async function listOrders(
   // Phone numbers are stored as typed, so compare digits. Text with letters in it
   // is a name or an order number, whose digits should not match someone's phone.
   const phoneDigits = search && !/\p{L}/u.test(search) ? subscriberNumber(search) : '';
-  const { rows } = await db.query<Order>(
+  const { rows } = await db.query<Omit<Order, 'tier'> & { earned: number }>(
     `select
+       o.discount_npr as "discountNpr",
+       (
+         select coalesce(sum(past.total_npr / $6::integer), 0)::integer
+         from orders past
+         where past.phone_key = o.phone_key and past.status = 'delivered' and o.phone_key <> ''
+       ) as earned,
        o.id, o.reference, o.customer_name as "customerName", o.phone, o.email, o.address, o.city,
        o.note, o.gift_wrap as "giftWrap", o.total_npr as "totalNpr", o.status,
        o.created_at as "createdAt",
@@ -107,6 +148,7 @@ export async function listOrders(
            'perfumeName', i.perfume_name,
            'sizeLabel', i.size_label,
            'atomizerLabel', i.atomizer_label,
+           'contents', i.contents,
            'unitPriceNpr', i.unit_price_npr,
            'quantity', i.quantity
          ) order by i.position)
@@ -124,9 +166,9 @@ export async function listOrders(
        )
      order by o.id desc
      limit $3`,
-    [status ?? null, before ?? null, limit, search || null, phoneDigits],
+    [status ?? null, before ?? null, limit, search || null, phoneDigits, NPR_PER_POINT],
   );
-  return rows;
+  return rows.map(({ earned, ...order }) => ({ ...order, tier: describeRewards(earned, 0).tier }));
 }
 
 /** What a customer may see about an order. Names and addresses are left out. */
@@ -134,6 +176,10 @@ export interface TrackedOrder extends PlacedOrder {
   status: OrderStatus;
   placedAt: Date;
   giftWrap: boolean;
+  discountNpr: number;
+  /** Added once the order is delivered. */
+  points: number;
+  rewards: Rewards;
   /** When the order last reached each status, where we know. */
   reachedAt: Partial<Record<OrderStatus, string>>;
   items: OrderLine[];
@@ -144,9 +190,12 @@ export async function findOrderForTracking(
   db: Database,
   reference: string,
 ): Promise<{ order: TrackedOrder; phone: string } | undefined> {
-  const { rows } = await db.query<TrackedOrder & { phone: string }>(
+  const { rows } = await db.query<
+    Omit<TrackedOrder, 'points' | 'rewards'> & { phone: string; phoneKey: string }
+  >(
     `select
-       o.phone, o.reference, o.status, o.created_at as "placedAt",
+       o.phone, o.phone_key as "phoneKey", o.reference, o.status, o.created_at as "placedAt",
+       o.discount_npr as "discountNpr",
        o.gift_wrap as "giftWrap", o.total_npr as "totalNpr",
        (
          select coalesce(json_object_agg(c.status, c.changed_at), '{}')
@@ -163,6 +212,7 @@ export async function findOrderForTracking(
            'perfumeName', i.perfume_name,
            'sizeLabel', i.size_label,
            'atomizerLabel', i.atomizer_label,
+           'contents', i.contents,
            'unitPriceNpr', i.unit_price_npr,
            'quantity', i.quantity
          ) order by i.position)
@@ -174,32 +224,44 @@ export async function findOrderForTracking(
     [reference],
   );
   if (!rows[0]) return undefined;
-  const { phone, ...order } = rows[0];
-  return { order, phone };
+  const { phone, phoneKey, ...order } = rows[0];
+  return {
+    phone,
+    order: {
+      ...order,
+      points: pointsEarnedBy(order.totalNpr),
+      rewards: await findRewards(db, phoneKey),
+    },
+  };
 }
 
-/** Records when the status changed. False when there is no such order. */
+/**
+ * Records when the status changed, and keeps the counted stock in step with
+ * cancellations. False when there is no such order.
+ */
 export async function updateOrderStatus(
   db: Database,
   id: number,
   status: OrderStatus,
 ): Promise<boolean> {
-  const { rows } = await db.query(
-    `with current as (
-       select id, status from orders where id = $1 for update
-     ), changed as (
-       update orders set status = $2::text
-       from current
-       where orders.id = current.id and current.status <> $2::text
-       returning orders.id
-     ), recorded as (
-       insert into order_status_changes (order_id, status)
-       select id, $2::text from changed
-     )
-     select id from current`,
-    [id, status],
-  );
-  return rows.length > 0;
+  return db.transaction(async (tx) => {
+    const { rows } = await tx.query<{ status: OrderStatus }>(
+      'select status from orders where id = $1 for update',
+      [id],
+    );
+    const previous = rows[0]?.status;
+    if (!previous) return false;
+    if (previous === status) return true;
+
+    if (status === 'cancelled') await returnStock(tx, id);
+    if (previous === 'cancelled') await retakeStock(tx, id);
+    await tx.query('update orders set status = $2 where id = $1', [id, status]);
+    await tx.query('insert into order_status_changes (order_id, status) values ($1, $2)', [
+      id,
+      status,
+    ]);
+    return true;
+  });
 }
 
 export async function countOrders(db: Database): Promise<Record<OrderStatus, number>> {

@@ -1,4 +1,5 @@
 import type { CartItem } from '../types/fragrance';
+import { bestUse, type Rewards } from './rewards';
 
 /** Null when the site was built without an API, so forms can say so instead of pretending. */
 const API_URL: string | null =
@@ -37,9 +38,21 @@ async function post(path: string, body: unknown): Promise<Response> {
   );
 }
 
-/** Starts a sleeping server while the customer is still looking at their bag. */
+/** Starts a sleeping server while the visitor is still typing. */
 export function wakeServer() {
   if (API_URL !== null) fetch(`${API_URL}/api/health`).catch(() => {});
+}
+
+/** How many are left of whatever is nearly gone, by "item/size". */
+export async function fetchLowStock(): Promise<Record<string, number>> {
+  if (API_URL === null) return {};
+  const response = await fetch(`${API_URL}/api/stock`);
+  if (!response.ok) throw new Error(`Stock answered ${response.status}`);
+  return ((await response.json()) as { left: Record<string, number> }).left;
+}
+
+export async function unsubscribe(email: string): Promise<void> {
+  await post('/api/newsletter/unsubscribe', { email });
 }
 
 export async function subscribe(email: string): Promise<void> {
@@ -55,10 +68,16 @@ export interface OrderDetails {
   note: string;
 }
 
+/** Points a customer has unlocked with an earlier order number. */
+export interface AppliedRewards extends OrderLookup {
+  rewards: Rewards;
+}
+
 interface OrderRequest {
   items: CartItem[];
   details: OrderDetails;
   giftWrap: boolean;
+  applied: AppliedRewards | null;
 }
 
 let lastAttempt: { order: string; idempotencyKey: string } | null = null;
@@ -79,18 +98,25 @@ export async function placeOrder({
   items,
   details: { note, ...customer },
   giftWrap,
+  applied,
 }: OrderRequest): Promise<{ reference: string }> {
+  const subtotalNpr = items.reduce((sum, item) => sum + item.priceNpr * item.quantity, 0);
+  const { points, discountNpr } = applied
+    ? bestUse(applied.rewards, subtotalNpr)
+    : { points: 0, discountNpr: 0 };
   const order = {
     customer,
     note,
     giftWrap,
-    items: items.map(({ fragrance, sizeId, atomizer, quantity }) => ({
-      perfumeId: fragrance.id,
+    items: items.map(({ product, sizeId, atomizer, scents, quantity }) => ({
+      perfumeId: product.id,
       sizeId,
       atomizerId: atomizer?.id,
+      scents,
       quantity,
     })),
-    expectedTotalNpr: items.reduce((sum, item) => sum + item.priceNpr * item.quantity, 0),
+    rewards: applied && points > 0 ? { reference: applied.reference, points } : undefined,
+    expectedTotalNpr: subtotalNpr - discountNpr,
   };
   const response = await post('/api/orders', { ...order, idempotencyKey: idempotencyKeyFor(order) });
   // The next order is a new one, even if it is for exactly the same things.
@@ -114,11 +140,18 @@ export interface TrackedOrder {
   reachedAt: Partial<Record<OrderStatus, string>>;
   giftWrap: boolean;
   totalNpr: number;
+  /** Already taken off the total. */
+  discountNpr: number;
+  /** Added once the order is delivered. */
+  points: number;
+  rewards: Rewards;
   items: {
     perfumeId: string;
     perfumeName: string;
     sizeLabel: string;
     atomizerLabel: string | null;
+    /** What is in it, for a set. */
+    contents: string | null;
     unitPriceNpr: number;
     quantity: number;
   }[];
@@ -127,4 +160,9 @@ export interface TrackedOrder {
 export async function trackOrder(lookup: OrderLookup): Promise<TrackedOrder> {
   const response = await post('/api/orders/track', lookup);
   return (await response.json()) as TrackedOrder;
+}
+
+export async function findRewards(lookup: OrderLookup): Promise<Rewards> {
+  const response = await post('/api/rewards', lookup);
+  return (await response.json()) as Rewards;
 }

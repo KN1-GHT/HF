@@ -4,7 +4,13 @@ import { TextReveal } from './fx/TextReveal';
 import { TiltCard } from './fx/TiltCard';
 import { Reveal } from './Reveal';
 
-export function MembersSection() {
+const HOW_IT_WORKS = [
+  { title: 'Earn', text: '1 point for every Rs. 100, added when your order is delivered.' },
+  { title: 'Rise', text: 'Points you earn add up to a higher tier, where each one is worth more.' },
+  { title: 'Spend', text: 'Pay for up to half of your next order with points, at checkout.' },
+];
+
+export function MembersSection({ onCheckPoints }: { onCheckPoints: () => void }) {
   return (
     <section id="members" className="on-light bg-linen py-[60px]">
       <div className="page-shell">
@@ -25,24 +31,22 @@ export function MembersSection() {
               <TiltCard
                 max={4}
                 className={`h-full rounded-xl p-[18px] pb-8 lg:min-h-[345px] ${
-                  tier.isCurrent ? 'on-dark bg-navy' : 'bg-well'
+                  idx === MEMBER_TIERS.length - 1 ? 'on-dark bg-navy' : 'bg-well'
                 }`}
               >
                 <div className="flex h-5 items-center justify-between gap-2">
                   <p className="text-[11.5px] font-medium text-ochre uppercase">
                     {tier.levelLabel}
                   </p>
-                  {tier.isCurrent && (
-                    <span className="bg-sand px-2 py-0.5 text-[11px] font-semibold text-night">
-                      Current
-                    </span>
-                  )}
                 </div>
                 <h3 className="mt-1.5 font-display text-2xl text-ink">
                   {tier.name}
                 </h3>
                 <p className="mt-1.5 text-[11.5px] font-medium text-ochre">
                   {tier.subtitle}
+                </p>
+                <p className="mt-3 text-[15px] font-bold text-ink">
+                  Each point is worth Rs. {tier.pointValueNpr}
                 </p>
                 <hr className="mt-4 border-t border-ochre" />
                 <ul className="mt-5 space-y-2.5">
@@ -63,6 +67,24 @@ export function MembersSection() {
               </TiltCard>
             </Reveal>
           ))}
+        </div>
+
+        <ol className="mx-auto mt-12 grid max-w-4xl gap-6 text-center sm:grid-cols-3">
+          {HOW_IT_WORKS.map(({ title, text }) => (
+            <li key={title}>
+              <h3 className="font-display text-2xl text-ink">{title}</h3>
+              <p className="mt-1.5 text-[13px] leading-relaxed font-medium text-muted">{text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-8 text-center">
+          <button
+            type="button"
+            onClick={onCheckPoints}
+            className="h-12 rounded-md bg-action px-8 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover"
+          >
+            Check your points
+          </button>
         </div>
       </div>
     </section>

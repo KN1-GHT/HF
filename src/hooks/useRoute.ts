@@ -3,26 +3,26 @@ import { flushSync } from 'react-dom';
 
 const BASE = import.meta.env.BASE_URL;
 
+/** Pages at an address of the same name. */
+const SIMPLE_PAGES = ['shop', 'track', 'faq', 'privacy', 'unsubscribe'] as const;
+export type SimplePage = (typeof SIMPLE_PAGES)[number];
+
 export type Route =
   | { name: 'home' }
-  | { name: 'shop' }
-  | { name: 'track' }
+  | { name: SimplePage }
   | { name: 'perfume'; id: string };
 
 export const perfumePath = (id: string) => `${BASE}perfume/${id}/`;
-export const shopPath = () => `${BASE}shop/`;
-export const trackPath = () => `${BASE}track/`;
+export const pagePath = (name: SimplePage) => `${BASE}${name}/`;
 
 function pathOf(route: Route): string {
   switch (route.name) {
     case 'home':
       return BASE;
-    case 'shop':
-      return shopPath();
-    case 'track':
-      return trackPath();
     case 'perfume':
       return perfumePath(route.id);
+    default:
+      return pagePath(route.name);
   }
 }
 
@@ -30,8 +30,8 @@ function readRoute(): Route {
   const path = window.location.pathname;
   if (!path.startsWith(BASE)) return { name: 'home' };
   const rest = path.slice(BASE.length);
-  if (/^shop\/?$/.test(rest)) return { name: 'shop' };
-  if (/^track\/?$/.test(rest)) return { name: 'track' };
+  const page = SIMPLE_PAGES.find((name) => rest.replace(/\/$/, '') === name);
+  if (page) return { name: page };
   const id = /^perfume\/([\w-]+)\/?$/.exec(rest)?.[1];
   return id ? { name: 'perfume', id } : { name: 'home' };
 }
@@ -53,7 +53,7 @@ function withPageTransition(update: () => void) {
   transition.ready.catch(() => {});
 }
 
-/** Which page the address bar points at: home, the shop, order tracking, or a perfume. */
+/** Which page the address bar points at: home, a perfume, or one of the simple pages. */
 export function useRoute() {
   const [state, setState] = useState(() => ({
     route: readRoute(),

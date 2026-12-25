@@ -51,6 +51,8 @@ test('keeps strangers out of every staff route', async (t) => {
     ['GET', '/api/staff/orders/counts'],
     ['GET', '/api/staff/sales'],
     ['GET', '/api/staff/subscribers'],
+    ['GET', '/api/staff/stock'],
+    ['PUT', '/api/staff/stock'],
     ['PUT', '/api/staff/me/password'],
     ['GET', '/api/staff/accounts'],
     ['POST', '/api/staff/accounts'],
@@ -112,6 +114,7 @@ test('lists orders newest first, a page at a time', async (t) => {
     perfumeName: 'HERETIC PARFUM Nosferatu',
     sizeLabel: '5 ml',
     atomizerLabel: 'Onyx',
+    contents: null,
     unitPriceNpr: 5350,
     quantity: 1,
   });

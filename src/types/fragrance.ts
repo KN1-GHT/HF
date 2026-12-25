@@ -52,20 +52,26 @@ export interface MemberTier {
   levelLabel: string;
   name: string;
   subtitle: string;
-  isCurrent?: boolean;
+  /** Points earned over time that open this tier. */
+  minPoints: number;
+  /** What one point takes off an order at this tier. */
+  pointValueNpr: number;
   perks: string[];
 }
 
 export interface CartItem {
-  /** Same perfume in another size or atomizer is a separate line. */
+  /** The same product with other choices is a separate line. */
   key: string;
-  fragrance: Fragrance;
+  /** The perfume or set, as shown in the bag. */
+  product: Pick<Fragrance, 'id' | 'brand' | 'name' | 'image'>;
   sizeId: string;
   sizeLabel: string;
   /** Price of one, for the chosen size. */
   priceNpr: number;
   /** Set for decants. */
   atomizer?: { id: string; label: string; color: string };
+  /** Set for a set: the scents in it, by id. */
+  scents?: string[];
   quantity: number;
 }
 

@@ -4,10 +4,12 @@ import { byId, h, icon, slidingHighlight, withTransition } from './dom.js';
 import { clearToast, closeDialogs } from './feedback.js';
 import { createNewsletterView } from './newsletter.js';
 import { createOrdersView } from './orders.js';
+import { createStockView } from './stock.js';
 import { createTeamView, ROLES } from './team.js';
 
 const PAGES = [
   { id: 'orders', label: 'Orders', permission: 'orders:read', create: createOrdersView },
+  { id: 'stock', label: 'Stock', permission: 'stock:read', create: createStockView },
   { id: 'newsletter', label: 'Newsletter', permission: 'subscribers:read', create: createNewsletterView },
   { id: 'team', label: 'Team', permission: 'staff:manage', create: createTeamView },
   { id: 'account', label: 'Account', create: createAccountView },

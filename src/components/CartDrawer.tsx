@@ -1,8 +1,17 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { errorMessage, placeOrder, wakeServer, type OrderDetails, type OrderLookup } from '../data/api';
+import {
+  errorMessage,
+  placeOrder,
+  type AppliedRewards,
+  type OrderDetails,
+  type OrderLookup,
+} from '../data/api';
 import { SPRING_HIGHLIGHTS, formatNpr } from '../data/fragrances';
+import { describeScents } from '../data/bag';
+import { bestUse } from '../data/rewards';
+import { hasStockFor, refreshStock, useLowStock } from '../hooks/useStock';
 import { useEscape } from '../hooks/useEscape';
 import type { CartItem } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
@@ -13,6 +22,7 @@ import { burstConfetti } from './fx/confetti';
 import { PopNumber } from './fx/PopNumber';
 import { SuccessCheck } from './fx/SuccessCheck';
 import { TextSwap } from './fx/TextSwap';
+import { RewardPoints } from './RewardPoints';
 
 interface CartDrawerProps {
   open: boolean;
@@ -38,7 +48,7 @@ const EMPTY_DETAILS: OrderDetails = {
 };
 
 const PRIMARY_BUTTON =
-  'flex h-12 w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover disabled:hover:bg-action';
+  'flex h-12 w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover disabled:opacity-50 disabled:hover:bg-action';
 
 interface OrderReceivedProps {
   reference: string;
@@ -90,6 +100,7 @@ export function CartDrawer({
   const [giftWrap, setGiftWrap] = useState(true);
   const [enteringDetails, setEnteringDetails] = useState(false);
   const [details, setDetails] = useState(EMPTY_DETAILS);
+  const [applied, setApplied] = useState<AppliedRewards | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
@@ -109,13 +120,23 @@ export function CartDrawer({
 
   const hasItems = items.length > 0;
   useEffect(() => {
-    if (open && hasItems) wakeServer();
+    // Also starts a sleeping server while the customer is still looking at their bag.
+    if (open && hasItems) refreshStock();
   }, [open, hasItems]);
 
   const subtotal = items.reduce(
     (sum, item) => sum + item.priceNpr * item.quantity,
     0,
   );
+  const discount = applied ? bestUse(applied.rewards, subtotal).discountNpr : 0;
+  const stock = useLowStock();
+  const inStock = hasStockFor(stock, items);
+  const canAddOne = (key: string) =>
+    hasStockFor(
+      stock,
+      items.map((item) => (item.key === key ? { ...item, quantity: item.quantity + 1 } : item)),
+    );
+
   const deliveryProgress = Math.min(1, subtotal / FREE_DELIVERY_THRESHOLD);
   const remainingForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
 
@@ -124,16 +145,24 @@ export function CartDrawer({
     setSending(true);
     setError(null);
     try {
-      const placed = await placeOrder({ items, details, giftWrap });
+      const placed = await placeOrder({ items, details, giftWrap, applied });
       if (submitRef.current) burstConfetti(submitRef.current);
       setReference(placed.reference);
       setDetails(EMPTY_DETAILS);
+      setApplied(null);
       onOrderPlaced({ reference: placed.reference, phone: details.phone });
     } catch (reason) {
       setError(errorMessage(reason));
     } finally {
       setSending(false);
+      refreshStock();
     }
+  };
+
+  const handleDetails = (next: OrderDetails) => {
+    setDetails(next);
+    // Points belong to the phone number they were unlocked with.
+    if (applied && applied.phone !== next.phone) setApplied(null);
   };
 
   return (
@@ -187,10 +216,17 @@ export function CartDrawer({
               ) : hasItems && enteringDetails ? (
                 <CheckoutForm
                   details={details}
-                  onChange={setDetails}
+                  onChange={handleDetails}
                   onSubmit={handleSubmit}
                   disabled={sending}
-                />
+                >
+                  <RewardPoints
+                    phone={details.phone}
+                    subtotalNpr={subtotal}
+                    applied={applied}
+                    onApply={setApplied}
+                  />
+                </CheckoutForm>
               ) : !hasItems ? (
                 <div className="flex min-h-full flex-col items-center justify-center text-center">
                   <CardStack
@@ -201,7 +237,7 @@ export function CartDrawer({
                   </p>
                   <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed font-medium text-muted">
                     Explore our seasonal highlights or curated essentials to add a
-                    signature fragrance.
+                    signature product.
                   </p>
                   <button
                     type="button"
@@ -213,17 +249,17 @@ export function CartDrawer({
                 </div>
               ) : (
                 <ul className="space-y-4">
-                  {items.map(({ key, fragrance, quantity, sizeLabel, priceNpr, atomizer }) => (
+                  {items.map(({ key, product, quantity, sizeLabel, priceNpr, atomizer, scents }) => (
                     <li
                       key={key}
                       className="flex gap-4 on-light rounded-lg bg-paper p-3"
                     >
                       <span className="h-20 w-24 shrink-0 overflow-hidden rounded-md bg-well">
                         <BottleVisual
-                          src={fragrance.image}
+                          src={product.image}
                           alt=""
-                          brand={fragrance.brand}
-                          name={fragrance.name}
+                          brand={product.brand}
+                          name={product.name}
                         />
                       </span>
 
@@ -231,10 +267,10 @@ export function CartDrawer({
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="text-[11px] font-bold text-ochre uppercase">
-                              {fragrance.brand}
+                              {product.brand}
                             </p>
                             <p className="font-display text-lg leading-tight text-ink">
-                              {fragrance.name}
+                              {product.name}
                             </p>
                             <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
                               {sizeLabel}
@@ -250,11 +286,16 @@ export function CartDrawer({
                                 </>
                               )}
                             </p>
+                            {scents && (
+                              <p className="mt-0.5 text-xs font-medium text-muted">
+                                {describeScents(scents)}
+                              </p>
+                            )}
                           </div>
                           <button
                             type="button"
                             onClick={() => onRemove(key)}
-                            aria-label={`Remove ${fragrance.name}`}
+                            aria-label={`Remove ${product.name}`}
                             className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-navy/10 hover:text-danger"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -266,7 +307,7 @@ export function CartDrawer({
                             <button
                               type="button"
                               onClick={() => onUpdateQty(key, -1)}
-                              aria-label={`One fewer ${fragrance.name}`}
+                              aria-label={`One fewer ${product.name}`}
                               className="grid h-7 w-7 place-items-center text-ink hover:bg-navy/10"
                             >
                               <Minus className="h-3 w-3" />
@@ -277,8 +318,9 @@ export function CartDrawer({
                             <button
                               type="button"
                               onClick={() => onUpdateQty(key, 1)}
-                              aria-label={`One more ${fragrance.name}`}
-                              className="grid h-7 w-7 place-items-center text-ink hover:bg-navy/10"
+                              disabled={!canAddOne(key)}
+                              aria-label={`One more ${product.name}`}
+                              className="grid h-7 w-7 place-items-center text-ink hover:bg-navy/10 disabled:opacity-30"
                             >
                               <Plus className="h-3 w-3" />
                             </button>
@@ -330,14 +372,19 @@ export function CartDrawer({
                 </div>
 
                 <div className="mt-4 flex items-center justify-between text-sm">
-                  <span className="font-medium text-muted">Subtotal</span>
+                  <span className="font-medium text-muted">
+                    {discount > 0 ? `Total, with ${formatNpr(discount)} off in points` : 'Subtotal'}
+                  </span>
                   <PopNumber
-                    value={formatNpr(subtotal)}
+                    value={formatNpr(subtotal - discount)}
                     className="text-base font-bold text-ink"
                   />
                 </div>
                 <p role="alert" className="mt-3 text-[13px] font-medium text-danger empty:hidden">
-                  {error}
+                  {error ??
+                    (inStock
+                      ? null
+                      : 'We no longer have everything in your bag. Please remove an item or lower a quantity.')}
                 </p>
                 {enteringDetails ? (
                   <div className="mt-4 flex gap-3">
@@ -366,6 +413,7 @@ export function CartDrawer({
                   <button
                     type="button"
                     onClick={() => setEnteringDetails(true)}
+                    disabled={!inStock}
                     className={`mt-4 ${PRIMARY_BUTTON}`}
                   >
                     Proceed to checkout

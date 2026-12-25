@@ -9,9 +9,12 @@ import type { Config } from './config.ts';
 import type { Database } from './db.ts';
 import { handleError, notFound } from './errors.ts';
 import { newsletterRoutes } from './newsletter.ts';
+import type { AlertStaff } from './order-alerts.ts';
 import { orderRoutes } from './orders/routes.ts';
 import { createRateLimits } from './rate-limits.ts';
+import { rewardRoutes } from './rewards.ts';
 import { staffRoutes } from './staff/routes.ts';
+import { stockRoutes } from './stock.ts';
 
 const PUBLIC_DIR = join(import.meta.dirname, '../public');
 
@@ -20,9 +23,11 @@ interface AppDependencies {
   db: Database;
   redis?: Redis;
   logger: Logger;
+  /** Told about each new order, after it is saved. */
+  alertStaff: AlertStaff;
 }
 
-export function createApp({ config, db, redis, logger }: AppDependencies) {
+export function createApp({ config, db, redis, logger, alertStaff }: AppDependencies) {
   const app = express();
   const limits = createRateLimits(redis);
 
@@ -42,13 +47,18 @@ export function createApp({ config, db, redis, logger }: AppDependencies) {
 
   // The website is on another origin. The staff page is served from this one,
   // so the staff routes are deliberately left without CORS.
-  app.use(['/api/health', '/api/orders', '/api/newsletter'], cors({ origin: config.siteOrigin }));
+  app.use(
+    ['/api/health', '/api/orders', '/api/rewards', '/api/stock', '/api/newsletter'],
+    cors({ origin: config.siteOrigin }),
+  );
 
   app.get('/api/health', async (_req, res) => {
     await db.query('select 1');
     res.json({ status: 'ok' });
   });
-  app.use('/api/orders', orderRoutes(db, limits));
+  app.use('/api/orders', orderRoutes({ db, limits, alertStaff }));
+  app.use('/api/rewards', limits.tracking, rewardRoutes(db));
+  app.use('/api/stock', limits.stock, stockRoutes(db));
   app.use('/api/newsletter', limits.newsletter, newsletterRoutes(db));
   app.use(
     '/api/staff',

@@ -1,6 +1,7 @@
 import cookieParser from 'cookie-parser';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
+import { findStockItem } from '../catalogue.ts';
 import type { Database } from '../db.ts';
 import { HttpError } from '../errors.ts';
 import { listSubscribers } from '../newsletter.ts';
@@ -11,6 +12,7 @@ import {
   summarizeSales,
   updateOrderStatus,
 } from '../orders/repository.ts';
+import { listStock, setStock } from '../stock.ts';
 import {
   authenticate,
   changePasswordSchema,
@@ -47,6 +49,15 @@ const listQuery = z.object({
 });
 const idParams = z.object({ id });
 const orderUpdate = z.object({ status });
+
+const stockUpdate = z
+  .object({
+    itemId: z.string(),
+    sizeId: z.string(),
+    /** Null stops counting it. */
+    quantity: z.number().int().min(0).max(100_000).nullable(),
+  })
+  .refine(({ itemId, sizeId }) => findStockItem(itemId, sizeId), 'There is no such item.');
 
 const describe = ({ id, email, role }: Staff) => ({
   id,
@@ -127,6 +138,15 @@ export function staffRoutes({ db, isProduction, loginLimit }: StaffRoutesOptions
     if (!(await updateOrderStatus(db, params.id, update.status))) {
       throw new HttpError(404, 'There is no such order.');
     }
+    res.status(204).end();
+  });
+
+  router.get('/stock', requirePermission('stock:read'), async (_req, res) => {
+    res.json({ stock: await listStock(db) });
+  });
+
+  router.put('/stock', requirePermission('stock:update'), async (req, res) => {
+    await setStock(db, stockUpdate.parse(req.body));
     res.status(204).end();
   });
 

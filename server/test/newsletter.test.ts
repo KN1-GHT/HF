@@ -18,3 +18,14 @@ test('refuses something that is not an email address', async (t) => {
   const { request } = await startServer(t);
   assert.equal((await request('POST', '/api/newsletter', { email: 'asha@' })).status, 400);
 });
+
+test('removes an address, and answers the same for one it never had', async (t) => {
+  const { request, db } = await startServer(t);
+  const unsubscribe = (email: string) => request('POST', '/api/newsletter/unsubscribe', { email });
+  await request('POST', '/api/newsletter', { email: 'asha@example.com' });
+
+  assert.equal((await unsubscribe('nobody@example.com')).status, 204);
+  assert.equal((await unsubscribe(' Asha@Example.com ')).status, 204);
+  assert.equal((await unsubscribe('nope')).status, 400);
+  assert.deepEqual((await db.query('select email from subscribers')).rows, []);
+});

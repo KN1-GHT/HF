@@ -9,7 +9,7 @@ import { Reveal } from './Reveal';
 interface FeaturedCarouselProps {
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
-  onAddToBag: (fragrance: Fragrance) => void;
+  onAddToBag: (fragrance: Fragrance) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
 }
 

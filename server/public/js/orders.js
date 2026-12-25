@@ -26,13 +26,13 @@ const CHECK_EVERY_MS = 60_000;
 
 const sum = (counts) => Object.values(counts).reduce((total, count) => total + count, 0);
 
-function describeItem({ quantity, perfumeName, sizeLabel, atomizerLabel, unitPriceNpr }) {
+function describeItem({ quantity, perfumeName, sizeLabel, atomizerLabel, contents, unitPriceNpr }) {
   const size = atomizerLabel ? `${sizeLabel} decant, ${atomizerLabel}` : sizeLabel;
   return h(
     'li',
     {},
     h('span', { class: 'quantity' }, `${quantity} ×`),
-    h('span', {}, h('strong', {}, perfumeName), h('span', { class: 'muted' }, size)),
+    h('span', {}, h('strong', {}, perfumeName), h('span', { class: 'muted' }, contents ? `${size}: ${contents}` : size)),
     h('span', { class: 'price' }, formatNpr(unitPriceNpr * quantity)),
   );
 }
@@ -53,6 +53,7 @@ function renderOrder(order, onChange) {
       'address',
       {},
       h('strong', {}, order.customerName),
+      h('span', { class: 'tier' }, order.tier),
       h('a', { href: `tel:${order.phone.replace(/[^\d+]/g, '')}` }, order.phone),
       order.email && h('a', { href: `mailto:${order.email}` }, order.email),
       h('span', {}, `${order.address}, ${order.city}`),
@@ -67,7 +68,14 @@ function renderOrder(order, onChange) {
     h(
       'div',
       { class: 'order-foot' },
-      h('p', { class: 'total' }, h('span', { class: 'muted' }, 'Total'), formatNpr(order.totalNpr)),
+      h(
+        'p',
+        { class: 'total' },
+        h('span', { class: 'muted' }, 'Total'),
+        formatNpr(order.totalNpr),
+        order.discountNpr > 0 &&
+          h('span', { class: 'muted' }, `after ${formatNpr(order.discountNpr)} in points`),
+      ),
       h(
         'label',
         { class: 'status-select' },

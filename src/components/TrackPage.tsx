@@ -8,7 +8,10 @@ import {
   type TrackedOrder,
 } from '../data/api';
 import { FULL_CATALOG, formatNpr } from '../data/fragrances';
+import { NEW_YEAR_SET } from '../data/sets';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { BottleVisual } from './BottleVisual';
+import { Breadcrumb } from './Breadcrumb';
 import { TextSwap } from './fx/TextSwap';
 import { OrderTimeline } from './OrderTimeline';
 
@@ -37,21 +40,12 @@ export function TrackPage({ recentOrder, onGoHome }: TrackPageProps) {
   const [lookup, setLookup] = useState(recentOrder);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [slow, setSlow] = useState(false);
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const headingRef = usePageTitle('Track your order');
   const resultRef = useRef<HTMLHeadingElement>(null);
 
   const searching = lookup !== null && answer?.lookup !== lookup;
   const order = answer?.order ?? null;
   const error = searching ? null : answer?.error;
-
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'Track your order — Himalayan Fragrance';
-    headingRef.current?.focus({ preventScroll: true });
-    return () => {
-      document.title = previousTitle;
-    };
-  }, []);
 
   useEffect(() => {
     if (lookup === null) {
@@ -92,26 +86,7 @@ export function TrackPage({ recentOrder, onGoHome }: TrackPageProps) {
   return (
     <div className="on-light bg-ivory text-ink">
       <div className="page-shell pt-8 pb-20 lg:pt-12">
-        <nav aria-label="Breadcrumb" className="text-xs text-faint">
-          <ol className="flex items-center gap-2">
-            <li>
-              <a
-                href={import.meta.env.BASE_URL}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onGoHome();
-                }}
-                className="hover:text-ink"
-              >
-                Home
-              </a>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page" className="text-ink">
-              Track your order
-            </li>
-          </ol>
-        </nav>
+        <Breadcrumb page="Track your order" onGoHome={onGoHome} />
 
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-5">
@@ -124,7 +99,8 @@ export function TrackPage({ recentOrder, onGoHome }: TrackPageProps) {
               Track your order
             </h1>
             <p className="mt-3 max-w-md text-[14px] leading-relaxed text-muted">
-              Enter your order number and the phone number you ordered with.
+              Enter your order number and the phone number you ordered with. You will see your
+              reward points here too.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-8 max-w-md space-y-5">
@@ -203,7 +179,12 @@ export function TrackPage({ recentOrder, onGoHome }: TrackPageProps) {
             <div className="mt-8">
               <OrderTimeline key={order?.reference} order={order} />
             </div>
-            {order && <OrderSummary order={order} />}
+            {order && (
+              <>
+                <OrderSummary order={order} />
+                <RewardSummary order={order} />
+              </>
+            )}
           </section>
         </div>
       </div>
@@ -217,16 +198,16 @@ function OrderSummary({ order }: { order: TrackedOrder }) {
       <h3 className="font-display text-2xl">In this order</h3>
       <ul className="mt-4 divide-y divide-line">
         {order.items.map((item, idx) => {
-          const fragrance = FULL_CATALOG.find(({ id }) => id === item.perfumeId);
+          const product = [...FULL_CATALOG, NEW_YEAR_SET].find(({ id }) => id === item.perfumeId);
           return (
             <li key={idx} className="flex items-center gap-4 py-3">
-              {fragrance && (
+              {product && (
                 <span className="h-16 w-16 shrink-0 overflow-hidden rounded-md bg-well">
                   <BottleVisual
-                    src={fragrance.image}
+                    src={product.image}
                     alt=""
-                    brand={fragrance.brand}
-                    name={fragrance.name}
+                    brand={product.brand}
+                    name={product.name}
                   />
                 </span>
               )}
@@ -238,6 +219,9 @@ function OrderSummary({ order }: { order: TrackedOrder }) {
                     : item.sizeLabel}
                   {item.quantity > 1 && ` × ${item.quantity}`}
                 </p>
+                {item.contents && (
+                  <p className="mt-0.5 text-xs font-medium text-muted">{item.contents}</p>
+                )}
               </div>
               <p className="text-[13px] font-bold whitespace-nowrap">
                 {formatNpr(item.unitPriceNpr * item.quantity)}
@@ -246,12 +230,42 @@ function OrderSummary({ order }: { order: TrackedOrder }) {
           );
         })}
       </ul>
+      {order.discountNpr > 0 && (
+        <div className="flex items-baseline justify-between border-t border-line py-3 text-[13px]">
+          <span className="font-medium text-muted">Paid with points</span>
+          <span className="font-bold text-success">−{formatNpr(order.discountNpr)}</span>
+        </div>
+      )}
       <div className="flex items-baseline justify-between border-t border-line pt-4">
         <span className="text-[13px] font-medium text-muted">
           Total{order.giftWrap && ', with free gift wrap'}
         </span>
         <span className="text-lg font-bold">{formatNpr(order.totalNpr)}</span>
       </div>
+    </div>
+  );
+}
+
+function RewardSummary({ order }: { order: TrackedOrder }) {
+  const { balance, tier, pointValueNpr, next } = order.rewards;
+  return (
+    <div className="on-dark mt-8 rounded-xl bg-navy p-5 text-ink sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="font-display text-2xl">{tier}</h3>
+        <p className="text-lg font-bold text-sand">
+          {balance.toLocaleString('en-NP')} {balance === 1 ? 'point' : 'points'}
+        </p>
+      </div>
+      <p className="mt-2 text-[13px] leading-relaxed font-medium text-muted">
+        {balance > 0 &&
+          `Worth ${formatNpr(Math.floor(balance * pointValueNpr))} off your next order. Use them at checkout. `}
+        {order.status !== 'cancelled' &&
+          order.points > 0 &&
+          (order.status === 'delivered'
+            ? `This order earned ${order.points.toLocaleString('en-NP')} points. `
+            : `This order adds ${order.points.toLocaleString('en-NP')} points once it is delivered. `)}
+        {next && `${next.pointsNeeded.toLocaleString('en-NP')} more to reach ${next.tier}.`}
+      </p>
     </div>
   );
 }

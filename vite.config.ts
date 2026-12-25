@@ -7,8 +7,8 @@ const BASE = '/HF/'
 const HOME_URL = `https://kn1-ght.github.io${BASE}`
 
 /**
- * GitHub Pages only serves files that exist, so give the shop, order tracking and
- * every perfume its own copy of index.html, with its name in the title and link
+ * GitHub Pages only serves files that exist, so give every
+ * page its own copy of index.html, with its name in the title and link
  * preview.
  */
 function pageCopies(): Plugin {
@@ -50,6 +50,9 @@ function pageCopies(): Plugin {
       }
       writePage('shop', 'ShopPage', 'Shop all perfumes')
       writePage('track', 'TrackPage', 'Track your order')
+      writePage('faq', 'InfoPages', 'Questions')
+      writePage('privacy', 'InfoPages', 'Privacy Policy')
+      writePage('unsubscribe', 'InfoPages', 'Unsubscribe')
 
       // Any other address (a mistyped or removed perfume) opens the home page
       // instead of GitHub's own error page.

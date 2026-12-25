@@ -1,18 +1,25 @@
 import { Router } from 'express';
 import type { Database } from '../db.ts';
 import { HttpError } from '../errors.ts';
+import type { AlertStaff } from '../order-alerts.ts';
 import type { RateLimits } from '../rate-limits.ts';
 import { placeOrderSchema, priceOrder } from './order.ts';
 import { findOrderForTracking, saveOrder } from './repository.ts';
 import { isSamePhone, normalizeReference, trackOrderSchema } from './tracking.ts';
 
-export function orderRoutes(db: Database, limits: Pick<RateLimits, 'orders' | 'tracking'>) {
+interface OrderRoutesOptions {
+  db: Database;
+  limits: Pick<RateLimits, 'orders' | 'tracking'>;
+  alertStaff: AlertStaff;
+}
+
+export function orderRoutes({ db, limits, alertStaff }: OrderRoutesOptions) {
   const router = Router();
 
   router.post('/', limits.orders, async (req, res) => {
     const order = placeOrderSchema.parse(req.body);
-    const { lines, totalNpr } = priceOrder(order);
-    const { created, ...placed } = await saveOrder(db, order, lines, totalNpr);
+    const { created, ...placed } = await saveOrder(db, order, priceOrder(order));
+    if (created) alertStaff(placed);
     res.status(created ? 201 : 200).json(placed);
   });
 

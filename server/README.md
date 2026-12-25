@@ -24,13 +24,17 @@ Settings are listed in [.env.example](.env.example). Copy it to `.env` to change
 | `GET /api/health` | anyone | Checks the server and its database |
 | `POST /api/orders` | the website | Places an order |
 | `POST /api/orders/track` | the website | Shows an order's progress to someone who knows its number and phone |
+| `POST /api/rewards` | the website | Shows a customer's points, given an earlier order number and its phone |
+| `GET /api/stock` | the website | How many are left of whatever is nearly gone |
 | `POST /api/newsletter` | the website | Subscribes an address |
+| `POST /api/newsletter/unsubscribe` | the website | Removes an address |
 | `POST /api/staff/login`, `/logout` | staff | Starts and ends a session |
 | `GET /api/staff/me` | staff | The signed-in account and its permissions |
 | `PUT /api/staff/me/password` | staff | Changes your own password |
 | `GET /api/staff/orders?status=&search=&before=` | admin, fulfilment | Orders, newest first, 25 at a time |
 | `GET /api/staff/orders/counts` | admin, fulfilment | How many orders have each status |
 | `PATCH /api/staff/orders/:id` | admin, fulfilment | Changes an order's status |
+| `GET`, `PUT /api/staff/stock` | admin, fulfilment | Lists the counted stock and sets a count |
 | `GET /api/staff/sales` | admin | Sales today, in the last 7 days and this month |
 | `GET /api/staff/subscribers` | admin | Newsletter addresses |
 | `GET`, `POST /api/staff/accounts` | admin | Lists and adds staff accounts |
@@ -50,6 +54,14 @@ Errors look like `{ "error": { "message": "…" } }`.
   constraint, so sending it twice returns the first order.
 - **Order lines keep their own names and prices**, so later catalogue changes do
   not rewrite past orders.
+- **Points are worked out, not stored.** A balance is what a phone number's
+  delivered orders earned, less what its other orders spent, so cancelling an
+  order corrects it without a second record to keep in step.
+- **Stock is counted only where the shop wants it.** A size without a count is
+  always on sale. The last one cannot be sold twice, and a cancelled order puts
+  its stock back.
+- **Order alerts carry the order number and total only.** Customer details stay
+  behind the staff sign-in.
 - **Tracking needs the order number and the phone number together.** Getting either
   wrong gives the same answer, so order numbers cannot be tested. The reply never
   includes a name, address, email or phone number.
@@ -81,7 +93,14 @@ Errors look like `{ "error": { "message": "…" } }`.
    service's address, then run the Pages deployment.
 
 A free Render service sleeps after 15 minutes without visitors and takes about a
-minute to wake. The website wakes it when a customer opens their bag.
+minute to wake. The website wakes it by asking for the stock when it opens.
+
+### Order alerts
+
+To get an email for each new order, create a [Resend](https://resend.com) account
+and set `RESEND_API_KEY` and `ORDER_ALERT_EMAIL` in Render. Without a domain of
+your own, Resend only delivers to the address you signed up with. Leave them empty
+to turn alerts off.
 
 ### Client addresses
 

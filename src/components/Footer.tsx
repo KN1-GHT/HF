@@ -12,31 +12,25 @@ export type FooterAction =
   | 'directory'
   | 'season'
   | 'about'
-  | 'rewards';
+  | 'rewards'
+  | 'new-year'
+  | 'faq'
+  | 'privacy'
+  | 'unsubscribe';
 
-interface FooterLink {
-  label: string;
-  /** Omitted until the destination page exists. */
-  action?: FooterAction;
-}
-
-const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
+const FOOTER_COLUMNS: { title: string; links: { label: string; action: FooterAction }[] }[] = [
   {
     title: 'Order',
     links: [
       { label: 'View Bag', action: 'bag' },
-      { label: 'My Account' },
       { label: 'Track Your Order', action: 'track' },
-      { label: 'Shipping & Delivery' },
-      { label: 'Giveaway' },
-      { label: 'Returns Policy' },
+      { label: 'Rewards Program', action: 'rewards' },
     ],
   },
   {
     title: 'Shop',
     links: [
-      { label: 'Gift Card' },
-      { label: 'Collection Boxes' },
+      { label: 'New Year Set', action: 'new-year' },
       { label: 'New Arrivals', action: 'new-arrivals' },
       { label: 'Product by Season', action: 'season' },
       { label: 'Unisex Fragrances', action: 'unisex' },
@@ -44,23 +38,12 @@ const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: 'Legal',
+    title: 'Help',
     links: [
-      { label: 'Cookies Policy' },
-      { label: 'Terms & Conditions' },
-      { label: 'Privacy Policy' },
+      { label: 'Questions', action: 'faq' },
+      { label: 'Privacy Policy', action: 'privacy' },
+      { label: 'Unsubscribe', action: 'unsubscribe' },
       { label: 'About Us', action: 'about' },
-      { label: 'Become an Ambassador' },
-      { label: 'Rewards Program', action: 'rewards' },
-    ],
-  },
-  {
-    title: 'Support',
-    links: [
-      { label: 'FAQ' },
-      { label: 'Return & Exchange' },
-      { label: 'Shipping' },
-      { label: 'Size Charts' },
     ],
   },
 ];
@@ -169,24 +152,20 @@ export function Footer({ onAction, onSubscribe }: FooterProps) {
           <NewsletterForm onSubscribe={onSubscribe} />
         </div>
 
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:pt-8">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:pt-8">
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.title}>
               <h3 className="eyebrow text-sand">{col.title}</h3>
               <ul className="mt-3.5 space-y-1.5">
                 {col.links.map(({ label, action }) => (
                   <li key={label} className="text-[13px] font-medium text-white/70">
-                    {action ? (
-                      <button
-                        type="button"
-                        onClick={() => onAction(action)}
-                        className="transition-colors hover:text-sand"
-                      >
-                        {label}
-                      </button>
-                    ) : (
-                      label
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => onAction(action)}
+                      className="transition-colors hover:text-sand"
+                    >
+                      {label}
+                    </button>
                   </li>
                 ))}
               </ul>

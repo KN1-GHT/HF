@@ -6,6 +6,7 @@ import { pino } from 'pino';
 import { createApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
 import { connectEmbedded, migrate } from '../src/db.ts';
+import type { PlacedOrder } from '../src/orders/repository.ts';
 import { createStaff, type Role } from '../src/staff/accounts.ts';
 
 export const SITE_ORIGIN = 'https://shop.example';
@@ -23,13 +24,20 @@ interface Options {
 
 /** A server on a free port, closed when the test ends. Empties the database first. */
 export async function startServer(t: TestContext, { redis, production = false }: Options = {}) {
-  await db.query('truncate staff, sessions, orders, order_items, order_status_changes, subscribers restart identity');
+  await db.query('truncate staff, sessions, orders, order_items, order_status_changes, order_stock, stock, subscribers restart identity');
   const config = loadConfig({
     NODE_ENV: production ? 'production' : 'test',
     DATABASE_URL: 'postgres://unused.example/db',
     SITE_ORIGIN,
   });
-  const app = createApp({ config, db, redis, logger: pino({ level: 'silent' }) });
+  const alerts: PlacedOrder[] = [];
+  const app = createApp({
+    config,
+    db,
+    redis,
+    logger: pino({ level: 'silent' }),
+    alertStaff: (order) => alerts.push(order),
+  });
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   t.after(async () => {
@@ -53,7 +61,7 @@ export async function startServer(t: TestContext, { redis, production = false }:
     return { Cookie: response.headers.getSetCookie()[0]!.split(';')[0]! };
   };
 
-  return { db, url, request, signIn };
+  return { db, url, alerts, request, signIn };
 }
 
 // oxlint-disable-next-line typescript/no-explicit-any -- the assertions check the shape

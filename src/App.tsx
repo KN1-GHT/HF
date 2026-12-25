@@ -16,7 +16,9 @@ import { ProductSkeleton, ShopSkeleton, TrackSkeleton } from './components/PageS
 import { ScrollProgress } from './components/ScrollProgress';
 import { Toast, type ToastMessage } from './components/Toast';
 import { TrustBar } from './components/TrustBar';
+import { NewYearOffer } from './components/NewYearOffer';
 import { subscribe, type OrderLookup } from './data/api';
+import { addItem, loadBag, loadWishlist, perfumeItem, saveBag, saveWishlist, setItem } from './data/bag';
 import {
   EMPTY_FILTERS,
   fullBottleOf,
@@ -25,7 +27,9 @@ import {
   type ShopPaging,
 } from './data/catalogDetails';
 import { FULL_CATALOG } from './data/fragrances';
+import { NEW_YEAR_SET } from './data/sets';
 import { useRoute } from './hooks/useRoute';
+import { hasStockFor, refreshStock, useLowStock } from './hooks/useStock';
 import { useSectionScroll, type SectionDefinition } from './hooks/useSectionScroll';
 import type {
   CartItem,
@@ -36,6 +40,7 @@ import type {
 
 const PAGE_SECTIONS: SectionDefinition[] = [
   { id: 'top', label: 'Spring' },
+  { id: 'new-year', label: 'New Year' },
   { id: 'spring-curation', label: 'Highlights' },
   { id: 'fragrance-family', label: 'Families' },
   { id: 'curated-essentials', label: 'Essentials' },
@@ -80,6 +85,7 @@ function withRetry<T>(load: () => Promise<T>): () => Promise<T> {
 const loadProductPage = withRetry(() => import('./components/ProductPage'));
 const loadShopPage = withRetry(() => import('./components/ShopPage'));
 const loadTrackPage = withRetry(() => import('./components/TrackPage'));
+const loadInfoPages = withRetry(() => import('./components/InfoPages'));
 const loadCartDrawer = withRetry(() => import('./components/CartDrawer'));
 const loadSearchModal = withRetry(() => import('./components/SearchModal'));
 const loadScentQuizModal = withRetry(() => import('./components/ScentQuizModal'));
@@ -92,6 +98,15 @@ const ShopPage = lazy(() =>
 );
 const TrackPage = lazy(() =>
   loadTrackPage().then((m) => ({ default: m.TrackPage })),
+);
+const PrivacyPage = lazy(() =>
+  loadInfoPages().then((m) => ({ default: m.PrivacyPage })),
+);
+const FaqPage = lazy(() =>
+  loadInfoPages().then((m) => ({ default: m.FaqPage })),
+);
+const UnsubscribePage = lazy(() =>
+  loadInfoPages().then((m) => ({ default: m.UnsubscribePage })),
 );
 const CartDrawer = lazy(() =>
   loadCartDrawer().then((m) => ({ default: m.CartDrawer })),
@@ -123,6 +138,7 @@ function usePrefetchOnIdle() {
           loadProductPage,
           loadShopPage,
           loadTrackPage,
+          loadInfoPages,
           loadCartDrawer,
           loadSearchModal,
           loadScentQuizModal,
@@ -151,6 +167,8 @@ function usePrefetchOnIdle() {
   }, []);
 }
 
+const INFO_PAGES = { privacy: PrivacyPage, faq: FaqPage, unsubscribe: UnsubscribePage };
+
 /** True from the first time `open` is true, so a closed panel is never loaded early. */
 function useHasOpened(open: boolean) {
   const [opened, setOpened] = useState(open);
@@ -166,7 +184,8 @@ export function App() {
       : null;
   const onShop = route.name === 'shop';
   const onTrack = route.name === 'track';
-  const onHome = openFragrance === null && !onShop && !onTrack;
+  const InfoPage = route.name in INFO_PAGES ? INFO_PAGES[route.name as keyof typeof INFO_PAGES] : null;
+  const onHome = openFragrance === null && !onShop && !onTrack && !InfoPage;
   const [shopFilters, setShopFilters] = useState<ShopFilters>(EMPTY_FILTERS);
   // Kept here so Back from a perfume returns to a list of the same length.
   const [shopPaging, setShopPaging] = useState<ShopPaging | null>(null);
@@ -175,8 +194,8 @@ export function App() {
   const [activeFamilyFilter, setActiveFamilyFilter] =
     useState<FragranceFamilyId | null>(null);
   const [activeBrandFilter, setActiveBrandFilter] = useState<string | null>(null);
-  const [wishlist, setWishlist] = useState<string[]>([]);
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [wishlist, setWishlist] = useState(loadWishlist);
+  const [cart, setCart] = useState(loadBag);
   const [recentOrder, setRecentOrder] = useState<OrderLookup | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -187,7 +206,11 @@ export function App() {
   const cartMounted = useHasOpened(cartOpen);
   const searchMounted = useHasOpened(searchOpen);
   const quizMounted = useHasOpened(quizOpen);
+  const stock = useLowStock();
   usePrefetchOnIdle();
+  useEffect(refreshStock, []);
+  useEffect(() => saveBag(cart), [cart]);
+  useEffect(() => saveWishlist(wishlist), [wishlist]);
 
   const showToast = useCallback(
     (text: string, actionLabel?: string, onAction?: () => void) => {
@@ -260,47 +283,42 @@ export function App() {
     [showToast, wishlist],
   );
 
-  /** Adds to the bag; without a choice, one full bottle. */
-  const addToCart = useCallback((fragrance: Fragrance, choice?: BagChoice) => {
-    const { size, atomizer, quantity } = choice ?? {
-      size: fullBottleOf(fragrance),
-      quantity: 1,
-    };
-    const key = `${fragrance.id}:${size.id}:${atomizer?.id ?? ''}`;
-    setCart((prev) => {
-      if (prev.some((entry) => entry.key === key)) {
-        return prev.map((entry) =>
-          entry.key === key ? { ...entry, quantity: entry.quantity + quantity } : entry,
-        );
+  /** False, with a message, when the shelf does not have enough for this too. */
+  const addToCart = useCallback(
+    (item: CartItem): boolean => {
+      const next = addItem(cart, item);
+      if (!hasStockFor(stock, next)) {
+        showToast(`We do not have that many of ${item.product.name}.`);
+        return false;
       }
-      return [
-        ...prev,
-        {
-          key,
-          fragrance,
-          sizeId: size.id,
-          sizeLabel: size.kind === 'decant' ? `${size.label} decant` : size.label,
-          priceNpr: size.priceNpr,
-          atomizer: atomizer && { id: atomizer.id, label: atomizer.label, color: atomizer.color },
-          quantity,
-        },
-      ];
-    });
-  }, []);
-
-  const handleAddToBag = useCallback(
-    (fragrance: Fragrance, choice?: BagChoice) => {
-      addToCart(fragrance, choice);
-      showToast(`Added ${fragrance.name} to your bag.`, 'View bag', () =>
-        setCartOpen(true),
-      );
+      setCart(next);
+      return true;
     },
-    [addToCart, setCartOpen, showToast],
+    [cart, showToast, stock],
+  );
+
+  const addWithToast = useCallback(
+    (item: CartItem): boolean => {
+      const added = addToCart(item);
+      if (added) {
+        showToast(`Added ${item.product.name} to your bag.`, 'View bag', () => setCartOpen(true));
+      }
+      return added;
+    },
+    [addToCart, showToast],
+  );
+
+  /** Without a choice, adds one full bottle. */
+  const handleAddToBag = useCallback(
+    (fragrance: Fragrance, choice?: BagChoice) =>
+      addWithToast(
+        perfumeItem(fragrance, choice ?? { size: fullBottleOf(fragrance), quantity: 1 }),
+      ),
+    [addWithToast],
   );
 
   const handleBuyNow = (fragrance: Fragrance, choice: BagChoice) => {
-    addToCart(fragrance, choice);
-    setCartOpen(true);
+    if (addToCart(perfumeItem(fragrance, choice))) setCartOpen(true);
   };
 
   const handleUpdateQty = (key: string, delta: number) => {
@@ -359,7 +377,13 @@ export function App() {
         setCartOpen(true);
         break;
       case 'track':
-        navigate({ name: 'track' });
+      case 'faq':
+      case 'privacy':
+      case 'unsubscribe':
+        navigate({ name: action });
+        break;
+      case 'new-year':
+        goToSection('new-year');
         break;
       case 'new-arrivals':
       case 'unisex':
@@ -470,11 +494,19 @@ export function App() {
                 />
               </Suspense>
             </LoadBoundary>
+          ) : InfoPage ? (
+            <LoadBoundary resetKey={route.name} fallback={PAGE_LOAD_FAILED}>
+              <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
+                <InfoPage onGoHome={() => goToSection('top')} />
+              </Suspense>
+            </LoadBoundary>
           ) : (
             <>
               <HeroSection
                 onExplore={() => scrollToId('spring-curation')}
               />
+
+              <NewYearOffer onAddSet={(scents) => addWithToast(setItem(NEW_YEAR_SET, scents))} />
 
               <FeaturedCarousel
                 wishlist={wishlist}
@@ -498,7 +530,7 @@ export function App() {
                 onOpenQuiz={() => setQuizOpen(true)}
               />
 
-              <MembersSection />
+              <MembersSection onCheckPoints={() => navigate({ name: 'track' })} />
 
               <BrandMarquee onSelectBrand={handleSelectBrand} />
 

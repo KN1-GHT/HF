@@ -2,6 +2,7 @@ import { Redis } from 'ioredis';
 import { pino } from 'pino';
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
+import { createOrderAlerts } from './order-alerts.ts';
 import { openDatabase } from './open-database.ts';
 
 const logger = pino();
@@ -14,9 +15,15 @@ const redis = config.redisUrl
 redis?.on('error', (err) => logger.error({ err }, 'redis error'));
 await redis?.connect();
 
-const server = createApp({ config, db, redis, logger }).listen(config.port, (error) => {
+const server = createApp({
+  config,
+  db,
+  redis,
+  logger,
+  alertStaff: createOrderAlerts(config, logger),
+}).listen(config.port, (error) => {
   if (error) throw error;
-  logger.info({ port: config.port }, 'listening');
+  logger.info({ port: config.port, orderAlerts: Boolean(config.alerts) }, 'listening');
 });
 
 function shutDown() {

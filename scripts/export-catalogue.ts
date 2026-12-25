@@ -1,5 +1,5 @@
 /**
- * Copies perfume names, sizes and prices from the website into the server, which
+ * Copies perfumes, sets, prices and reward tiers from the website into the server, which
  * prices orders from its own copy. With --check, only reports whether the copy
  * is up to date.
  */
@@ -10,6 +10,7 @@ const TARGET = 'server/src/catalogue.json';
 
 type Catalogue = typeof import('../src/data/catalogDetails.ts');
 type Fragrances = typeof import('../src/data/fragrances.ts');
+type Sets = typeof import('../src/data/sets.ts');
 
 const vite = await createServer({
   configFile: false,
@@ -19,7 +20,10 @@ const vite = await createServer({
 });
 try {
   const { ATOMIZERS, sizesOf } = (await vite.ssrLoadModule('/src/data/catalogDetails.ts')) as Catalogue;
-  const { FULL_CATALOG } = (await vite.ssrLoadModule('/src/data/fragrances.ts')) as Fragrances;
+  const { FULL_CATALOG, MEMBER_TIERS } = (await vite.ssrLoadModule(
+    '/src/data/fragrances.ts',
+  )) as Fragrances;
+  const { NEW_YEAR_SET } = (await vite.ssrLoadModule('/src/data/sets.ts')) as Sets;
 
   const catalogue = {
     atomizers: ATOMIZERS.map(({ id, label }) => ({ id, label })),
@@ -32,6 +36,21 @@ try {
         priceNpr,
         isDecant: kind === 'decant',
       })),
+    })),
+    sets: [NEW_YEAR_SET].map(({ id, brand, name, picks, sizeId, sizeLabel, priceNpr, scents }) => ({
+      id,
+      name: `${brand} ${name}`,
+      picks,
+      sizeId,
+      sizeLabel,
+      priceNpr,
+      scents: scents.map((scent) => ({ id: scent.id, name: scent.name })),
+    })),
+    tiers: MEMBER_TIERS.map(({ id, name, minPoints, pointValueNpr }) => ({
+      id,
+      name,
+      minPoints,
+      pointValueNpr,
     })),
   };
   const json = `${JSON.stringify(catalogue, null, 2)}\n`;

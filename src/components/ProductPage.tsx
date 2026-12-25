@@ -36,6 +36,7 @@ import { PopNumber } from './fx/PopNumber';
 import { SuccessCheck } from './fx/SuccessCheck';
 import { TextSwap } from './fx/TextSwap';
 import { ProductCard } from './ProductCard';
+import { leftOf, useLowStock } from '../hooks/useStock';
 import { useScentProfile } from '../hooks/useScentProfile';
 import { NoteCredits, NoteRows } from './ScentProfile';
 import { WEAR_ICONS } from './wearIcons';
@@ -233,7 +234,8 @@ interface ProductPageProps {
   fragrance: Fragrance;
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
-  onAddToBag: (fragrance: Fragrance, choice?: BagChoice) => void;
+  /** False when it could not be added. */
+  onAddToBag: (fragrance: Fragrance, choice?: BagChoice) => boolean;
   onBuyNow: (fragrance: Fragrance, choice: BagChoice) => void;
   onOpenProduct: (fragrance: Fragrance) => void;
   onBrowse: (preset: Partial<ShopFilters>) => void;
@@ -264,6 +266,9 @@ export function ProductPage({
   const [justAdded, setJustAdded] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
 
+  const left = leftOf(useLowStock(), fragrance.id, size.id);
+  const soldOut = left === 0;
+
   const hasDecants = sizes.some((s) => s.kind === 'decant');
   const slides: Slide[] = [
     { kind: 'photo', src: fragrance.image },
@@ -284,7 +289,7 @@ export function ProductPage({
   const choice = (): BagChoice => ({
     size,
     atomizer: size.kind === 'decant' ? atomizer : undefined,
-    quantity,
+    quantity: Math.min(quantity, left),
   });
 
   const pickSize = (next: SizeOption) => {
@@ -294,7 +299,7 @@ export function ProductPage({
   };
 
   const handleAdd = () => {
-    onAddToBag(fragrance, choice());
+    if (!onAddToBag(fragrance, choice())) return;
     setJustAdded(true);
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setJustAdded(false), 1600);
@@ -469,9 +474,10 @@ export function ProductPage({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+                  onClick={() => setQuantity((q) => Math.min(10, left, q + 1))}
+                  disabled={quantity >= Math.min(10, left)}
                   aria-label="One more"
-                  className="grid h-full w-10 place-items-center text-ink"
+                  className="grid h-full w-10 place-items-center text-ink transition-opacity disabled:opacity-30"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -480,10 +486,13 @@ export function ProductPage({
               <button
                 type="button"
                 onClick={handleAdd}
-                className="flex h-12 flex-1 items-center justify-center rounded-md bg-night px-6 text-[12px] font-bold tracking-[0.16em] text-white uppercase transition-colors duration-300 hover:bg-[#25415F]"
+                disabled={soldOut}
+                className="flex h-12 flex-1 items-center justify-center rounded-md bg-night px-6 text-[12px] font-bold tracking-[0.16em] text-white uppercase transition-colors duration-300 hover:bg-[#25415F] disabled:opacity-50 disabled:hover:bg-night"
               >
-                <TextSwap swapKey={justAdded ? 'added' : 'add'}>
-                  {justAdded ? (
+                <TextSwap swapKey={soldOut ? 'sold-out' : justAdded ? 'added' : 'add'}>
+                  {soldOut ? (
+                    'Sold out'
+                  ) : justAdded ? (
                     <>
                       Added
                       <SuccessCheck className="h-[18px] w-[18px]" />
@@ -496,11 +505,18 @@ export function ProductPage({
               <button
                 type="button"
                 onClick={() => onBuyNow(fragrance, choice())}
-                className="h-12 rounded-md border border-ink px-6 text-[12px] font-bold tracking-[0.16em] text-ink uppercase transition-colors duration-300 hover:bg-night hover:text-white max-sm:w-full"
+                disabled={soldOut}
+                className="h-12 rounded-md border border-ink px-6 text-[12px] font-bold tracking-[0.16em] text-ink uppercase transition-colors duration-300 hover:bg-night hover:text-white disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink max-sm:w-full"
               >
                 Buy now
               </button>
             </div>
+
+            <p role="status" className="mt-3 text-[13px] font-semibold text-ochre empty:hidden">
+              {soldOut
+                ? 'This size is sold out. Another size may still be here.'
+                : left !== Infinity && `Only ${left} left in this size.`}
+            </p>
 
             <ul className="mt-7 grid grid-cols-3 gap-2 border-t border-line pt-6 text-center text-[11.5px] leading-snug text-muted">
               <li className="flex flex-col items-center gap-2">

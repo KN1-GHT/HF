@@ -1,0 +1,115 @@
+import type { CartItem, Fragrance } from '../types/fragrance';
+import { ATOMIZERS, sizesOf, type BagChoice } from './catalogDetails';
+import { FULL_CATALOG } from './fragrances';
+import { NEW_YEAR_SET, type ScentSet } from './sets';
+
+const BAG_KEY = 'hf:bag';
+const WISHLIST_KEY = 'hf:wishlist';
+
+/** What is saved for one line: choices only, so names and prices are always current. */
+type SavedItem =
+  | { perfumeId: string; sizeId: string; atomizerId?: string; quantity: number }
+  | { setId: string; scents: string[]; quantity: number };
+
+export function perfumeItem(
+  fragrance: Fragrance,
+  { size, atomizer, quantity }: BagChoice,
+): CartItem {
+  return {
+    key: `${fragrance.id}:${size.id}:${atomizer?.id ?? ''}`,
+    product: fragrance,
+    sizeId: size.id,
+    sizeLabel: size.kind === 'decant' ? `${size.label} decant` : size.label,
+    priceNpr: size.priceNpr,
+    atomizer: atomizer && { id: atomizer.id, label: atomizer.label, color: atomizer.color },
+    quantity,
+  };
+}
+
+export function setItem(set: ScentSet, chosen: string[], quantity = 1): CartItem {
+  const scents = [...chosen].sort();
+  return {
+    key: `${set.id}:${scents.join(',')}`,
+    product: set,
+    sizeId: 'set',
+    sizeLabel: `${set.picks} × ${set.sizeLabel}`,
+    priceNpr: set.priceNpr,
+    scents,
+    quantity,
+  };
+}
+
+/** "Senja × 2, Inferno": what is in a set. */
+export function describeScents(scents: string[]): string {
+  return NEW_YEAR_SET.scents
+    .map(({ id, name }) => ({ name, count: scents.filter((scent) => scent === id).length }))
+    .filter(({ count }) => count > 0)
+    .map(({ name, count }) => (count > 1 ? `${name} × ${count}` : name))
+    .join(', ');
+}
+
+/** Adds an item, or more of it if the bag already has the same one. */
+export function addItem(items: CartItem[], added: CartItem): CartItem[] {
+  if (!items.some(({ key }) => key === added.key)) return [...items, added];
+  return items.map((item) =>
+    item.key === added.key ? { ...item, quantity: item.quantity + added.quantity } : item,
+  );
+}
+
+function read(key: string): unknown[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return []; // Storage is blocked, or holds something we did not write.
+  }
+}
+
+function write(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage is full or blocked. The bag still works until the page closes.
+  }
+}
+
+/** Null for anything we no longer sell. */
+function restore(saved: SavedItem): CartItem | null {
+  const { quantity } = saved;
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) return null;
+
+  if ('setId' in saved) {
+    const isValid =
+      saved.setId === NEW_YEAR_SET.id &&
+      Array.isArray(saved.scents) &&
+      saved.scents.length === NEW_YEAR_SET.picks &&
+      saved.scents.every((id) => NEW_YEAR_SET.scents.some((scent) => scent.id === id));
+    return isValid ? setItem(NEW_YEAR_SET, saved.scents, quantity) : null;
+  }
+
+  const fragrance = FULL_CATALOG.find(({ id }) => id === saved.perfumeId);
+  const size = fragrance && sizesOf(fragrance).find(({ id }) => id === saved.sizeId);
+  const atomizer = ATOMIZERS.find(({ id }) => id === saved.atomizerId);
+  if (!fragrance || !size || (size.kind === 'decant') !== Boolean(atomizer)) return null;
+  return perfumeItem(fragrance, { size, atomizer, quantity });
+}
+
+export const loadBag = (): CartItem[] =>
+  read(BAG_KEY)
+    .map((saved) => (typeof saved === 'object' && saved ? restore(saved as SavedItem) : null))
+    .filter((item) => item !== null);
+
+export const saveBag = (items: CartItem[]) =>
+  write(
+    BAG_KEY,
+    items.map(({ product, sizeId, atomizer, scents, quantity }): SavedItem =>
+      scents
+        ? { setId: product.id, scents, quantity }
+        : { perfumeId: product.id, sizeId, atomizerId: atomizer?.id, quantity },
+    ),
+  );
+
+export const loadWishlist = (): string[] =>
+  FULL_CATALOG.map(({ id }) => id).filter((id) => read(WISHLIST_KEY).includes(id));
+
+export const saveWishlist = (ids: string[]) => write(WISHLIST_KEY, ids);

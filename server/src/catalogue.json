@@ -554,5 +554,63 @@
         }
       ]
     }
+  ],
+  "sets": [
+    {
+      "id": "mykonos-new-year-set",
+      "name": "MYKONOS New Year Set",
+      "picks": 5,
+      "sizeId": "5ml",
+      "sizeLabel": "5 ml",
+      "priceNpr": 5000,
+      "scents": [
+        {
+          "id": "mykonos-senja",
+          "name": "Senja"
+        },
+        {
+          "id": "mykonos-inferno",
+          "name": "Inferno"
+        },
+        {
+          "id": "mykonos-marbella",
+          "name": "Marbella"
+        },
+        {
+          "id": "mykonos-inception",
+          "name": "Inception"
+        },
+        {
+          "id": "mykonos-imperium",
+          "name": "Imperium"
+        }
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "id": "top-note",
+      "name": "The Explorer",
+      "minPoints": 0,
+      "pointValueNpr": 1
+    },
+    {
+      "id": "middle-note",
+      "name": "The Curator",
+      "minPoints": 1001,
+      "pointValueNpr": 1.5
+    },
+    {
+      "id": "base-note",
+      "name": "The Connoisseur",
+      "minPoints": 3501,
+      "pointValueNpr": 2
+    },
+    {
+      "id": "sillage",
+      "name": "The Inner Circle",
+      "minPoints": 7501,
+      "pointValueNpr": 3
+    }
   ]
 }

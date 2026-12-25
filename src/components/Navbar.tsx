@@ -14,7 +14,7 @@ import { useState } from 'react';
 import type { Collection, Gender, ShopFilters } from '../data/catalogDetails';
 import { NAV_ITEMS } from '../data/fragrances';
 import { useEscape } from '../hooks/useEscape';
-import { trackPath } from '../hooks/useRoute';
+import { pagePath } from '../hooks/useRoute';
 import { IconSwap } from './fx/TextSwap';
 import { PopNumber } from './fx/PopNumber';
 
@@ -317,7 +317,7 @@ export function Navbar({
           </button>
           <span aria-hidden="true" className="mx-3 h-7 w-px bg-white/80 max-sm:hidden" />
           <a
-            href={trackPath()}
+            href={pagePath('track')}
             onClick={(e) => {
               e.preventDefault();
               onNavigate('#track');
@@ -397,7 +397,7 @@ export function Navbar({
                 </a>
               ))}
               <a
-                href={trackPath()}
+                href={pagePath('track')}
                 onClick={(e) => {
                   e.preventDefault();
                   setMobileOpen(false);

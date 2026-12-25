@@ -1,4 +1,4 @@
-import type { ComponentProps, FormEvent } from 'react';
+import type { ComponentProps, FormEvent, ReactNode } from 'react';
 import type { OrderDetails } from '../data/api';
 
 export const CHECKOUT_FORM_ID = 'checkout-form';
@@ -11,10 +11,12 @@ interface CheckoutFormProps {
   onChange: (details: OrderDetails) => void;
   onSubmit: () => void;
   disabled: boolean;
+  /** Shown below the fields. */
+  children?: ReactNode;
 }
 
 /** Contact and delivery details. The submit button sits outside, in the bag's footer. */
-export function CheckoutForm({ details, onChange, onSubmit, disabled }: CheckoutFormProps) {
+export function CheckoutForm({ details, onChange, onSubmit, disabled, children }: CheckoutFormProps) {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     onSubmit();
@@ -58,6 +60,7 @@ export function CheckoutForm({ details, onChange, onSubmit, disabled }: Checkout
           Note for us (optional)
           <textarea rows={2} maxLength={500} className={`${CONTROL} py-2.5`} {...bind('note')} />
         </label>
+        {children}
       </fieldset>
     </form>
   );

@@ -3,8 +3,16 @@ import { z } from 'zod';
 import type { Database, Queryable } from '../db.ts';
 
 const PERMISSIONS = {
-  admin: ['orders:read', 'orders:update', 'sales:read', 'subscribers:read', 'staff:manage'],
-  fulfilment: ['orders:read', 'orders:update'],
+  admin: [
+    'orders:read',
+    'orders:update',
+    'stock:read',
+    'stock:update',
+    'sales:read',
+    'subscribers:read',
+    'staff:manage',
+  ],
+  fulfilment: ['orders:read', 'orders:update', 'stock:read', 'stock:update'],
 } as const;
 
 export type Role = keyof typeof PERMISSIONS;

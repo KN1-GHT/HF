@@ -14,8 +14,7 @@ export function normalizeReference(input: string): string {
 /** The part of a Nepali number that stays the same with or without +977 or a leading 0. */
 export function subscriberNumber(phone: string): string {
   const digits = phone.replace(/\D/g, '').replace(/^00/, '');
-  const local = digits.length > 10 ? digits.replace(/^977/, '') : digits;
-  return local.replace(/^0/, '');
+  return digits.replace(/^977(?=\d{8})/, '').replace(/^0/, '');
 }
 
 export function isSamePhone(a: string, b: string): boolean {

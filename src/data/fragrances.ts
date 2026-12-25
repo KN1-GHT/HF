@@ -586,7 +586,8 @@ export const MEMBER_TIERS: MemberTier[] = [
     levelLabel: 'Level 1 collection',
     name: 'The Explorer',
     subtitle: '0 – 1,000 points',
-    isCurrent: true,
+    minPoints: 0,
+    pointValueNpr: 1,
     perks: [
       'Welcome 2ml decant credit',
       'Early access to seasonal drops',
@@ -598,6 +599,8 @@ export const MEMBER_TIERS: MemberTier[] = [
     levelLabel: 'Level 2 collection',
     name: 'The Curator',
     subtitle: '1,001 – 3,500 points',
+    minPoints: 1001,
+    pointValueNpr: 1.5,
     perks: [
       'Everything in The Explorer',
       'Complimentary express delivery across Nepal',
@@ -609,6 +612,8 @@ export const MEMBER_TIERS: MemberTier[] = [
     levelLabel: 'Level 3 collection',
     name: 'The Connoisseur',
     subtitle: '3,501 – 7,500 points',
+    minPoints: 3501,
+    pointValueNpr: 2,
     perks: [
       'Everything in The Curator',
       'Private scent wardrobe consultation',
@@ -620,6 +625,8 @@ export const MEMBER_TIERS: MemberTier[] = [
     levelLabel: 'Level 4 collection',
     name: 'The Inner Circle',
     subtitle: '7,501+ points',
+    minPoints: 7501,
+    pointValueNpr: 3,
     perks: [
       'Everything in The Connoisseur',
       'Annual bespoke fragrance gift curation',

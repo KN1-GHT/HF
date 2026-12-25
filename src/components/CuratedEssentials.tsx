@@ -14,7 +14,7 @@ interface CuratedEssentialsProps {
   onResetFilters: () => void;
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
-  onAddToBag: (fragrance: Fragrance) => void;
+  onAddToBag: (fragrance: Fragrance) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
   onOpenQuiz: () => void;
 }
