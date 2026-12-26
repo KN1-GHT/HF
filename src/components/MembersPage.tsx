@@ -36,14 +36,6 @@ const WAYS_TO_SPEND = [
   },
 ];
 
-/** What every member gets. */
-const BENEFITS = [
-  'Points on every order',
-  'Welcome 2 ml decant credit',
-  'Early access to seasonal drops',
-  'Dedicated fragrance care support',
-];
-
 const QUESTIONS = [
   {
     q: 'How do I join?',
@@ -131,10 +123,6 @@ export function MembersPage({ onGoHome, onOpenBazaar, onOpenAccount, onShop }: M
               </li>
             ))}
           </ul>
-          <div className="mx-auto mt-10 max-w-4xl">
-            <h3 className="font-display text-2xl">Every member gets</h3>
-            <CheckList items={BENEFITS} />
-          </div>
         </div>
       </section>
 
