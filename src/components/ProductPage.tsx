@@ -28,7 +28,7 @@ import {
 } from '../data/catalogDetails';
 import { pointsEarnedBy } from '../data/rewards';
 import { formatNpr } from '../data/fragrances';
-import type { Fragrance } from '../types/fragrance';
+import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
 import { DecantVial } from './DecantVial';
 import { LikeButton } from './fx/LikeButton';
@@ -238,6 +238,7 @@ interface ProductPageProps {
   onAddToBag: (fragrance: Fragrance, choice?: BagChoice) => boolean;
   onBuyNow: (fragrance: Fragrance, choice: BagChoice) => void;
   onOpenProduct: (fragrance: Fragrance) => void;
+  onOpenFamily: (family: FragranceFamilyId) => void;
   onBrowse: (preset: Partial<ShopFilters>) => void;
   onGoHome: () => void;
 }
@@ -250,6 +251,7 @@ export function ProductPage({
   onAddToBag,
   onBuyNow,
   onOpenProduct,
+  onOpenFamily,
   onBrowse,
   onGoHome,
 }: ProductPageProps) {
@@ -659,6 +661,7 @@ export function ProductPage({
                   onToggleWishlist={onToggleWishlist}
                   onAddToBag={onAddToBag}
                   onOpenProduct={onOpenProduct}
+                  onOpenFamily={onOpenFamily}
                 />
               ))}
             </div>

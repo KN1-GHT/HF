@@ -1,9 +1,11 @@
 import { ArrowRight } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { sizesOf } from '../data/catalogDetails';
+import { familyOfNote, familySectionId } from '../data/families';
 import { formatNpr } from '../data/fragrances';
+import { pagePath } from '../hooks/useRoute';
 import { leftOf, useLowStock } from '../hooks/useStock';
-import type { Fragrance } from '../types/fragrance';
+import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
 import { LikeButton } from './fx/LikeButton';
 import { SuccessCheck } from './fx/SuccessCheck';
@@ -19,9 +21,11 @@ interface ProductCardProps {
   /** False when it could not be added. */
   onAddToBag: (fragrance: Fragrance) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
+  /** Opens the families page at this family. */
+  onOpenFamily: (family: FragranceFamilyId) => void;
 }
 
-const VISIBLE_NOTES = 3;
+const VISIBLE_NOTES = 4;
 
 // Memoised: the app re-renders whenever the active section changes on scroll.
 export const ProductCard = memo(function ProductCard({
@@ -30,6 +34,7 @@ export const ProductCard = memo(function ProductCard({
   onToggleWishlist,
   onAddToBag,
   onOpenProduct,
+  onOpenFamily,
 }: ProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
@@ -52,9 +57,6 @@ export const ProductCard = memo(function ProductCard({
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setJustAdded(false), 1600);
   };
-
-  const { top, heart, base } = fragrance.pyramid;
-  const moreCount = top.length + heart.length + base.length - VISIBLE_NOTES;
 
   return (
     <TiltCard max={3} className="on-light flex h-full flex-col rounded-xl border border-line/70 bg-paper p-[18px] transition-shadow duration-500 hover:shadow-soft">
@@ -109,14 +111,18 @@ export const ProductCard = memo(function ProductCard({
         className="@container relative z-10 mt-auto cursor-pointer pt-4"
         onClick={(e) => {
           // Above the stretched link, so the notes still react to the pointer.
-          if (!(e.target as Element).closest('button')) onOpenProduct(fragrance);
+          if (!(e.target as Element).closest('a, button')) onOpenProduct(fragrance);
         }}
       >
         <NoteRow
           notes={fragrance.notes.slice(0, VISIBLE_NOTES)}
-          moreCount={moreCount}
-          onMore={() => onOpenProduct(fragrance)}
-          moreLabel={`See ${moreCount} more notes in ${fragrance.name}`}
+          linkFor={(note) => {
+            const family = familyOfNote(note, fragrance);
+            return {
+              href: pagePath('families', familySectionId(family)),
+              onOpen: () => onOpenFamily(family),
+            };
+          }}
           className="justify-center @max-[212px]:[zoom:0.8]"
         />
 

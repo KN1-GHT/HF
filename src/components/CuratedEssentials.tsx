@@ -16,6 +16,7 @@ interface CuratedEssentialsProps {
   onToggleWishlist: (id: string) => void;
   onAddToBag: (fragrance: Fragrance) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
+  onOpenFamily: (family: FragranceFamilyId) => void;
   onOpenQuiz: () => void;
 }
 
@@ -29,6 +30,7 @@ export function CuratedEssentials({
   onToggleWishlist,
   onAddToBag,
   onOpenProduct,
+  onOpenFamily,
   onOpenQuiz,
 }: CuratedEssentialsProps) {
   const visibleFragrances = FULL_CATALOG.filter(
@@ -113,6 +115,7 @@ export function CuratedEssentials({
                     onToggleWishlist={onToggleWishlist}
                     onAddToBag={onAddToBag}
                     onOpenProduct={onOpenProduct}
+                    onOpenFamily={onOpenFamily}
                   />
                 </motion.div>
               ))}

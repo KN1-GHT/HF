@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SPRING_HIGHLIGHTS } from '../data/fragrances';
-import type { Fragrance } from '../types/fragrance';
+import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { ArrowButtons } from './fx/ArrowButtons';
 import { TextReveal } from './fx/TextReveal';
 import { ProductCard } from './ProductCard';
@@ -11,6 +11,7 @@ interface FeaturedCarouselProps {
   onToggleWishlist: (id: string) => void;
   onAddToBag: (fragrance: Fragrance) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
+  onOpenFamily: (family: FragranceFamilyId) => void;
 }
 
 export function FeaturedCarousel({
@@ -18,6 +19,7 @@ export function FeaturedCarousel({
   onToggleWishlist,
   onAddToBag,
   onOpenProduct,
+  onOpenFamily,
 }: FeaturedCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -77,6 +79,7 @@ export function FeaturedCarousel({
               onToggleWishlist={onToggleWishlist}
               onAddToBag={onAddToBag}
               onOpenProduct={onOpenProduct}
+              onOpenFamily={onOpenFamily}
             />
           </Reveal>
         ))}

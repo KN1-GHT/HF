@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FAMILY_WEAR, SEASONS, TIMES, labelOf } from '../data/catalogDetails';
-import { FAMILY_DETAILS } from '../data/families';
+import { FAMILY_DETAILS, familySectionId } from '../data/families';
 import { FRAGRANCE_FAMILIES, FULL_CATALOG } from '../data/fragrances';
 import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { ChevronOpen } from './fx/ChevronOpen';
@@ -14,6 +14,8 @@ import { NoteRow } from './ScentNoteBadge';
 import { OCCASION_ICONS, WEAR_ICONS } from './wearIcons';
 
 interface FamiliesPageProps {
+  /** Where to open the page. A new object scrolls again, even to the same section. */
+  target: { section?: string };
   onGoHome: () => void;
   onOpenGuide: () => void;
   onOpenQuiz: () => void;
@@ -21,6 +23,7 @@ interface FamiliesPageProps {
   onToggleWishlist: (id: string) => void;
   onAddToBag: (fragrance: Fragrance) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
+  onOpenFamily: (family: FragranceFamilyId) => void;
 }
 
 const PHOTO_POSITION = { left: 'object-left', right: 'object-right' };
@@ -66,6 +69,7 @@ const wearTilesOf = (id: FragranceFamilyId) =>
   }));
 
 export function FamiliesPage({
+  target,
   onGoHome,
   onOpenGuide,
   onOpenQuiz,
@@ -73,12 +77,19 @@ export function FamiliesPage({
   onToggleWishlist,
   onAddToBag,
   onOpenProduct,
+  onOpenFamily,
 }: FamiliesPageProps) {
   const [jumpTo, setJumpTo] = useState<FragranceFamilyId | null>(null);
 
+  useEffect(() => {
+    if (target.section) {
+      document.getElementById(target.section)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+  }, [target]);
+
   const jump = (id: FragranceFamilyId) => {
     setJumpTo(id);
-    document.getElementById(`family-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById(familySectionId(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -153,7 +164,7 @@ export function FamiliesPage({
         return (
           <section
             key={family.id}
-            id={`family-${family.id}`}
+            id={familySectionId(family.id)}
             aria-labelledby={`family-${family.id}-heading`}
             className={`on-light scroll-mt-24 py-14 text-ink lg:py-20 ${tint}`}
           >
@@ -248,6 +259,7 @@ export function FamiliesPage({
                           onToggleWishlist={onToggleWishlist}
                           onAddToBag={onAddToBag}
                           onOpenProduct={onOpenProduct}
+                          onOpenFamily={onOpenFamily}
                         />
                       </li>
                     ))}

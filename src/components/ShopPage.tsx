@@ -35,7 +35,7 @@ import {
 import { FULL_CATALOG, formatNpr } from '../data/fragrances';
 import { toScentNote } from '../data/scento';
 import { useEscape } from '../hooks/useEscape';
-import type { Fragrance } from '../types/fragrance';
+import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { FilterSearch, type FilterOption } from './FilterSearch';
 import { ProductCard } from './ProductCard';
 import { NotePicture } from './ScentNoteBadge';
@@ -393,6 +393,7 @@ interface ShopPageProps {
   onToggleWishlist: (id: string) => void;
   onAddToBag: (fragrance: Fragrance) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
+  onOpenFamily: (family: FragranceFamilyId) => void;
   onGoHome: () => void;
   /** Told when the mobile filter drawer opens or closes, to pause page scrolling. */
   onDrawerChange: (open: boolean) => void;
@@ -431,6 +432,7 @@ export function ShopPage({
   onToggleWishlist,
   onAddToBag,
   onOpenProduct,
+  onOpenFamily,
   onGoHome,
   onDrawerChange,
   filtersHidden,
@@ -685,6 +687,7 @@ export function ShopPage({
                         onToggleWishlist={onToggleWishlist}
                         onAddToBag={onAddToBag}
                         onOpenProduct={onOpenProduct}
+                        onOpenFamily={onOpenFamily}
                       />
                     </motion.div>
                   ))}

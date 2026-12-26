@@ -20,11 +20,13 @@ export type SimplePage = (typeof SIMPLE_PAGES)[number];
 
 export type Route =
   | { name: 'home' }
-  | { name: SimplePage }
+  /** The section is the id of an element to scroll to. */
+  | { name: SimplePage; section?: string }
   | { name: 'perfume'; id: string };
 
 export const perfumePath = (id: string) => `${BASE}perfume/${id}/`;
-export const pagePath = (name: SimplePage) => `${BASE}${name}/`;
+export const pagePath = (name: SimplePage, section?: string) =>
+  `${BASE}${name}/${section ? `#${section}` : ''}`;
 
 function pathOf(route: Route): string {
   switch (route.name) {
@@ -33,7 +35,7 @@ function pathOf(route: Route): string {
     case 'perfume':
       return perfumePath(route.id);
     default:
-      return pagePath(route.name);
+      return pagePath(route.name, route.section);
   }
 }
 
@@ -42,7 +44,7 @@ function readRoute(): Route {
   if (!path.startsWith(BASE)) return { name: 'home' };
   const rest = path.slice(BASE.length);
   const page = SIMPLE_PAGES.find((name) => rest.replace(/\/$/, '') === name);
-  if (page) return { name: page };
+  if (page) return { name: page, section: window.location.hash.slice(1) || undefined };
   const id = /^perfume\/([\w-]+)\/?$/.exec(rest)?.[1];
   return id ? { name: 'perfume', id } : { name: 'home' };
 }
@@ -74,7 +76,10 @@ export function useRoute() {
 
   useLayoutEffect(() => {
     const onPopState = (event: PopStateEvent) => {
-      const update = () => setState({ route: readRoute(), scrollY: savedScroll() });
+      const route = readRoute();
+      // Back returns to where the visitor was, not to the section they arrived at.
+      if ('section' in route) route.section = undefined;
+      const update = () => setState({ route, scrollY: savedScroll() });
       // Swiping back on a phone already animates the page.
       if (event.hasUAVisualTransition) update();
       else withPageTransition(update);

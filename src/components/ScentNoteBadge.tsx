@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { findNoteImage } from '../data/noteImages';
 import type { ScentNote } from '../types/fragrance';
 
@@ -112,10 +112,8 @@ function NoteArtwork({ kind }: { kind: ScentNote['kind'] }) {
 
 interface NoteRowProps {
   notes: ScentNote[];
-  /** Notes not shown; adds a "+N more" circle that calls onMore. */
-  moreCount?: number;
-  onMore?: () => void;
-  moreLabel?: string;
+  /** Makes each note a link. */
+  linkFor?: (note: ScentNote) => { href: string; onOpen: () => void };
   className?: string;
 }
 
@@ -125,12 +123,10 @@ const NOTE_BOX =
 /** How far a note lifts, by its distance from the hovered one. */
 const LIFT = [-7, -3.5, -1.5];
 
-/** Row of scent notes. Hovering one lifts it, and its neighbours a little less. */
+/** Row of scent notes. Hovering one names and lifts it, and lifts its neighbours a little less. */
 export function NoteRow({
   notes,
-  moreCount = 0,
-  onMore,
-  moreLabel,
+  linkFor,
   className = '',
 }: NoteRowProps) {
   const [hovered, setHovered] = useState<number | null>(null);
@@ -142,40 +138,46 @@ export function NoteRow({
       className={`flex gap-3 max-[360px]:gap-1 ${className}`}
       onPointerLeave={() => setHovered(null)}
     >
-      {notes.map((note, idx) => (
-        <motion.li
-          key={note.name}
-          title={note.name}
-          onPointerEnter={() => setHovered(idx)}
-          animate={{ y: liftFor(idx) }}
-          transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-          className={`${NOTE_BOX} text-ochre`}
-        >
-          <NotePicture note={note} />
-          <span className="sr-only">{note.name}</span>
-        </motion.li>
-      ))}
-      {moreCount > 0 && (
-        <motion.li
-          onPointerEnter={() => setHovered(notes.length)}
-          animate={{ y: liftFor(notes.length) }}
-          transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-          className="shrink-0"
-        >
-          <button
-            type="button"
-            onClick={onMore}
-            aria-label={moreLabel}
-            className={`${NOTE_BOX} rounded-full bg-sand text-night text-[11px] leading-[1.05] font-semibold`}
+      {notes.map((note, idx) => {
+        const link = linkFor?.(note);
+        const content = (
+          <>
+            <NotePicture note={note} />
+            <span className="sr-only">{note.name}</span>
+          </>
+        );
+        return (
+          <motion.li
+            key={note.name}
+            onPointerEnter={() => setHovered(idx)}
+            animate={{ y: liftFor(idx) }}
+            transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+            className={`${NOTE_BOX} group/note relative text-ochre hover:z-10 focus-within:z-10`}
           >
-            <span>
-              +{moreCount}
-              <br />
-              more
+            {link ? (
+              <a
+                href={link.href}
+                onClick={(e: MouseEvent) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  link.onOpen();
+                }}
+                className="grid h-full w-full place-items-center rounded-md"
+              >
+                {content}
+              </a>
+            ) : (
+              content
+            )}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-full left-1/2 -mt-0.5 -translate-x-1/2 rounded-md bg-night px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap text-white opacity-0 shadow-soft transition-opacity duration-150 group-hover/note:opacity-100 group-has-[:focus-visible]/note:opacity-100"
+            >
+              {note.name}
             </span>
-          </button>
-        </motion.li>
-      )}
+          </motion.li>
+        );
+      })}
     </ul>
   );
 }

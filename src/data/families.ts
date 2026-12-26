@@ -1,4 +1,5 @@
-import type { FragranceFamilyId } from '../types/fragrance';
+import type { Fragrance, FragranceFamilyId, ScentNote } from '../types/fragrance';
+import { FRAGRANCE_FAMILIES } from './fragrances';
 
 /** Something to wear a family for. The kind chooses its icon. */
 export interface FamilyOccasion {
@@ -108,3 +109,22 @@ export const FAMILY_DETAILS: Record<FragranceFamilyId, FamilyDetails> = {
     tip: 'Aromatics suit clothes as well as skin. A spray on a scarf lasts for days.',
   },
 };
+
+/** Fruit and marine notes appear in every family, so they have none of their own. */
+const FAMILY_OF_KIND: Partial<Record<ScentNote['kind'], FragranceFamilyId>> = {
+  citrus: 'citrus',
+  floral: 'floral',
+  wood: 'woody',
+  resin: 'amber',
+  spice: 'amber',
+  herb: 'aromatic',
+};
+
+/** The family a perfume's note belongs to, or else the family of the perfume. */
+export const familyOfNote = (note: ScentNote, fragrance: Fragrance): FragranceFamilyId =>
+  FRAGRANCE_FAMILIES.find(({ notes }) => notes.some(({ name }) => name === note.name))?.id ??
+  FAMILY_OF_KIND[note.kind] ??
+  fragrance.family;
+
+/** The id of a family's section on the families page. */
+export const familySectionId = (id: FragranceFamilyId) => `family-${id}`;

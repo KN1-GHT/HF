@@ -33,6 +33,7 @@ import {
   type ShopFilters,
   type ShopPaging,
 } from './data/catalogDetails';
+import { familySectionId } from './data/families';
 import { FULL_CATALOG } from './data/fragrances';
 import { rewardPointsIn } from './data/rewards';
 import { refreshAccount } from './hooks/useAccount';
@@ -305,6 +306,11 @@ export function App() {
     [navigate],
   );
 
+  const handleOpenFamily = useCallback(
+    (family: FragranceFamilyId) => navigate({ name: 'families', section: familySectionId(family) }),
+    [navigate],
+  );
+
   /** Opens the shop with these filters chosen, or with the current ones kept. */
   const openShop = useCallback(
     (preset?: Partial<ShopFilters>) => {
@@ -491,6 +497,7 @@ export function App() {
       />
     ) : route.name === 'families' ? (
       <FamiliesPage
+        target={route}
         onGoHome={goHome}
         onOpenGuide={() => navigate({ name: 'guide' })}
         onOpenQuiz={() => setQuizOpen(true)}
@@ -498,6 +505,7 @@ export function App() {
         onToggleWishlist={handleToggleWishlist}
         onAddToBag={handleAddToBag}
         onOpenProduct={handleOpenProduct}
+        onOpenFamily={handleOpenFamily}
       />
     ) : route.name === 'bazaar' ? (
       <BazaarPage
@@ -557,6 +565,7 @@ export function App() {
                   onAddToBag={handleAddToBag}
                   onBuyNow={handleBuyNow}
                   onOpenProduct={handleOpenProduct}
+                  onOpenFamily={handleOpenFamily}
                   onBrowse={openShop}
                   onGoHome={() => goToSection('top')}
                 />
@@ -577,6 +586,7 @@ export function App() {
                   onToggleWishlist={handleToggleWishlist}
                   onAddToBag={handleAddToBag}
                   onOpenProduct={handleOpenProduct}
+                  onOpenFamily={handleOpenFamily}
                   onGoHome={() => goToSection('top')}
                   onDrawerChange={setFiltersOpen}
                   filtersHidden={shopFiltersHidden}
@@ -626,6 +636,7 @@ export function App() {
                 onToggleWishlist={handleToggleWishlist}
                 onAddToBag={handleAddToBag}
                 onOpenProduct={handleOpenProduct}
+                onOpenFamily={handleOpenFamily}
               />
 
               <FragranceFamilySpotlight
@@ -643,6 +654,7 @@ export function App() {
                 onToggleWishlist={handleToggleWishlist}
                 onAddToBag={handleAddToBag}
                 onOpenProduct={handleOpenProduct}
+                onOpenFamily={handleOpenFamily}
                 onOpenQuiz={() => setQuizOpen(true)}
               />
 
