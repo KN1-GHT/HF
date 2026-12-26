@@ -39,11 +39,9 @@ export const NAV_ITEMS: NavItem[] = [
       },
     ],
   },
-  { label: 'Incense & Aromas', href: '#families' },
-  { label: 'Aroma', href: '#spring-curation' },
+  { label: 'Scent Families', href: '#families' },
+  { label: 'Perfume Guide', href: '#guide' },
   { label: 'Members', href: '#members' },
-  { label: 'Quiz', href: '#curated-essentials' },
-  { label: 'Wellbeing', href: '#brand-story' },
   { label: 'Decants', href: '#shop' },
 ];
 

@@ -67,7 +67,6 @@ const sectionOf = (href: string) => SECTION_OF_LINK[href] ?? href.slice(1);
 
 /** Pages listed in the phone menu only, where there is room. */
 const MOBILE_EXTRA_LINKS = [
-  { label: 'Fragrance Guide', page: 'guide', href: '#guide' },
   { label: 'Points Bazaar', page: 'bazaar', href: '#bazaar' },
 ] as const;
 
@@ -277,19 +276,6 @@ export function Navbar({
               );
             }
 
-            if (item.label === 'Quiz') {
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={onOpenQuiz}
-                  className={linkClass(false)}
-                >
-                  <NavLabel label={item.label} bold={false} />
-                </button>
-              );
-            }
-
             const isCurrent = sectionOf(item.href) === activeSectionId;
             return (
               <a
@@ -398,11 +384,7 @@ export function Navbar({
                   onClick={(e) => {
                     e.preventDefault();
                     setMobileOpen(false);
-                    if (item.label === 'Quiz') {
-                      onOpenQuiz();
-                    } else {
-                      onNavigate(item.href);
-                    }
+                    onNavigate(item.href);
                   }}
                   className="block rounded-md px-3 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-white/10 hover:text-sand"
                 >

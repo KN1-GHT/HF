@@ -218,6 +218,7 @@ const LINKED_PAGES: Partial<Record<string, SimplePage>> = {
 /** The menu link to mark as current on these pages, by the home section it names. */
 const PAGE_NAV_SECTION: Partial<Record<string, string>> = {
   families: 'fragrance-family',
+  guide: 'guide',
   members: 'members',
   bazaar: 'members',
 };
