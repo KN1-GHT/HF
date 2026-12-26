@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { useEffect } from 'react';
 import type { Account, OrderStatus, TrackedOrder } from '../data/api';
 import { formatNpr } from '../data/fragrances';
+import { toBazaarPoints } from '../data/rewards';
 import { refreshAccount, signOut, useAccount } from '../hooks/useAccount';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Breadcrumb } from './Breadcrumb';
@@ -142,27 +143,22 @@ function Points({
   account: Account;
   onOpenBazaar: () => void;
 }) {
-  const { balance, tier, pointValueNpr, next } = rewards;
+  const { balance, pointValueNpr } = rewards;
   const onTheWay = orders
     .filter(({ status }) => status !== 'delivered' && status !== 'cancelled')
     .reduce((sum, { points }) => sum + points, 0);
   return (
     <div className="on-dark rounded-2xl bg-navy p-6 text-ink">
-      <h2 className="font-display text-2xl">{tier}</h2>
+      <h2 className="font-display text-2xl">Your points</h2>
       <p className="mt-3 text-3xl font-bold text-sand">{formatPoints(balance)}</p>
       <ul className="mt-3 space-y-1.5 text-[13px] leading-relaxed font-medium text-muted">
         {balance > 0 && (
           <li>
-            Worth {formatNpr(Math.floor(balance * pointValueNpr))}. Use them at checkout, for up to
-            half of an order.
+            Worth {formatNpr(Math.floor(balance * pointValueNpr))} cashback at checkout, for up to
+            half of an order, or {toBazaarPoints(balance).toLocaleString('en-NP')} bazaar points.
           </li>
         )}
         {onTheWay > 0 && <li>{formatPoints(onTheWay, 'more ')} once your orders are delivered.</li>}
-        {next && (
-          <li>
-            Earn {formatPoints(next.pointsNeeded, 'more ')} to reach {next.tier}.
-          </li>
-        )}
       </ul>
       <button
         type="button"

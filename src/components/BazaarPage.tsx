@@ -1,11 +1,9 @@
-import { Lock } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { formatNpr } from '../data/fragrances';
 import {
   BAZAAR_REWARDS,
   REWARD_CATEGORIES,
-  tierAllows,
-  tierFor,
+  fromBazaarPoints,
+  toBazaarPoints,
   type BazaarReward,
   type RewardCategory,
 } from '../data/rewards';
@@ -23,16 +21,17 @@ interface BazaarPageProps {
   onGoHome: () => void;
   onOpenMembers: () => void;
   onOpenBag: () => void;
-  /** Points already set aside for rewards in the bag. */
+  /** Bazaar points already set aside for rewards in the bag. */
   reservedPoints: number;
   /** False when it could not be added. */
   onRedeem: (reward: BazaarReward) => boolean;
 }
 
-const points = (value: number) => `${value.toLocaleString('en-NP')} ${value === 1 ? 'point' : 'points'}`;
+const points = (value: number) =>
+  `${value.toLocaleString('en-NP')} bazaar ${value === 1 ? 'point' : 'points'}`;
 
 const STEPS = [
-  { title: 'Choose', text: 'Add any reward your points and tier allow. It goes in your bag like a perfume.' },
+  { title: 'Choose', text: 'Add any reward you have the points for, here or at checkout. It goes in your bag like a perfume.' },
   { title: 'Check out', text: 'Order it alone or with perfumes. The points are set aside when you place the order.' },
   { title: 'Receive', text: 'It arrives with your order. If the order is cancelled, every point comes back.' },
 ];
@@ -53,9 +52,11 @@ export function BazaarPage({
   }, []);
 
   const rewards = account?.rewards ?? null;
-  const available = rewards ? Math.max(0, rewards.balance - reservedPoints) : 0;
+  const available = rewards
+    ? toBazaarPoints(Math.max(0, rewards.balance - fromBazaarPoints(reservedPoints)))
+    : 0;
   const canRedeem = (reward: BazaarReward) =>
-    rewards !== null && tierAllows(reward, rewards.tier) && reward.pointsCost <= available;
+    rewards !== null && reward.pointsCost <= available;
 
   const shown = BAZAAR_REWARDS.filter(
     (reward) =>
@@ -68,7 +69,7 @@ export function BazaarPage({
       <PageHero
         title="Points Bazaar"
         eyebrow="The Collector’s Circle"
-        intro="Your reward points can do more than take money off an order. Spend them here on samples, accessories, bottles of our house scent and evenings with our perfumer. Every reward is paid for with points alone."
+        intro="Your points go further here than as cashback: every 7 count as 10, so Rs. 100 of shopping is worth 10 bazaar points. Spend them on samples, accessories, bottles of our house scent and evenings with our perfumer."
         onGoHome={onGoHome}
         aside={
           <div className="on-dark rounded-2xl bg-navy p-6 text-ink shadow-card sm:p-8">
@@ -77,7 +78,7 @@ export function BazaarPage({
                 <p className="eyebrow text-sand">Your balance</p>
                 <p className="mt-2 text-4xl font-bold text-sand">{points(available)}</p>
                 <p className="mt-1 text-[13px] font-medium text-muted">
-                  {rewards.tier} · each point worth {formatNpr(rewards.pointValueNpr)} at checkout
+                  From the {rewards.balance.toLocaleString('en-NP')} points in your account
                 </p>
                 {reservedPoints > 0 && (
                   <p className="mt-4 rounded-lg bg-white/5 p-3 text-[13px] font-medium text-muted">
@@ -85,12 +86,6 @@ export function BazaarPage({
                     <button type="button" onClick={onOpenBag} className="font-semibold text-sand underline underline-offset-4">
                       View bag
                     </button>
-                  </p>
-                )}
-                {rewards.next && (
-                  <p className="mt-4 text-[13px] font-medium text-muted">
-                    Earn {points(rewards.next.pointsNeeded)} more to reach {rewards.next.tier} and
-                    open more of the bazaar.
                   </p>
                 )}
               </>
@@ -101,7 +96,7 @@ export function BazaarPage({
                 <p className="eyebrow text-sand">Sign in to redeem</p>
                 <p className="mt-2 mb-6 text-[14px] leading-relaxed text-muted">
                   Points belong to your account. Sign in with your Gmail to see your balance
-                  and the rewards open to you.
+                  and what it can buy.
                 </p>
                 <GoogleSignIn />
               </>
@@ -156,7 +151,7 @@ export function BazaarPage({
 
           {shown.length === 0 ? (
             <p className="mt-10 rounded-xl border border-line bg-paper p-6 text-[14px] text-muted">
-              Nothing here fits your points yet. Every Rs. 100 you spend adds a point.
+              Nothing here fits your points yet. Every Rs. 100 you spend is worth 10 bazaar points.
             </p>
           ) : (
             <ul className="mt-8 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -166,7 +161,6 @@ export function BazaarPage({
                     <RewardCard
                       reward={reward}
                       signedIn={rewards !== null}
-                      tierName={rewards?.tier ?? null}
                       available={available}
                       onRedeem={onRedeem}
                     />
@@ -182,12 +176,12 @@ export function BazaarPage({
         <div className="page-shell">
           <h2 className="font-display text-[34px] leading-[1.1] sm:text-[42px]">More points, more bazaar</h2>
           <p className="mx-auto mt-3 max-w-xl text-[14px] leading-relaxed text-muted">
-            Some rewards open at higher tiers. See how tiers work, what each one brings and how
-            quickly you can rise.
+            Every reward is open to every member. See how points are earned, and the two ways to
+            spend them.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <button type="button" onClick={onOpenMembers} className={PRIMARY_BUTTON}>
-              See membership tiers
+              How points work
               <ChevronOpen />
             </button>
             <button type="button" onClick={onOpenBag} className={SECONDARY_BUTTON}>
@@ -203,20 +197,16 @@ export function BazaarPage({
 interface RewardCardProps {
   reward: BazaarReward;
   signedIn: boolean;
-  tierName: string | null;
   available: number;
   onRedeem: (reward: BazaarReward) => boolean;
 }
 
-function RewardCard({ reward, signedIn, tierName, available, onRedeem }: RewardCardProps) {
-  const needsTier = tierFor(reward);
-  const tierOk = tierAllows(reward, tierName);
+function RewardCard({ reward, signedIn, available, onRedeem }: RewardCardProps) {
   const short = Math.max(0, reward.pointsCost - available);
   const progress = Math.min(1, available / reward.pointsCost);
 
   let action: { label: string; enabled: boolean };
   if (!signedIn) action = { label: 'Sign in to redeem', enabled: false };
-  else if (!tierOk) action = { label: `Opens at ${needsTier?.name}`, enabled: false };
   else if (short > 0) action = { label: `${points(short)} to go`, enabled: false };
   else action = { label: 'Redeem', enabled: true };
 
@@ -227,16 +217,6 @@ function RewardCard({ reward, signedIn, tierName, available, onRedeem }: RewardC
     >
       <div className="relative aspect-[277/183] w-full overflow-hidden rounded-md bg-well">
         <BottleVisual src={reward.image} alt="" brand={reward.label} name={reward.name} fit="cover" />
-        {needsTier && (
-          <span
-            className={`absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-              tierOk ? 'bg-navy text-sand' : 'bg-well/90 text-ink'
-            }`}
-          >
-            {!tierOk && <Lock className="h-3 w-3" aria-hidden="true" />}
-            {needsTier.name}
-          </span>
-        )}
       </div>
       <p className="mt-3 text-[11px] font-bold text-ochre uppercase">
         {REWARD_CATEGORIES.find(({ id }) => id === reward.category)?.label}
@@ -245,7 +225,7 @@ function RewardCard({ reward, signedIn, tierName, available, onRedeem }: RewardC
       <p className="mt-1.5 text-[13px] leading-relaxed font-medium text-muted">{reward.description}</p>
       <div className="mt-auto pt-4">
         <p className="text-[15px] font-bold">{points(reward.pointsCost)}</p>
-        {signedIn && tierOk && short > 0 && (
+        {signedIn && short > 0 && (
           <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-line">
             <span className="block h-full origin-left rounded-full bg-ochre" style={{ transform: `scaleX(${progress})` }} />
           </span>

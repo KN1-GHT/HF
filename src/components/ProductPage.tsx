@@ -19,7 +19,6 @@ import {
   COLLECTIONS,
   detailsOf,
   labelOf,
-  rewardPoints,
   similarTo,
   sizesOf,
   type Atomizer,
@@ -27,6 +26,7 @@ import {
   type ShopFilters,
   type SizeOption,
 } from '../data/catalogDetails';
+import { pointsEarnedBy } from '../data/rewards';
 import { formatNpr } from '../data/fragrances';
 import type { Fragrance } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
@@ -389,7 +389,7 @@ export function ProductPage({
             <div className="mt-6 flex items-baseline gap-3">
               <PopNumber value={formatNpr(size.priceNpr)} className="text-[26px] font-semibold tracking-tight text-ink tabular-nums" />
               <span className="text-[13px] font-medium text-ochre">
-                {rewardPoints(size.priceNpr)} reward points
+                {pointsEarnedBy(size.priceNpr).toLocaleString('en-NP')} reward points
               </span>
             </div>
 

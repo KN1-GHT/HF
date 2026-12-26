@@ -53,7 +53,6 @@ function renderOrder(order, onChange) {
       'address',
       {},
       h('strong', {}, order.customerName),
-      h('span', { class: 'tier' }, order.tier),
       h('a', { href: `tel:${order.phone.replace(/[^\d+]/g, '')}` }, order.phone),
       order.email && h('a', { href: `mailto:${order.email}` }, order.email),
       h('span', {}, `${order.address}, ${order.city}`),

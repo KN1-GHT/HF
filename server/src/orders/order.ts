@@ -48,7 +48,7 @@ export const placeOrderSchema = z.object({
     )
     .min(1)
     .max(50),
-  /** Reward points to take off the price. Points Bazaar rewards in the items cost more. */
+  /** Points to take off the price as cashback. Points Bazaar rewards in the items cost more. */
   points: z.number().int().min(1).max(1_000_000).optional(),
   /** The total the customer saw. */
   expectedTotalNpr: z.number().int(),
@@ -72,10 +72,8 @@ type OrderItem = PlaceOrder['items'][number];
 interface PricedItem {
   line: OrderLine;
   uses: StockUse[];
-  /** Points this line costs, for a Points Bazaar reward. */
-  rewardPoints: number;
-  /** The tier it needs, for a Points Bazaar reward. */
-  minTierId: string | null;
+  /** Bazaar points this line costs, for a Points Bazaar reward. */
+  bazaarPoints: number;
 }
 
 /** Rewards cost nothing in rupees: the points for them are checked when the order is saved. */
@@ -89,13 +87,12 @@ function priceReward(reward: Reward, { sizeId, atomizerId, scents, quantity }: O
       perfumeName: reward.name,
       sizeLabel: 'Reward',
       atomizerLabel: null,
-      contents: `${reward.pointsCost * quantity} points`,
+      contents: `${reward.pointsCost * quantity} bazaar points`,
       unitPriceNpr: 0,
       quantity,
     },
     uses: [{ itemId: reward.id, sizeId: REWARD_SIZE_ID, quantity }],
-    rewardPoints: reward.pointsCost * quantity,
-    minTierId: reward.minTierId,
+    bazaarPoints: reward.pointsCost * quantity,
   };
 }
 
@@ -122,8 +119,7 @@ function priceSet(set: ScentSet, { sizeId, scents = [], quantity }: OrderItem): 
       sizeId: set.sizeId,
       quantity: count * quantity,
     })),
-    rewardPoints: 0,
-    minTierId: null,
+    bazaarPoints: 0,
   };
 }
 
@@ -155,8 +151,7 @@ function priceItem(item: OrderItem): PricedItem {
       quantity: item.quantity,
     },
     uses: [{ itemId: perfume.id, sizeId: size.id, quantity: item.quantity }],
-    rewardPoints: 0,
-    minTierId: null,
+    bazaarPoints: 0,
   };
 }
 
@@ -166,10 +161,8 @@ export interface PricedOrder {
   uses: StockUse[];
   /** Before any reward points. */
   subtotalNpr: number;
-  /** What the Points Bazaar rewards in it cost, in points. */
-  rewardPoints: number;
-  /** The tiers its rewards need, by id. */
-  rewardTiers: string[];
+  /** What the Points Bazaar rewards in it cost, in bazaar points. */
+  bazaarPoints: number;
 }
 
 /** Prices the order from our catalogue. Prices sent by the browser are never used. */
@@ -179,7 +172,6 @@ export function priceOrder(order: PlaceOrder): PricedOrder {
     lines: items.map(({ line }) => line),
     uses: items.flatMap(({ uses }) => uses),
     subtotalNpr: items.reduce((sum, { line }) => sum + line.unitPriceNpr * line.quantity, 0),
-    rewardPoints: items.reduce((sum, { rewardPoints }) => sum + rewardPoints, 0),
-    rewardTiers: [...new Set(items.flatMap(({ minTierId }) => (minTierId ? [minTierId] : [])))],
+    bazaarPoints: items.reduce((sum, { bazaarPoints }) => sum + bazaarPoints, 0),
   };
 }

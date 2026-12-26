@@ -47,18 +47,6 @@ export interface FragranceFamilySlide {
   notes: ScentNote[];
 }
 
-export interface MemberTier {
-  id: string;
-  levelLabel: string;
-  name: string;
-  subtitle: string;
-  /** Points earned over time that open this tier. */
-  minPoints: number;
-  /** What one point takes off an order at this tier. */
-  pointValueNpr: number;
-  perks: string[];
-}
-
 export interface CartItem {
   /** The same product with other choices is a separate line. */
   key: string;
@@ -72,7 +60,7 @@ export interface CartItem {
   atomizer?: { id: string; label: string; color: string };
   /** Set for a set: the scents in it, by id. */
   scents?: string[];
-  /** Set for a Points Bazaar reward: what one costs, paid in points instead of rupees. */
+  /** Set for a Points Bazaar reward: what one costs, in bazaar points instead of rupees. */
   pointsCost?: number;
   quantity: number;
 }

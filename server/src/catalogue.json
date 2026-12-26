@@ -587,86 +587,56 @@
       ]
     }
   ],
-  "tiers": [
-    {
-      "id": "top-note",
-      "name": "The Explorer",
-      "minPoints": 0,
-      "pointValueNpr": 1
-    },
-    {
-      "id": "middle-note",
-      "name": "The Curator",
-      "minPoints": 1001,
-      "pointValueNpr": 1.5
-    },
-    {
-      "id": "base-note",
-      "name": "The Connoisseur",
-      "minPoints": 3501,
-      "pointValueNpr": 2
-    },
-    {
-      "id": "sillage",
-      "name": "The Inner Circle",
-      "minPoints": 7501,
-      "pointValueNpr": 3
-    }
-  ],
+  "pointRates": {
+    "earnedPer100Npr": 7,
+    "bazaarPer100Npr": 10,
+    "cashbackNpr": 1
+  },
   "rewards": [
     {
       "id": "reward-discovery-vial",
       "name": "Points Bazaar: Discovery Vial",
-      "pointsCost": 150,
-      "minTierId": null
+      "pointsCost": 150
     },
     {
       "id": "reward-monogram-box",
       "name": "Points Bazaar: Monogram Gift Box",
-      "pointsCost": 250,
-      "minTierId": null
+      "pointsCost": 250
     },
     {
       "id": "reward-travel-atomizer",
       "name": "Points Bazaar: Refillable Travel Atomizer",
-      "pointsCost": 350,
-      "minTierId": null
+      "pointsCost": 350
     },
     {
       "id": "reward-sample-trio",
       "name": "Points Bazaar: Signature Sample Trio",
-      "pointsCost": 450,
-      "minTierId": null
+      "pointsCost": 450
     },
     {
       "id": "reward-signature-decant",
       "name": "Points Bazaar: HF Signature, 5 ml",
-      "pointsCost": 600,
-      "minTierId": null
+      "pointsCost": 600
     },
     {
       "id": "reward-leather-case",
       "name": "Points Bazaar: Leather Decant Case",
-      "pointsCost": 900,
-      "minTierId": "middle-note"
+      "pointsCost": 900
     },
     {
       "id": "reward-scent-consultation",
       "name": "Points Bazaar: Scent Wardrobe Session",
-      "pointsCost": 1200,
-      "minTierId": "middle-note"
+      "pointsCost": 1200
     },
     {
       "id": "reward-signature-bottle",
       "name": "Points Bazaar: HF Signature, 50 ml",
-      "pointsCost": 4500,
-      "minTierId": "base-note"
+      "pointsCost": 4500
     },
     {
       "id": "reward-salon-evening",
       "name": "Points Bazaar: Kathmandu Salon Evening",
-      "pointsCost": 6000,
-      "minTierId": "sillage"
+      "pointsCost": 6000
     }
   ]
 }

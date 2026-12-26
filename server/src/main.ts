@@ -14,7 +14,8 @@ const redis = config.redisUrl
   ? new Redis(config.redisUrl, { lazyConnect: true, maxRetriesPerRequest: 1, commandTimeout: 2000 })
   : undefined;
 redis?.on('error', (err) => logger.error({ err }, 'redis error'));
-await redis?.connect();
+// Start without Redis if it is down: the error is logged above, and it keeps trying.
+await redis?.connect().catch(() => {});
 
 const server = createApp({
   config,

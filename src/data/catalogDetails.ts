@@ -287,9 +287,6 @@ export function sizesOf(fragrance: Fragrance): SizeOption[] {
 
 export const fullBottleOf = (fragrance: Fragrance) => sizesOf(fragrance).at(-1)!;
 
-/** One point for every Rs. 100 spent, as in the members programme. */
-export const rewardPoints = (priceNpr: number) => Math.floor(priceNpr / 100);
-
 /* ---------------------------------------------------------------- shop */
 
 export type SortId = 'featured' | 'price-asc' | 'price-desc' | 'name';

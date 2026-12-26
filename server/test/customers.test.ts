@@ -39,7 +39,7 @@ test('shows customers their own orders, newest first', async (t) => {
     [second, first],
   );
   assert.equal(account.orders[0].items.length, 2);
-  assert.equal(account.orders[0].points, 543);
+  assert.equal(account.orders[0].points, 3804);
   assert.ok(!('hasAccount' in account.orders[0]));
 });
 

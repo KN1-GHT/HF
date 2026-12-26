@@ -29,7 +29,7 @@ test('shows an order without any contact details', async (t) => {
     giftWrap: true,
     totalNpr: 54350,
     discountNpr: 0,
-    points: 543,
+    points: 3804,
     reachedAt: {},
     items: [
       {

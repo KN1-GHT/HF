@@ -2,7 +2,6 @@ import type {
   EssentialCategory,
   Fragrance,
   FragranceFamilySlide,
-  MemberTier,
 } from '../types/fragrance';
 
 export const publicImage = (filename: string) =>
@@ -578,62 +577,6 @@ export const ESSENTIAL_TABS: { id: EssentialCategory; label: string }[] = [
 export const FULL_CATALOG: Fragrance[] = [
   ...SPRING_HIGHLIGHTS,
   ...CURATED_ESSENTIALS,
-];
-
-export const MEMBER_TIERS: MemberTier[] = [
-  {
-    id: 'top-note',
-    levelLabel: 'Level 1 collection',
-    name: 'The Explorer',
-    subtitle: '0 – 1,000 points',
-    minPoints: 0,
-    pointValueNpr: 1,
-    perks: [
-      'Welcome 2ml decant credit',
-      'Early access to seasonal drops',
-      'Dedicated fragrance care support',
-    ],
-  },
-  {
-    id: 'middle-note',
-    levelLabel: 'Level 2 collection',
-    name: 'The Curator',
-    subtitle: '1,001 – 3,500 points',
-    minPoints: 1001,
-    pointValueNpr: 1.5,
-    perks: [
-      'Everything in The Explorer',
-      'Complimentary express delivery across Nepal',
-      'Two curated discovery samples per order',
-    ],
-  },
-  {
-    id: 'base-note',
-    levelLabel: 'Level 3 collection',
-    name: 'The Connoisseur',
-    subtitle: '3,501 – 7,500 points',
-    minPoints: 3501,
-    pointValueNpr: 2,
-    perks: [
-      'Everything in The Curator',
-      'Private scent wardrobe consultation',
-      'Priority allocation on limited niche releases',
-    ],
-  },
-  {
-    id: 'sillage',
-    levelLabel: 'Level 4 collection',
-    name: 'The Inner Circle',
-    subtitle: '7,501+ points',
-    minPoints: 7501,
-    pointValueNpr: 3,
-    perks: [
-      'Everything in The Connoisseur',
-      'Annual bespoke fragrance gift curation',
-      'Complimentary monogrammed luxury gift wrap',
-      'VIP invitations to Kathmandu scent salons',
-    ],
-  },
 ];
 
 export function formatNpr(amount: number): string {

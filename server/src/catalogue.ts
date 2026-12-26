@@ -24,20 +24,12 @@ export interface ScentSet {
   scents: { id: string; name: string }[];
 }
 
-export interface Tier {
-  id: string;
-  name: string;
-  minPoints: number;
-  pointValueNpr: number;
-}
-
 /** Something from the Points Bazaar, paid for with points alone. */
 export interface Reward {
   id: string;
   name: string;
+  /** In bazaar points. */
   pointsCost: number;
-  /** The lowest tier that may redeem it, or null for everyone. */
-  minTierId: string | null;
 }
 
 /** Something on the shelf that can be counted. */
@@ -61,8 +53,8 @@ export const findAtomizerLabel = (id: string) => atomizers.get(id);
 /** The size every Points Bazaar reward is ordered in. */
 export const REWARD_SIZE_ID = 'reward';
 
-/** Lowest first. */
-export const TIERS: readonly Tier[] = data.tiers;
+/** How points are earned and spent. */
+export const POINT_RATES = data.pointRates;
 
 export const STOCK_ITEMS: readonly StockItem[] = [
   ...data.perfumes.flatMap(({ id, name, sizes }) =>

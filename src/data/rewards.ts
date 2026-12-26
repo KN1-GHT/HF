@@ -1,26 +1,45 @@
-import { MEMBER_TIERS } from './fragrances';
+/**
+ * How points are earned and spent. Keep in step with the server: run
+ * "npm run catalogue" after changing it.
+ */
+export const POINT_RATES = {
+  /** Points earned for every Rs. 100 of an order. */
+  earnedPer100Npr: 7,
+  /** What the same Rs. 100 is worth in the Points Bazaar, in bazaar points. */
+  bazaarPer100Npr: 10,
+  /** What one point takes off an order as cashback. */
+  cashbackNpr: 1,
+};
 
 /** Points can pay for up to this share of an order. The server applies the same limit. */
 const MAX_SHARE = 0.5;
 
 export interface Rewards {
   balance: number;
-  tier: string;
   pointValueNpr: number;
-  /** Null at the highest tier. */
-  next: { tier: string; pointsNeeded: number } | null;
 }
 
+export const pointsEarnedBy = (totalNpr: number) =>
+  Math.floor((totalNpr * POINT_RATES.earnedPer100Npr) / 100);
+
+/** What these points are worth in the Points Bazaar, where they go further. */
+export const toBazaarPoints = (points: number) =>
+  Math.floor((points * POINT_RATES.bazaarPer100Npr) / POINT_RATES.earnedPer100Npr);
+
+/** The points taken from a balance to pay for this many bazaar points. */
+export const fromBazaarPoints = (bazaarPoints: number) =>
+  Math.ceil((bazaarPoints * POINT_RATES.earnedPer100Npr) / POINT_RATES.bazaarPer100Npr);
+
 /**
- * The most points these rewards can take off this order, and what that saves.
- * Points already set aside for Points Bazaar rewards in the bag are not counted.
+ * The most points these rewards can take off this order as cashback, and what
+ * that saves. Points needed for Points Bazaar rewards in the bag are left out.
  */
 export function bestUse(
   { balance, pointValueNpr }: Rewards,
   subtotalNpr: number,
-  reservedPoints = 0,
+  reservedBazaarPoints = 0,
 ) {
-  const free = Math.max(0, balance - reservedPoints);
+  const free = Math.max(0, balance - fromBazaarPoints(reservedBazaarPoints));
   const points = Math.min(free, Math.floor((subtotalNpr * MAX_SHARE) / pointValueNpr));
   return { points, discountNpr: Math.floor(points * pointValueNpr) };
 }
@@ -34,11 +53,10 @@ export interface BazaarReward {
   /** Shown above the name, like a brand. */
   label: string;
   description: string;
+  /** In bazaar points. */
   pointsCost: number;
   category: RewardCategory;
   image: string;
-  /** The lowest tier that may redeem it. Open to everyone when missing. */
-  minTierId?: string;
 }
 
 const image = (path: string) => `${import.meta.env.BASE_URL}images/${path}`;
@@ -106,7 +124,6 @@ export const BAZAAR_REWARDS: BazaarReward[] = [
     pointsCost: 900,
     category: 'accessories',
     image: image('figma/sprig.webp'),
-    minTierId: 'middle-note',
   },
   {
     id: 'reward-scent-consultation',
@@ -117,7 +134,6 @@ export const BAZAAR_REWARDS: BazaarReward[] = [
     pointsCost: 1200,
     category: 'experiences',
     image: image('browsing_shop.webp'),
-    minTierId: 'middle-note',
   },
   {
     id: 'reward-signature-bottle',
@@ -127,7 +143,6 @@ export const BAZAAR_REWARDS: BazaarReward[] = [
     pointsCost: 4500,
     category: 'bottles',
     image: image('hf-signature-bottle.jpg'),
-    minTierId: 'base-note',
   },
   {
     id: 'reward-salon-evening',
@@ -138,24 +153,11 @@ export const BAZAAR_REWARDS: BazaarReward[] = [
     pointsCost: 6000,
     category: 'experiences',
     image: image('Product_Page.webp'),
-    minTierId: 'sillage',
   },
 ];
 
 export const findReward = (id: string) => BAZAAR_REWARDS.find((reward) => reward.id === id);
 
-/** The tier needed for a reward, or null when anyone may redeem it. */
-export const tierFor = (reward: BazaarReward) =>
-  MEMBER_TIERS.find(({ id }) => id === reward.minTierId) ?? null;
-
-/** Whether a member at this tier, by name, may redeem it. */
-export function tierAllows(reward: BazaarReward, tierName: string | null): boolean {
-  const needed = tierFor(reward);
-  if (!needed) return true;
-  const have = MEMBER_TIERS.findIndex(({ name }) => name === tierName);
-  return have >= MEMBER_TIERS.indexOf(needed);
-}
-
-/** Points the rewards in this bag cost. */
+/** What the rewards in this bag cost, in bazaar points. */
 export const rewardPointsIn = (items: { pointsCost?: number; quantity: number }[]) =>
   items.reduce((sum, { pointsCost = 0, quantity }) => sum + pointsCost * quantity, 0);

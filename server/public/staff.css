@@ -639,12 +639,6 @@ address strong {
   margin: 20px auto 0;
 }
 
-.tier {
-  color: var(--ochre);
-  font-size: 12px;
-  font-weight: 600;
-}
-
 /* Stock */
 
 .stock {

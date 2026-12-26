@@ -134,8 +134,9 @@ const QUESTIONS = [
   {
     heading: 'How do reward points work?',
     text: [
-      'You earn 1 point for every Rs. 100 of an order, added when it is delivered. A point is worth Rs. 1, and up to Rs. 3 as you rise through the tiers.',
-      'Points belong to the account you order with. To spend them, tick Use points at checkout. They can pay for up to half of an order, and come back if that order is cancelled.',
+      'You earn 7 points for every Rs. 100 of an order, added when it is delivered.',
+      'You choose how to spend them at checkout. As cashback, each point takes Rs. 1 off, for up to half of an order. In the Points Bazaar they buy more products, and every 7 points count as 10.',
+      'Points belong to the account you order with, and come back if the order you spent them on is cancelled.',
     ],
   },
   {

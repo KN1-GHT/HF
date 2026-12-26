@@ -1,6 +1,6 @@
 /**
- * Copies perfumes, sets, prices, reward tiers and Points Bazaar rewards from the website into the server, which
- * prices orders from its own copy. With --check, only reports whether the copy
+ * Copies perfumes, sets, prices, point rates and Points Bazaar rewards from the
+ * website into the server, which prices orders from its own copy. With --check, only reports whether the copy
  * is up to date.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -21,11 +21,9 @@ const vite = await createServer({
 });
 try {
   const { ATOMIZERS, sizesOf } = (await vite.ssrLoadModule('/src/data/catalogDetails.ts')) as Catalogue;
-  const { FULL_CATALOG, MEMBER_TIERS } = (await vite.ssrLoadModule(
-    '/src/data/fragrances.ts',
-  )) as Fragrances;
+  const { FULL_CATALOG } = (await vite.ssrLoadModule('/src/data/fragrances.ts')) as Fragrances;
   const { NEW_YEAR_SET } = (await vite.ssrLoadModule('/src/data/sets.ts')) as Sets;
-  const { BAZAAR_REWARDS } = (await vite.ssrLoadModule('/src/data/rewards.ts')) as Rewards;
+  const { BAZAAR_REWARDS, POINT_RATES } = (await vite.ssrLoadModule('/src/data/rewards.ts')) as Rewards;
 
   const catalogue = {
     atomizers: ATOMIZERS.map(({ id, label }) => ({ id, label })),
@@ -48,17 +46,11 @@ try {
       priceNpr,
       scents: scents.map((scent) => ({ id: scent.id, name: scent.name })),
     })),
-    tiers: MEMBER_TIERS.map(({ id, name, minPoints, pointValueNpr }) => ({
-      id,
-      name,
-      minPoints,
-      pointValueNpr,
-    })),
-    rewards: BAZAAR_REWARDS.map(({ id, name, pointsCost, minTierId }) => ({
+    pointRates: POINT_RATES,
+    rewards: BAZAAR_REWARDS.map(({ id, name, pointsCost }) => ({
       id,
       name: `Points Bazaar: ${name}`,
       pointsCost,
-      minTierId: minTierId ?? null,
     })),
   };
   const json = `${JSON.stringify(catalogue, null, 2)}\n`;

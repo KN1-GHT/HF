@@ -1,5 +1,12 @@
 # Render blueprint for the API. Values marked sync: false are asked for on setup.
 services:
+  # Redis, for rate limit counts only, so losing its data on a restart is fine.
+  # Render allows one free instance per workspace.
+  - type: keyvalue
+    name: himalayan-fragrance-redis
+    plan: free
+    region: singapore
+    ipAllowList: [] # Only our own services may connect.
   - type: web
     name: himalayan-fragrance-api
     runtime: node
@@ -20,6 +27,11 @@ services:
       # See "Client addresses" in server/README.md before changing this.
       - key: TRUST_PROXY_HOPS
         value: "3"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: himalayan-fragrance-redis
+          property: connectionString
       - key: DATABASE_URL
         sync: false
       # Customers sign in with Google to order. See server/README.md.

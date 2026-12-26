@@ -1,33 +1,24 @@
-import { TIERS } from './catalogue.ts';
+import { POINT_RATES } from './catalogue.ts';
 import type { Queryable } from './db.ts';
 import { HttpError } from './errors.ts';
 
-export const NPR_PER_POINT = 100;
 /** Points can pay for up to this share of an order. */
 const MAX_SHARE = 0.5;
+
+const { earnedPer100Npr, bazaarPer100Npr, cashbackNpr } = POINT_RATES;
 
 export interface Rewards {
   /** Points that can be spent now. */
   balance: number;
-  tier: string;
-  /** What each point takes off an order. */
+  /** What each point takes off an order as cashback. */
   pointValueNpr: number;
-  /** Null at the highest tier. */
-  next: { tier: string; pointsNeeded: number } | null;
 }
 
-export const pointsEarnedBy = (totalNpr: number) => Math.floor(totalNpr / NPR_PER_POINT);
+export const pointsEarnedBy = (totalNpr: number) => Math.floor((totalNpr * earnedPer100Npr) / 100);
 
-export function describeRewards(earned: number, spent: number): Rewards {
-  const tier = TIERS.findLast(({ minPoints }) => earned >= minPoints)!;
-  const next = TIERS[TIERS.indexOf(tier) + 1];
-  return {
-    balance: Math.max(0, earned - spent),
-    tier: tier.name,
-    pointValueNpr: tier.pointValueNpr,
-    next: next ? { tier: next.name, pointsNeeded: next.minPoints - earned } : null,
-  };
-}
+/** The points taken from a balance to pay for this many bazaar points. */
+export const fromBazaarPoints = (bazaarPoints: number) =>
+  Math.ceil((bazaarPoints * earnedPer100Npr) / bazaarPer100Npr);
 
 /**
  * Worked out from the orders themselves, so it cannot drift from them. Points
@@ -37,45 +28,38 @@ export function describeRewards(earned: number, spent: number): Rewards {
 export async function findRewards(db: Queryable, customerId: number): Promise<Rewards> {
   const { rows } = await db.query<{ earned: number; spent: number }>(
     `select
-       coalesce(sum(total_npr / $2::integer) filter (where status = 'delivered'), 0)::integer as earned,
+       coalesce(sum(total_npr::bigint * $2::integer / 100) filter (where status = 'delivered'), 0)::integer as earned,
        coalesce(sum(points_spent) filter (where status <> 'cancelled'), 0)::integer as spent
      from orders
      where customer_id = $1`,
-    [customerId, NPR_PER_POINT],
+    [customerId, earnedPer100Npr],
   );
-  return describeRewards(rows[0]!.earned, rows[0]!.spent);
+  const { earned, spent } = rows[0]!;
+  return { balance: Math.max(0, earned - spent), pointValueNpr: cashbackNpr };
 }
 
 export interface Redemption {
-  /** Points to take off the price. */
+  /** Points to take off the price as cashback. */
   points: number;
-  /** Points for Points Bazaar rewards in the order. */
-  rewardPoints: number;
-  /** Tiers, by id, that those rewards need. */
-  rewardTiers: string[];
+  /** What the Points Bazaar rewards in the order cost, in bazaar points. */
+  bazaarPoints: number;
   subtotalNpr: number;
 }
 
-/**
- * The discount for spending these points, after checking that the customer has
- * them, and has the tier for every reward they chose.
- */
+/** What spending these points comes to, after checking that the customer has them. */
 export async function redeemPoints(
   tx: Queryable,
   customerId: number,
-  { points, rewardPoints, rewardTiers, subtotalNpr }: Redemption,
-): Promise<number> {
-  const { balance, tier, pointValueNpr } = await findRewards(tx, customerId);
-  const reached = TIERS.findIndex(({ name }) => name === tier);
-  if (rewardTiers.some((id) => TIERS.findIndex((t) => t.id === id) > reached)) {
-    throw new HttpError(403, 'A reward in your bag needs a higher tier. Please remove it.');
-  }
-  if (rewardPoints > balance) {
+  { points, bazaarPoints, subtotalNpr }: Redemption,
+): Promise<{ discountNpr: number; pointsSpent: number }> {
+  const { balance } = await findRewards(tx, customerId);
+  const forRewards = fromBazaarPoints(bazaarPoints);
+  if (forRewards > balance) {
     throw new HttpError(409, 'You do not have enough points for the rewards in your bag.');
   }
-  const most = Math.floor((subtotalNpr * MAX_SHARE) / pointValueNpr);
-  if (points > Math.min(balance - rewardPoints, most)) {
+  const most = Math.floor((subtotalNpr * MAX_SHARE) / cashbackNpr);
+  if (points > Math.min(balance - forRewards, most)) {
     throw new HttpError(409, 'Your points have changed. Please check your total and try again.');
   }
-  return Math.floor(points * pointValueNpr);
+  return { discountNpr: Math.floor(points * cashbackNpr), pointsSpent: points + forRewards };
 }

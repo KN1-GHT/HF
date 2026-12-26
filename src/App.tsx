@@ -676,6 +676,7 @@ export function App() {
                 onClose={() => setCartOpen(false)}
                 onUpdateQty={handleUpdateQty}
                 onRemove={handleRemoveFromCart}
+                onAddReward={(reward) => addToCart(rewardItem(reward))}
                 onOrderPlaced={(order) => {
                   setCart([]);
                   setRecentOrder(order);

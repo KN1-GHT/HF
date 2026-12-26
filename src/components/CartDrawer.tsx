@@ -8,8 +8,15 @@ import {
   type OrderLookup,
 } from '../data/api';
 import { SPRING_HIGHLIGHTS, formatNpr } from '../data/fragrances';
-import { describeScents } from '../data/bag';
-import { bestUse, findReward, rewardPointsIn, tierAllows } from '../data/rewards';
+import { describeScents, rewardItem } from '../data/bag';
+import {
+  bestUse,
+  fromBazaarPoints,
+  pointsEarnedBy,
+  rewardPointsIn,
+  toBazaarPoints,
+  type BazaarReward,
+} from '../data/rewards';
 import { refreshAccount, useAccount } from '../hooks/useAccount';
 import { hasStockFor, refreshStock, useLowStock } from '../hooks/useStock';
 import { useEscape } from '../hooks/useEscape';
@@ -23,6 +30,7 @@ import { PopNumber } from './fx/PopNumber';
 import { SuccessCheck } from './fx/SuccessCheck';
 import { TextSwap } from './fx/TextSwap';
 import { GoogleSignIn } from './GoogleSignIn';
+import { PointsChoice, type PointsUse } from './PointsChoice';
 
 interface CartDrawerProps {
   open: boolean;
@@ -30,6 +38,7 @@ interface CartDrawerProps {
   onClose: () => void;
   onUpdateQty: (id: string, delta: number) => void;
   onRemove: (id: string) => void;
+  onAddReward: (reward: BazaarReward) => void;
   /** Called once the server has saved the order. */
   onOrderPlaced: (order: OrderLookup) => void;
   onTrackOrder: () => void;
@@ -53,7 +62,7 @@ interface CheckoutState {
   /** Whose details these are, so the next person to sign in does not see them. */
   email: string;
   details: OrderDetails;
-  usePoints: boolean;
+  pointsUse: PointsUse;
 }
 
 interface OrderReceivedProps {
@@ -99,6 +108,7 @@ export function CartDrawer({
   onClose,
   onUpdateQty,
   onRemove,
+  onAddReward,
   onOrderPlaced,
   onTrackOrder,
   onBrowse,
@@ -111,6 +121,7 @@ export function CartDrawer({
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
+  const pointsRef = useRef<HTMLDivElement>(null);
   useEscape(open && !sending, onClose);
 
   // Always open on the bag itself, not on where the last visit ended.
@@ -141,25 +152,20 @@ export function CartDrawer({
       : {
           email: account.email,
           details: { ...EMPTY_DETAILS, name: account.name },
-          usePoints: false,
+          pointsUse: 'save',
         });
-  const rewardPoints = rewardPointsIn(items);
-  const offer = account && bestUse(account.rewards, subtotal, rewardPoints);
+  /** What the rewards in the bag cost, in bazaar points. */
+  const bazaarPoints = rewardPointsIn(items);
+  const offer = account && bestUse(account.rewards, subtotal, bazaarPoints);
   // Rewards are paid for in points, so they need an account with enough of them.
   const rewardProblem =
-    rewardPoints === 0
-      ? null
-      : !account
-        ? null
-        : rewardPoints > account.rewards.balance
-          ? `The rewards in your bag cost ${rewardPoints.toLocaleString('en-NP')} points, and you have ${account.rewards.balance.toLocaleString('en-NP')}. Please remove one.`
-          : items.some(({ product, pointsCost }) => {
-                const reward = pointsCost !== undefined ? findReward(product.id) : undefined;
-                return reward !== undefined && !tierAllows(reward, account.rewards.tier);
-              })
-            ? 'A reward in your bag needs a higher tier. Please remove it.'
-            : null;
-  const discount = checkout?.usePoints && offer ? offer.discountNpr : 0;
+    account && fromBazaarPoints(bazaarPoints) > account.rewards.balance
+      ? `The rewards in your bag cost ${bazaarPoints.toLocaleString('en-NP')} bazaar points, and you have ${toBazaarPoints(account.rewards.balance).toLocaleString('en-NP')}. Please remove one.`
+      : null;
+  // Rewards in the bag already spend points, so saving them is not an option then.
+  const pointsUse: PointsUse =
+    checkout?.pointsUse === 'save' && bazaarPoints > 0 ? 'bazaar' : (checkout?.pointsUse ?? 'save');
+  const discount = pointsUse === 'cashback' && offer ? offer.discountNpr : 0;
   const stock = useLowStock();
   const inStock = hasStockFor(stock, items);
   const canAddOne = (key: string) =>
@@ -173,7 +179,7 @@ export function CartDrawer({
 
   const handleSubmit = async () => {
     if (sending || !account || !checkout) return;
-    const { details, usePoints } = checkout;
+    const { details } = checkout;
     setSending(true);
     setError(null);
     try {
@@ -181,7 +187,7 @@ export function CartDrawer({
         items,
         details,
         giftWrap,
-        rewards: usePoints ? account.rewards : null,
+        rewards: pointsUse === 'cashback' ? account.rewards : null,
       });
       if (submitRef.current) burstConfetti(submitRef.current);
       setReference(placed.reference);
@@ -247,13 +253,30 @@ export function CartDrawer({
                 />
               ) : hasItems && enteringDetails ? (
                 checkout ? (
-                  <CheckoutForm
-                    email={checkout.email}
-                    details={checkout.details}
-                    onChange={(details) => setForm({ ...checkout, details })}
-                    onSubmit={handleSubmit}
-                    disabled={sending}
-                  />
+                  <>
+                    <CheckoutForm
+                      email={checkout.email}
+                      details={checkout.details}
+                      onChange={(details) => setForm({ ...checkout, details })}
+                      onSubmit={handleSubmit}
+                      disabled={sending}
+                    />
+                    {account && offer && (
+                      <div ref={pointsRef}>
+                        <PointsChoice
+                          value={pointsUse}
+                          onChange={(use) => setForm({ ...checkout, pointsUse: use })}
+                          disabled={sending}
+                          balance={account.rewards.balance}
+                          cashback={offer}
+                          bagBazaarPoints={bazaarPoints}
+                          earns={pointsEarnedBy(subtotal - discount)}
+                          inStock={(reward) => hasStockFor(stock, [...items, rewardItem(reward)])}
+                          onAddReward={onAddReward}
+                        />
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <div className="flex min-h-full flex-col items-center justify-center text-center">
                     <h3 className="font-display text-3xl text-ink">Sign in to order</h3>
@@ -365,7 +388,7 @@ export function CartDrawer({
                           <PopNumber
                             value={
                               pointsCost !== undefined
-                                ? `${(pointsCost * quantity).toLocaleString('en-NP')} points`
+                                ? `${(pointsCost * quantity).toLocaleString('en-NP')} bazaar points`
                                 : formatNpr(priceNpr * quantity)
                             }
                             className="text-[13px] font-bold text-ink"
@@ -410,29 +433,36 @@ export function CartDrawer({
                     onChange={setGiftWrap}
                     label="Add complimentary gift wrap"
                   />
-                  {enteringDetails && checkout && offer && offer.points > 0 && (
-                    <Checkbox
-                      checked={checkout.usePoints}
-                      onChange={(usePoints) => setForm({ ...checkout, usePoints })}
-                      label={`Use ${offer.points.toLocaleString('en-NP')} points for ${formatNpr(offer.discountNpr)} off`}
-                    />
+                  {enteringDetails && account && account.rewards.balance > 0 && pointsUse === 'save' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        pointsRef.current?.scrollIntoView({ block: 'start' });
+                        pointsRef.current
+                          ?.querySelector<HTMLInputElement>('input:enabled')
+                          ?.focus({ preventScroll: true });
+                      }}
+                      className="text-[13px] font-semibold text-sand underline underline-offset-4 hover:text-white"
+                    >
+                      Use your {account.rewards.balance.toLocaleString('en-NP')} points
+                    </button>
                   )}
                 </div>
 
                 <div className="mt-4 flex items-center justify-between text-sm">
                   <span className="font-medium text-muted">
-                    {discount > 0 ? `Total, with ${formatNpr(discount)} off in points` : 'Subtotal'}
+                    {discount > 0 ? `Total, with ${formatNpr(discount)} cashback` : 'Subtotal'}
                   </span>
                   <PopNumber
                     value={formatNpr(subtotal - discount)}
                     className="text-base font-bold text-ink"
                   />
                 </div>
-                {rewardPoints > 0 && (
+                {bazaarPoints > 0 && (
                   <p className="mt-1 flex items-center justify-between text-xs font-medium text-muted">
                     <span>Points Bazaar rewards</span>
                     <span className="font-bold text-ochre">
-                      {rewardPoints.toLocaleString('en-NP')} points
+                      {bazaarPoints.toLocaleString('en-NP')} bazaar points
                     </span>
                   </p>
                 )}

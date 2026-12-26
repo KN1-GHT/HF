@@ -2,12 +2,7 @@ import { randomInt } from 'node:crypto';
 import type { Customer } from '../customers/sessions.ts';
 import type { Database, Queryable } from '../db.ts';
 import { HttpError } from '../errors.ts';
-import {
-  describeRewards,
-  NPR_PER_POINT,
-  pointsEarnedBy,
-  redeemPoints,
-} from '../rewards.ts';
+import { pointsEarnedBy, redeemPoints } from '../rewards.ts';
 import { recordStock, retakeStock, returnStock, takeStock } from '../stock.ts';
 import {
   ORDER_STATUSES,
@@ -35,8 +30,6 @@ export interface Order extends PlacedOrder {
   status: OrderStatus;
   createdAt: Date;
   discountNpr: number;
-  /** The customer's reward tier, for the perks that come with it. */
-  tier: string;
   items: Omit<OrderLine, 'perfumeId'>[];
 }
 
@@ -55,7 +48,7 @@ export async function saveOrder(
   db: Database,
   account: Customer,
   order: PlaceOrder,
-  { lines, uses, subtotalNpr, rewardPoints, rewardTiers }: PricedOrder,
+  { lines, uses, subtotalNpr, bazaarPoints }: PricedOrder,
 ): Promise<PlacedOrder & { created: boolean }> {
   return db.transaction(async (tx) => {
     const { customer, points = 0 } = order;
@@ -68,11 +61,11 @@ export async function saveOrder(
     if (existing.rows[0]) return { ...existing.rows[0], created: false };
 
     // The same points cannot be spent by two orders at once.
-    const spendsPoints = points > 0 || rewardPoints > 0;
+    const spendsPoints = points > 0 || bazaarPoints > 0;
     if (spendsPoints) await takeTurns(tx, `rewards ${account.id}`);
-    const discountNpr = spendsPoints
-      ? await redeemPoints(tx, account.id, { points, rewardPoints, rewardTiers, subtotalNpr })
-      : 0;
+    const { discountNpr, pointsSpent } = spendsPoints
+      ? await redeemPoints(tx, account.id, { points, bazaarPoints, subtotalNpr })
+      : { discountNpr: 0, pointsSpent: 0 };
     const totalNpr = subtotalNpr - discountNpr;
     if (totalNpr !== order.expectedTotalNpr) {
       throw new HttpError(409, 'Our prices have changed. Please refresh the page and check your bag.');
@@ -97,7 +90,7 @@ export async function saveOrder(
         order.giftWrap,
         totalNpr,
         discountNpr,
-        points + rewardPoints,
+        pointsSpent,
         account.id,
       ],
     );
@@ -135,14 +128,9 @@ export async function listOrders(
   // Phone numbers are stored as typed, so compare digits. Text with letters in it
   // is a name or an order number, whose digits should not match someone's phone.
   const phoneDigits = search && !/\p{L}/u.test(search) ? subscriberNumber(search) : '';
-  const { rows } = await db.query<Omit<Order, 'tier'> & { earned: number }>(
+  const { rows } = await db.query<Order>(
     `select
        o.discount_npr as "discountNpr",
-       (
-         select coalesce(sum(past.total_npr / $6::integer), 0)::integer
-         from orders past
-         where past.customer_id = o.customer_id and past.status = 'delivered'
-       ) as earned,
        o.id, o.reference, o.customer_name as "customerName", o.phone, o.email, o.address, o.city,
        o.note, o.gift_wrap as "giftWrap", o.total_npr as "totalNpr", o.status,
        o.created_at as "createdAt",
@@ -169,9 +157,9 @@ export async function listOrders(
        )
      order by o.id desc
      limit $3`,
-    [status ?? null, before ?? null, limit, search || null, phoneDigits, NPR_PER_POINT],
+    [status ?? null, before ?? null, limit, search || null, phoneDigits],
   );
-  return rows.map(({ earned, ...order }) => ({ ...order, tier: describeRewards(earned, 0).tier }));
+  return rows;
 }
 
 /** What a customer may see about an order. Names and addresses are left out. */

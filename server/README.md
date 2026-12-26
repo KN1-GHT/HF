@@ -68,7 +68,11 @@ Errors look like `{ "error": { "message": "…" } }`.
   Customer and staff sessions are separate tables, and neither works for the other.
 - **Points are worked out, not stored.** A balance is what an account's
   delivered orders earned, less what its orders have spent, so cancelling an
-  order corrects it without a second record to keep in step.
+  order corrects it without a second record to keep in step. Changing a rate
+  therefore also changes what past orders earned.
+- **Points have two rates.** Rs. 100 earns 7 points, each worth Rs. 1 as cashback.
+  In the Points Bazaar the same Rs. 100 is worth 10 bazaar points, so a reward
+  takes 7 points from the balance for every 10 it costs.
 - **Stock is counted only where the shop wants it.** A size without a count is
   always on sale. The last one cannot be sold twice, and a cancelled order puts
   its stock back.
@@ -87,7 +91,9 @@ Errors look like `{ "error": { "message": "…" } }`.
 - **The staff page is plain JavaScript modules** in `public/`, with no build step
   or framework. It hides what an account may not use, but the server decides.
 - **Redis holds rate limit counts only.** One server can count in memory; several
-  need to share. If Redis fails, requests are let through.
+  need to share. If Redis fails, requests are let through, and the server starts
+  without it. `render.yaml` sets up a free one, which Render limits to one per
+  workspace.
 
 ## Deploy
 

@@ -48,7 +48,7 @@ export function OrderSummary({ order }: { order: TrackedOrder }) {
       </ul>
       {order.discountNpr > 0 && (
         <div className="flex items-baseline justify-between border-t border-line py-3 text-[13px]">
-          <span className="font-medium text-muted">Paid with points</span>
+          <span className="font-medium text-muted">Cashback from points</span>
           <span className="font-bold text-success">−{formatNpr(order.discountNpr)}</span>
         </div>
       )}
