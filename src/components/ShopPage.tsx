@@ -438,6 +438,12 @@ export function ShopPage({
     return () => onDrawerChange(false);
   }, [drawerOpen, onDrawerChange]);
   const filtersId = useId();
+  const filterToggleRef = useRef<HTMLButtonElement>(null);
+  const collapseFilters = () => {
+    flushSync(() => onFiltersHiddenChange(true));
+    // The arrow is hidden along with the filters, so keyboard users carry on from the button.
+    filterToggleRef.current?.focus({ preventScroll: true });
+  };
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEscape(drawerOpen, () => setDrawerOpen(false));
 
@@ -543,15 +549,25 @@ export function ShopPage({
             >
               <div className="flex items-center justify-between pb-1">
                 <h2 className="text-[15px] font-semibold text-ink">Refine</h2>
-                {activeCount > 0 && (
+                <div className="flex items-center gap-2">
+                  {activeCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setFilters((p) => ({ ...EMPTY_FILTERS, sort: p.sort }))}
+                      className="text-xs font-semibold text-muted hover:text-ink"
+                    >
+                      Clear all
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setFilters((p) => ({ ...EMPTY_FILTERS, sort: p.sort }))}
-                    className="text-xs font-semibold text-muted hover:text-ink"
+                    onClick={collapseFilters}
+                    aria-label="Collapse filters"
+                    className="-mr-2 grid h-8 w-8 place-items-center rounded-full text-ink transition-colors hover:bg-black/5"
                   >
-                    Clear all
+                    <ChevronLeft className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                   </button>
-                )}
+                </div>
               </div>
               <FilterPanel filters={filters} setFilters={setFilters} wishlist={wishlist} />
             </div>
@@ -561,6 +577,7 @@ export function ShopPage({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-4">
                 <button
+                  ref={filterToggleRef}
                   type="button"
                   aria-expanded={!filtersHidden}
                   aria-controls={filtersId}
@@ -570,13 +587,6 @@ export function ShopPage({
                   <SlidersHorizontal className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                   {filtersHidden ? 'Show filters' : 'Hide filters'}
                   {filtersHidden && activeCount > 0 && ` (${activeCount})`}
-                  <ChevronLeft
-                    className={`h-4 w-4 text-muted transition-transform duration-300 ${
-                      filtersHidden ? 'rotate-180' : ''
-                    }`}
-                    strokeWidth={1.6}
-                    aria-hidden="true"
-                  />
                 </button>
                 <p className="text-[13px] text-muted" aria-live="polite">
                   <span className="font-semibold text-ink">{results.length}</span>{' '}
