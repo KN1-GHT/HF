@@ -180,7 +180,7 @@ export function houseOf(fragrance: Fragrance): House {
 }
 
 /** When each family is at its best. Individual perfumes can override it below. */
-const FAMILY_WEAR: Record<
+export const FAMILY_WEAR: Record<
   FragranceFamilyId,
   { seasons: Season[]; times: TimeOfDay[]; occasions: Occasion[] }
 > = {

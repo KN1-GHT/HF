@@ -1,4 +1,6 @@
+import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
+import { FAMILY_WEAR, SEASONS, TIMES, labelOf } from '../data/catalogDetails';
 import { FAMILY_DETAILS } from '../data/families';
 import { FRAGRANCE_FAMILIES, FULL_CATALOG } from '../data/fragrances';
 import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
@@ -9,6 +11,7 @@ import { PageHero, PRIMARY_BUTTON, SECONDARY_BUTTON } from './PageHero';
 import { ProductCard } from './ProductCard';
 import { Reveal } from './Reveal';
 import { NoteRow } from './ScentNoteBadge';
+import { OCCASION_ICONS, WEAR_ICONS } from './wearIcons';
 
 interface FamiliesPageProps {
   onGoHome: () => void;
@@ -37,6 +40,30 @@ function Intensity({ value }: { value: number }) {
     </span>
   );
 }
+
+/** Icon tiles that look like the shop's "When to wear" filter. */
+function IconTiles({ items }: { items: { label: string; icon: LucideIcon }[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-4">
+      {items.map(({ label, icon: Icon }) => (
+        <li
+          key={label}
+          className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-1.5 py-3 text-center text-[12px] leading-tight font-semibold"
+        >
+          <Icon className="h-[18px] w-[18px] shrink-0 text-ochre" strokeWidth={1.5} aria-hidden="true" />
+          {label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** When a family is at its best, as the shop's filters have it. */
+const wearTilesOf = (id: FragranceFamilyId) =>
+  [...FAMILY_WEAR[id].seasons, ...FAMILY_WEAR[id].times].map((wear) => ({
+    label: labelOf([...SEASONS, ...TIMES], wear),
+    icon: WEAR_ICONS[wear],
+  }));
 
 export function FamiliesPage({
   onGoHome,
@@ -166,14 +193,6 @@ export function FamiliesPage({
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-semibold text-ochre">Best in</dt>
-                      <dd className="mt-1 font-medium">{details.seasons}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold text-ochre">Wear it for</dt>
-                      <dd className="mt-1 font-medium">{details.occasions}</dd>
-                    </div>
-                    <div>
                       <dt className="font-semibold text-ochre">Layers well with</dt>
                       <dd className="mt-1 flex flex-wrap gap-x-2 font-medium">
                         {details.pairsWith.map((id, i) => (
@@ -187,6 +206,24 @@ export function FamiliesPage({
                             {i < details.pairsWith.length - 1 && ','}
                           </button>
                         ))}
+                      </dd>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <dt className="font-semibold text-ochre">Best in</dt>
+                      <dd className="mt-2">
+                        <IconTiles items={wearTilesOf(family.id)} />
+                        <p className="mt-2 font-medium text-muted">{details.seasons}</p>
+                      </dd>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <dt className="font-semibold text-ochre">Wear it for</dt>
+                      <dd className="mt-2">
+                        <IconTiles
+                          items={details.occasions.map(({ kind, label }) => ({
+                            label,
+                            icon: OCCASION_ICONS[kind],
+                          }))}
+                        />
                       </dd>
                     </div>
                   </dl>

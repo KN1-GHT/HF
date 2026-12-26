@@ -396,6 +396,9 @@ interface ShopPageProps {
   onGoHome: () => void;
   /** Told when the mobile filter drawer opens or closes, to pause page scrolling. */
   onDrawerChange: (open: boolean) => void;
+  /** Whether the filter column on wide screens is collapsed. */
+  filtersHidden: boolean;
+  onFiltersHiddenChange: (hidden: boolean) => void;
 }
 
 const PAGE_SIZE = 12;
@@ -426,12 +429,15 @@ export function ShopPage({
   onOpenProduct,
   onGoHome,
   onDrawerChange,
+  filtersHidden,
+  onFiltersHiddenChange,
 }: ShopPageProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   useEffect(() => {
     onDrawerChange(drawerOpen);
     return () => onDrawerChange(false);
   }, [drawerOpen, onDrawerChange]);
+  const filtersId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEscape(drawerOpen, () => setDrawerOpen(false));
 
@@ -519,8 +525,16 @@ export function ShopPage({
           </label>
         </header>
 
-        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[272px_minmax(0,1fr)] xl:gap-14">
-          <aside aria-label="Filters" className="max-lg:hidden">
+        <div
+          className={`mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 xl:gap-14 ${
+            filtersHidden ? '' : 'lg:grid-cols-[272px_minmax(0,1fr)]'
+          }`}
+        >
+          <aside
+            id={filtersId}
+            aria-label="Filters"
+            className={filtersHidden ? 'hidden' : 'max-lg:hidden'}
+          >
             {/* Stays in view while the results scroll. It scrolls on its own when taller than the
                 screen; overscroll-contain stops that scroll spilling into the page's smooth scroll. */}
             <div
@@ -545,10 +559,23 @@ export function ShopPage({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[13px] text-muted" aria-live="polite">
-                <span className="font-semibold text-ink">{results.length}</span>{' '}
-                {results.length === 1 ? 'perfume' : 'perfumes'}
-              </p>
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  aria-expanded={!filtersHidden}
+                  aria-controls={filtersId}
+                  onClick={() => onFiltersHiddenChange(!filtersHidden)}
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-well px-4 text-[13px] font-semibold text-ink transition-colors hover:border-ink/40 max-lg:hidden"
+                >
+                  <SlidersHorizontal className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                  {filtersHidden ? 'Show filters' : 'Hide filters'}
+                  {filtersHidden && activeCount > 0 && ` (${activeCount})`}
+                </button>
+                <p className="text-[13px] text-muted" aria-live="polite">
+                  <span className="font-semibold text-ink">{results.length}</span>{' '}
+                  {results.length === 1 ? 'perfume' : 'perfumes'}
+                </p>
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -590,7 +617,12 @@ export function ShopPage({
             <ActiveChips filters={filters} setFilters={setFilters} />
 
             {results.length > 0 ? (
-              <div ref={gridRef} className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div
+                ref={gridRef}
+                className={`mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 ${
+                  filtersHidden ? 'lg:grid-cols-4' : 'xl:grid-cols-3'
+                }`}
+              >
                 <AnimatePresence mode="popLayout" initial={false}>
                   {visible.map((fragrance, idx) => (
                     <motion.div

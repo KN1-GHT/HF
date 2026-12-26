@@ -99,13 +99,14 @@ export const ProductCard = memo(function ProductCard({
         {formatNpr(fragrance.priceNpr)}
       </p>
 
-      <div className="mt-auto pt-4">
+      {/* The notes shrink to fit a narrow card, such as four in a row on a small laptop. */}
+      <div className="@container mt-auto pt-4">
         <NoteRow
           notes={fragrance.notes.slice(0, VISIBLE_NOTES)}
           moreCount={moreCount}
           onMore={() => onOpenProduct(fragrance)}
           moreLabel={`See ${moreCount} more notes in ${fragrance.name}`}
-          className="justify-center"
+          className="justify-center @max-[212px]:[zoom:0.8]"
         />
 
         <button

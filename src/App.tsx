@@ -248,6 +248,8 @@ export function App() {
   const [shopFilters, setShopFilters] = useState<ShopFilters>(EMPTY_FILTERS);
   // Kept here so Back from a perfume returns to a list of the same length.
   const [shopPaging, setShopPaging] = useState<ShopPaging | null>(null);
+  // Kept here so the shop looks the same on coming back from a perfume.
+  const [shopFiltersHidden, setShopFiltersHidden] = useState(false);
   const pendingSectionRef = useRef<string | null>(null);
   const [activeTab, setActiveTab] = useState<EssentialCategory>('best-sellers');
   const [activeFamilyFilter, setActiveFamilyFilter] =
@@ -584,6 +586,8 @@ export function App() {
                   onOpenProduct={handleOpenProduct}
                   onGoHome={() => goToSection('top')}
                   onDrawerChange={setFiltersOpen}
+                  filtersHidden={shopFiltersHidden}
+                  onFiltersHiddenChange={setShopFiltersHidden}
                 />
               </Suspense>
             </LoadBoundary>
