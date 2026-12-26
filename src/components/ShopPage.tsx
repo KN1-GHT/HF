@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, Heart, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Heart, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   useDeferredValue,
   useEffect,
@@ -570,6 +570,13 @@ export function ShopPage({
                   <SlidersHorizontal className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                   {filtersHidden ? 'Show filters' : 'Hide filters'}
                   {filtersHidden && activeCount > 0 && ` (${activeCount})`}
+                  <ChevronLeft
+                    className={`h-4 w-4 text-muted transition-transform duration-300 ${
+                      filtersHidden ? 'rotate-180' : ''
+                    }`}
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
                 </button>
                 <p className="text-[13px] text-muted" aria-live="polite">
                   <span className="font-semibold text-ink">{results.length}</span>{' '}
