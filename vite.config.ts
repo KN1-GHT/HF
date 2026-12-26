@@ -54,6 +54,10 @@ function pageCopies(): Plugin {
       writePage('faq', 'InfoPages', 'Questions')
       writePage('privacy', 'InfoPages', 'Privacy Policy')
       writePage('unsubscribe', 'InfoPages', 'Unsubscribe')
+      writePage('guide', 'GuidePage', 'Fragrance Guide')
+      writePage('families', 'FamiliesPage', 'Fragrance Families')
+      writePage('bazaar', 'BazaarPage', 'Points Bazaar')
+      writePage('members', 'MembersPage', 'Members')
 
       // Any other address (a mistyped or removed perfume) opens the home page
       // instead of GitHub's own error page.

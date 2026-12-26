@@ -5,7 +5,7 @@ import type {
   MemberTier,
 } from '../types/fragrance';
 
-const publicImage = (filename: string) =>
+export const publicImage = (filename: string) =>
   `${import.meta.env.BASE_URL}images/${filename}`;
 
 export interface NavDropdownItem {
@@ -40,7 +40,7 @@ export const NAV_ITEMS: NavItem[] = [
       },
     ],
   },
-  { label: 'Incense & Aromas', href: '#fragrance-family' },
+  { label: 'Incense & Aromas', href: '#families' },
   { label: 'Aroma', href: '#spring-curation' },
   { label: 'Members', href: '#members' },
   { label: 'Quiz', href: '#curated-essentials' },

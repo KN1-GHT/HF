@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import { findAtomizerLabel, findPerfume, findSet, type ScentSet } from '../catalogue.ts';
+import {
+  findAtomizerLabel,
+  findPerfume,
+  findReward,
+  findSet,
+  REWARD_SIZE_ID,
+  type Reward,
+  type ScentSet,
+} from '../catalogue.ts';
 import { HttpError } from '../errors.ts';
 import type { StockUse } from '../stock.ts';
 
@@ -40,7 +48,7 @@ export const placeOrderSchema = z.object({
     )
     .min(1)
     .max(50),
-  /** Reward points to spend. */
+  /** Reward points to take off the price. Points Bazaar rewards in the items cost more. */
   points: z.number().int().min(1).max(1_000_000).optional(),
   /** The total the customer saw. */
   expectedTotalNpr: z.number().int(),
@@ -64,6 +72,31 @@ type OrderItem = PlaceOrder['items'][number];
 interface PricedItem {
   line: OrderLine;
   uses: StockUse[];
+  /** Points this line costs, for a Points Bazaar reward. */
+  rewardPoints: number;
+  /** The tier it needs, for a Points Bazaar reward. */
+  minTierId: string | null;
+}
+
+/** Rewards cost nothing in rupees: the points for them are checked when the order is saved. */
+function priceReward(reward: Reward, { sizeId, atomizerId, scents, quantity }: OrderItem): PricedItem {
+  if (sizeId !== REWARD_SIZE_ID || atomizerId || scents) {
+    throw new HttpError(400, `${reward.name} comes in one form only.`);
+  }
+  return {
+    line: {
+      perfumeId: reward.id,
+      perfumeName: reward.name,
+      sizeLabel: 'Reward',
+      atomizerLabel: null,
+      contents: `${reward.pointsCost * quantity} points`,
+      unitPriceNpr: 0,
+      quantity,
+    },
+    uses: [{ itemId: reward.id, sizeId: REWARD_SIZE_ID, quantity }],
+    rewardPoints: reward.pointsCost * quantity,
+    minTierId: reward.minTierId,
+  };
 }
 
 function priceSet(set: ScentSet, { sizeId, scents = [], quantity }: OrderItem): PricedItem {
@@ -89,12 +122,16 @@ function priceSet(set: ScentSet, { sizeId, scents = [], quantity }: OrderItem): 
       sizeId: set.sizeId,
       quantity: count * quantity,
     })),
+    rewardPoints: 0,
+    minTierId: null,
   };
 }
 
 function priceItem(item: OrderItem): PricedItem {
   const set = findSet(item.perfumeId);
   if (set) return priceSet(set, item);
+  const reward = findReward(item.perfumeId);
+  if (reward) return priceReward(reward, item);
 
   const perfume = findPerfume(item.perfumeId);
   const size = perfume?.sizes.find(({ id }) => id === item.sizeId);
@@ -118,6 +155,8 @@ function priceItem(item: OrderItem): PricedItem {
       quantity: item.quantity,
     },
     uses: [{ itemId: perfume.id, sizeId: size.id, quantity: item.quantity }],
+    rewardPoints: 0,
+    minTierId: null,
   };
 }
 
@@ -127,6 +166,10 @@ export interface PricedOrder {
   uses: StockUse[];
   /** Before any reward points. */
   subtotalNpr: number;
+  /** What the Points Bazaar rewards in it cost, in points. */
+  rewardPoints: number;
+  /** The tiers its rewards need, by id. */
+  rewardTiers: string[];
 }
 
 /** Prices the order from our catalogue. Prices sent by the browser are never used. */
@@ -136,5 +179,7 @@ export function priceOrder(order: PlaceOrder): PricedOrder {
     lines: items.map(({ line }) => line),
     uses: items.flatMap(({ uses }) => uses),
     subtotalNpr: items.reduce((sum, { line }) => sum + line.unitPriceNpr * line.quantity, 0),
+    rewardPoints: items.reduce((sum, { rewardPoints }) => sum + rewardPoints, 0),
+    rewardTiers: [...new Set(items.flatMap(({ minTierId }) => (minTierId ? [minTierId] : [])))],
   };
 }

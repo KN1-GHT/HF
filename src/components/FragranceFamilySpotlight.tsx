@@ -1,6 +1,7 @@
 import { FlaskRound } from 'lucide-react';
 import { useState } from 'react';
 import { FRAGRANCE_FAMILIES } from '../data/fragrances';
+import { pagePath } from '../hooks/useRoute';
 import type { FragranceFamilyId } from '../types/fragrance';
 import { ArrowButtons } from './fx/ArrowButtons';
 import { ChevronOpen } from './fx/ChevronOpen';
@@ -10,6 +11,7 @@ import { NoteRow } from './ScentNoteBadge';
 
 interface FragranceFamilySpotlightProps {
   onExploreFamily: (family: FragranceFamilyId) => void;
+  onOpenFamilies: () => void;
 }
 
 const SLIDE_WIDTH = 'min(885px, calc(100vw - 40px))';
@@ -19,6 +21,7 @@ const PHOTO_POSITION = { left: 'object-left', right: 'object-right' };
 
 export function FragranceFamilySpotlight({
   onExploreFamily,
+  onOpenFamilies,
 }: FragranceFamilySpotlightProps) {
   // Opens on the second slide so a neighbour shows on both sides.
   const [activeIndex, setActiveIndex] = useState(1);
@@ -34,6 +37,16 @@ export function FragranceFamilySpotlight({
           <h2 className="mt-1.5 font-display text-[34px] leading-[1.1] text-ink sm:text-[42px]">
             <TextReveal lines={['Fragrance Family']} />
           </h2>
+          <a
+            href={pagePath('families')}
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenFamilies();
+            }}
+            className="mt-2 inline-block text-[13px] font-semibold text-ink underline underline-offset-4 hover:text-ochre"
+          >
+            Learn about every family
+          </a>
         </div>
         <ArrowButtons
           label="fragrance family"

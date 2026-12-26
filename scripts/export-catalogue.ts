@@ -1,5 +1,5 @@
 /**
- * Copies perfumes, sets, prices and reward tiers from the website into the server, which
+ * Copies perfumes, sets, prices, reward tiers and Points Bazaar rewards from the website into the server, which
  * prices orders from its own copy. With --check, only reports whether the copy
  * is up to date.
  */
@@ -11,6 +11,7 @@ const TARGET = 'server/src/catalogue.json';
 type Catalogue = typeof import('../src/data/catalogDetails.ts');
 type Fragrances = typeof import('../src/data/fragrances.ts');
 type Sets = typeof import('../src/data/sets.ts');
+type Rewards = typeof import('../src/data/rewards.ts');
 
 const vite = await createServer({
   configFile: false,
@@ -24,6 +25,7 @@ try {
     '/src/data/fragrances.ts',
   )) as Fragrances;
   const { NEW_YEAR_SET } = (await vite.ssrLoadModule('/src/data/sets.ts')) as Sets;
+  const { BAZAAR_REWARDS } = (await vite.ssrLoadModule('/src/data/rewards.ts')) as Rewards;
 
   const catalogue = {
     atomizers: ATOMIZERS.map(({ id, label }) => ({ id, label })),
@@ -51,6 +53,12 @@ try {
       name,
       minPoints,
       pointValueNpr,
+    })),
+    rewards: BAZAAR_REWARDS.map(({ id, name, pointsCost, minTierId }) => ({
+      id,
+      name: `Points Bazaar: ${name}`,
+      pointsCost,
+      minTierId: minTierId ?? null,
     })),
   };
   const json = `${JSON.stringify(catalogue, null, 2)}\n`;

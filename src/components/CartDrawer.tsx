@@ -9,7 +9,7 @@ import {
 } from '../data/api';
 import { SPRING_HIGHLIGHTS, formatNpr } from '../data/fragrances';
 import { describeScents } from '../data/bag';
-import { bestUse } from '../data/rewards';
+import { bestUse, findReward, rewardPointsIn, tierAllows } from '../data/rewards';
 import { refreshAccount, useAccount } from '../hooks/useAccount';
 import { hasStockFor, refreshStock, useLowStock } from '../hooks/useStock';
 import { useEscape } from '../hooks/useEscape';
@@ -143,7 +143,22 @@ export function CartDrawer({
           details: { ...EMPTY_DETAILS, name: account.name },
           usePoints: false,
         });
-  const offer = account && bestUse(account.rewards, subtotal);
+  const rewardPoints = rewardPointsIn(items);
+  const offer = account && bestUse(account.rewards, subtotal, rewardPoints);
+  // Rewards are paid for in points, so they need an account with enough of them.
+  const rewardProblem =
+    rewardPoints === 0
+      ? null
+      : !account
+        ? null
+        : rewardPoints > account.rewards.balance
+          ? `The rewards in your bag cost ${rewardPoints.toLocaleString('en-NP')} points, and you have ${account.rewards.balance.toLocaleString('en-NP')}. Please remove one.`
+          : items.some(({ product, pointsCost }) => {
+                const reward = pointsCost !== undefined ? findReward(product.id) : undefined;
+                return reward !== undefined && !tierAllows(reward, account.rewards.tier);
+              })
+            ? 'A reward in your bag needs a higher tier. Please remove it.'
+            : null;
   const discount = checkout?.usePoints && offer ? offer.discountNpr : 0;
   const stock = useLowStock();
   const inStock = hasStockFor(stock, items);
@@ -271,7 +286,7 @@ export function CartDrawer({
                 </div>
               ) : (
                 <ul className="space-y-4">
-                  {items.map(({ key, product, quantity, sizeLabel, priceNpr, atomizer, scents }) => (
+                  {items.map(({ key, product, quantity, sizeLabel, priceNpr, atomizer, scents, pointsCost }) => (
                     <li
                       key={key}
                       className="flex gap-4 on-light rounded-lg bg-paper p-3"
@@ -348,7 +363,11 @@ export function CartDrawer({
                             </button>
                           </div>
                           <PopNumber
-                            value={formatNpr(priceNpr * quantity)}
+                            value={
+                              pointsCost !== undefined
+                                ? `${(pointsCost * quantity).toLocaleString('en-NP')} points`
+                                : formatNpr(priceNpr * quantity)
+                            }
                             className="text-[13px] font-bold text-ink"
                           />
                         </div>
@@ -409,10 +428,18 @@ export function CartDrawer({
                     className="text-base font-bold text-ink"
                   />
                 </div>
+                {rewardPoints > 0 && (
+                  <p className="mt-1 flex items-center justify-between text-xs font-medium text-muted">
+                    <span>Points Bazaar rewards</span>
+                    <span className="font-bold text-ochre">
+                      {rewardPoints.toLocaleString('en-NP')} points
+                    </span>
+                  </p>
+                )}
                 <p role="alert" className="mt-3 text-[13px] font-medium text-danger empty:hidden">
                   {error ??
                     (inStock
-                      ? null
+                      ? rewardProblem
                       : 'We no longer have everything in your bag. Please remove an item or lower a quantity.')}
                 </p>
                 {enteringDetails ? (
@@ -430,7 +457,7 @@ export function CartDrawer({
                       ref={submitRef}
                       type="submit"
                       form={CHECKOUT_FORM_ID}
-                      disabled={sending || !checkout}
+                      disabled={sending || !checkout || rewardProblem !== null}
                       className={PRIMARY_BUTTON}
                     >
                       <TextSwap swapKey={sending ? 'sending' : 'idle'}>
@@ -442,7 +469,7 @@ export function CartDrawer({
                   <button
                     type="button"
                     onClick={() => setEnteringDetails(true)}
-                    disabled={!inStock}
+                    disabled={!inStock || rewardProblem !== null}
                     className={`mt-4 ${PRIMARY_BUTTON}`}
                   >
                     Proceed to checkout

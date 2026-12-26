@@ -46,16 +46,35 @@ export async function findRewards(db: Queryable, customerId: number): Promise<Re
   return describeRewards(rows[0]!.earned, rows[0]!.spent);
 }
 
-/** The discount for spending these points, after checking that the customer has them. */
+export interface Redemption {
+  /** Points to take off the price. */
+  points: number;
+  /** Points for Points Bazaar rewards in the order. */
+  rewardPoints: number;
+  /** Tiers, by id, that those rewards need. */
+  rewardTiers: string[];
+  subtotalNpr: number;
+}
+
+/**
+ * The discount for spending these points, after checking that the customer has
+ * them, and has the tier for every reward they chose.
+ */
 export async function redeemPoints(
   tx: Queryable,
   customerId: number,
-  points: number,
-  subtotalNpr: number,
+  { points, rewardPoints, rewardTiers, subtotalNpr }: Redemption,
 ): Promise<number> {
-  const { balance, pointValueNpr } = await findRewards(tx, customerId);
+  const { balance, tier, pointValueNpr } = await findRewards(tx, customerId);
+  const reached = TIERS.findIndex(({ name }) => name === tier);
+  if (rewardTiers.some((id) => TIERS.findIndex((t) => t.id === id) > reached)) {
+    throw new HttpError(403, 'A reward in your bag needs a higher tier. Please remove it.');
+  }
+  if (rewardPoints > balance) {
+    throw new HttpError(409, 'You do not have enough points for the rewards in your bag.');
+  }
   const most = Math.floor((subtotalNpr * MAX_SHARE) / pointValueNpr);
-  if (points > Math.min(balance, most)) {
+  if (points > Math.min(balance - rewardPoints, most)) {
     throw new HttpError(409, 'Your points have changed. Please check your total and try again.');
   }
   return Math.floor(points * pointValueNpr);

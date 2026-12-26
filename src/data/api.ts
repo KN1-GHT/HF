@@ -1,5 +1,5 @@
 import type { CartItem } from '../types/fragrance';
-import { bestUse, type Rewards } from './rewards';
+import { bestUse, rewardPointsIn, type Rewards } from './rewards';
 import { getSession } from './session';
 
 /** Null when the site was built without an API, so forms can say so instead of pretending. */
@@ -116,7 +116,7 @@ export async function placeOrder({
 }: OrderRequest): Promise<{ reference: string }> {
   const subtotalNpr = items.reduce((sum, item) => sum + item.priceNpr * item.quantity, 0);
   const { points, discountNpr } = rewards
-    ? bestUse(rewards, subtotalNpr)
+    ? bestUse(rewards, subtotalNpr, rewardPointsIn(items))
     : { points: 0, discountNpr: 0 };
   const order = {
     customer,

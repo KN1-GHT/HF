@@ -1,6 +1,7 @@
 import type { CartItem, Fragrance } from '../types/fragrance';
 import { ATOMIZERS, sizesOf, type BagChoice } from './catalogDetails';
 import { FULL_CATALOG } from './fragrances';
+import { findReward, type BazaarReward } from './rewards';
 import { NEW_YEAR_SET, type ScentSet } from './sets';
 
 const BAG_KEY = 'hf:bag';
@@ -9,7 +10,11 @@ const WISHLIST_KEY = 'hf:wishlist';
 /** What is saved for one line: choices only, so names and prices are always current. */
 type SavedItem =
   | { perfumeId: string; sizeId: string; atomizerId?: string; quantity: number }
-  | { setId: string; scents: string[]; quantity: number };
+  | { setId: string; scents: string[]; quantity: number }
+  | { rewardId: string; quantity: number };
+
+/** Every reward is ordered in this one size. The server checks it. */
+export const REWARD_SIZE_ID = 'reward';
 
 export function perfumeItem(
   fragrance: Fragrance,
@@ -35,6 +40,19 @@ export function setItem(set: ScentSet, chosen: string[], quantity = 1): CartItem
     sizeLabel: `${set.picks} × ${set.sizeLabel}`,
     priceNpr: set.priceNpr,
     scents,
+    quantity,
+  };
+}
+
+/** A Points Bazaar reward, which costs points instead of rupees. */
+export function rewardItem(reward: BazaarReward, quantity = 1): CartItem {
+  return {
+    key: `${reward.id}:${REWARD_SIZE_ID}`,
+    product: { id: reward.id, brand: reward.label, name: reward.name, image: reward.image },
+    sizeId: REWARD_SIZE_ID,
+    sizeLabel: 'Reward',
+    priceNpr: 0,
+    pointsCost: reward.pointsCost,
     quantity,
   };
 }
@@ -78,6 +96,11 @@ function restore(saved: SavedItem): CartItem | null {
   const { quantity } = saved;
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) return null;
 
+  if ('rewardId' in saved) {
+    const reward = findReward(saved.rewardId);
+    return reward ? rewardItem(reward, quantity) : null;
+  }
+
   if ('setId' in saved) {
     const isValid =
       saved.setId === NEW_YEAR_SET.id &&
@@ -102,10 +125,12 @@ export const loadBag = (): CartItem[] =>
 export const saveBag = (items: CartItem[]) =>
   write(
     BAG_KEY,
-    items.map(({ product, sizeId, atomizer, scents, quantity }): SavedItem =>
-      scents
-        ? { setId: product.id, scents, quantity }
-        : { perfumeId: product.id, sizeId, atomizerId: atomizer?.id, quantity },
+    items.map(({ product, sizeId, atomizer, scents, pointsCost, quantity }): SavedItem =>
+      pointsCost !== undefined
+        ? { rewardId: product.id, quantity }
+        : scents
+          ? { setId: product.id, scents, quantity }
+          : { perfumeId: product.id, sizeId, atomizerId: atomizer?.id, quantity },
     ),
   );
 

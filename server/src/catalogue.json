@@ -612,5 +612,61 @@
       "minPoints": 7501,
       "pointValueNpr": 3
     }
+  ],
+  "rewards": [
+    {
+      "id": "reward-discovery-vial",
+      "name": "Points Bazaar: Discovery Vial",
+      "pointsCost": 150,
+      "minTierId": null
+    },
+    {
+      "id": "reward-monogram-box",
+      "name": "Points Bazaar: Monogram Gift Box",
+      "pointsCost": 250,
+      "minTierId": null
+    },
+    {
+      "id": "reward-travel-atomizer",
+      "name": "Points Bazaar: Refillable Travel Atomizer",
+      "pointsCost": 350,
+      "minTierId": null
+    },
+    {
+      "id": "reward-sample-trio",
+      "name": "Points Bazaar: Signature Sample Trio",
+      "pointsCost": 450,
+      "minTierId": null
+    },
+    {
+      "id": "reward-signature-decant",
+      "name": "Points Bazaar: HF Signature, 5 ml",
+      "pointsCost": 600,
+      "minTierId": null
+    },
+    {
+      "id": "reward-leather-case",
+      "name": "Points Bazaar: Leather Decant Case",
+      "pointsCost": 900,
+      "minTierId": "middle-note"
+    },
+    {
+      "id": "reward-scent-consultation",
+      "name": "Points Bazaar: Scent Wardrobe Session",
+      "pointsCost": 1200,
+      "minTierId": "middle-note"
+    },
+    {
+      "id": "reward-signature-bottle",
+      "name": "Points Bazaar: HF Signature, 50 ml",
+      "pointsCost": 4500,
+      "minTierId": "base-note"
+    },
+    {
+      "id": "reward-salon-evening",
+      "name": "Points Bazaar: Kathmandu Salon Evening",
+      "pointsCost": 6000,
+      "minTierId": "sillage"
+    }
   ]
 }

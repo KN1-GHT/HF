@@ -72,6 +72,8 @@ export interface CartItem {
   atomizer?: { id: string; label: string; color: string };
   /** Set for a set: the scents in it, by id. */
   scents?: string[];
+  /** Set for a Points Bazaar reward: what one costs, paid in points instead of rupees. */
+  pointsCost?: number;
   quantity: number;
 }
 

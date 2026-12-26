@@ -17,7 +17,11 @@ export type FooterAction =
   | 'new-year'
   | 'faq'
   | 'privacy'
-  | 'unsubscribe';
+  | 'unsubscribe'
+  | 'guide'
+  | 'families'
+  | 'members'
+  | 'bazaar';
 
 const FOOTER_COLUMNS: { title: string; links: { label: string; action: FooterAction }[] }[] = [
   {
@@ -27,6 +31,15 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; action: FooterAct
       { label: 'Your Account', action: 'account' },
       { label: 'Track Your Order', action: 'track' },
       { label: 'Rewards Program', action: 'rewards' },
+    ],
+  },
+  {
+    title: 'Discover',
+    links: [
+      { label: 'Fragrance Guide', action: 'guide' },
+      { label: 'Fragrance Families', action: 'families' },
+      { label: 'Members', action: 'members' },
+      { label: 'Points Bazaar', action: 'bazaar' },
     ],
   },
   {
@@ -154,7 +167,7 @@ export function Footer({ onAction, onSubscribe }: FooterProps) {
           <NewsletterForm onSubscribe={onSubscribe} />
         </div>
 
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:pt-8">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-4 lg:pt-8">
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.title}>
               <h3 className="eyebrow text-sand">{col.title}</h3>

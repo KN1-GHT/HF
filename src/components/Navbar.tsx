@@ -61,6 +61,16 @@ function presetFor(group: string, sub?: string): Partial<ShopFilters> {
   };
 }
 
+/** Links that open a page but stand for a home section, for marking the current link. */
+const SECTION_OF_LINK: Record<string, string> = { '#families': 'fragrance-family' };
+const sectionOf = (href: string) => SECTION_OF_LINK[href] ?? href.slice(1);
+
+/** Pages listed in the phone menu only, where there is room. */
+const MOBILE_EXTRA_LINKS = [
+  { label: 'Fragrance Guide', page: 'guide', href: '#guide' },
+  { label: 'Points Bazaar', page: 'bazaar', href: '#bazaar' },
+] as const;
+
 const dropdownGroups = NAV_ITEMS.find((item) => item.dropdown)?.dropdown ?? [];
 
 const ICON_BUTTON =
@@ -280,7 +290,7 @@ export function Navbar({
               );
             }
 
-            const isCurrent = `#${activeSectionId}` === item.href;
+            const isCurrent = sectionOf(item.href) === activeSectionId;
             return (
               <a
                 key={item.label}
@@ -397,6 +407,20 @@ export function Navbar({
                   className="block rounded-md px-3 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-white/10 hover:text-sand"
                 >
                   {item.label}
+                </a>
+              ))}
+              {MOBILE_EXTRA_LINKS.map(({ label, page, href }) => (
+                <a
+                  key={page}
+                  href={pagePath(page)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileOpen(false);
+                    onNavigate(href);
+                  }}
+                  className="block rounded-md px-3 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-white/10 hover:text-sand"
+                >
+                  {label}
                 </a>
               ))}
               <a

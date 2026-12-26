@@ -10,7 +10,13 @@ const HOW_IT_WORKS = [
   { title: 'Spend', text: 'Pay for up to half of your next order with points, at checkout.' },
 ];
 
-export function MembersSection({ onCheckPoints }: { onCheckPoints: () => void }) {
+interface MembersSectionProps {
+  onCheckPoints: () => void;
+  onOpenMembers: () => void;
+  onOpenBazaar: () => void;
+}
+
+export function MembersSection({ onCheckPoints, onOpenMembers, onOpenBazaar }: MembersSectionProps) {
   return (
     <section id="members" className="on-light bg-linen py-[60px]">
       <div className="page-shell">
@@ -77,7 +83,7 @@ export function MembersSection({ onCheckPoints }: { onCheckPoints: () => void })
             </li>
           ))}
         </ol>
-        <div className="mt-8 text-center">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={onCheckPoints}
@@ -85,7 +91,23 @@ export function MembersSection({ onCheckPoints }: { onCheckPoints: () => void })
           >
             Check your points
           </button>
+          <button
+            type="button"
+            onClick={onOpenBazaar}
+            className="h-12 rounded-md border border-ink/25 px-8 text-[13px] font-semibold text-ink uppercase transition-colors hover:border-ink hover:bg-ink/5"
+          >
+            Points Bazaar
+          </button>
         </div>
+        <p className="mt-4 text-center">
+          <button
+            type="button"
+            onClick={onOpenMembers}
+            className="text-[13px] font-semibold text-ink underline underline-offset-4 hover:text-ochre"
+          >
+            Compare every benefit
+          </button>
+        </p>
       </div>
     </section>
   );

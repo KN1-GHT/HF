@@ -27,9 +27,10 @@ const formatPoints = (points: number, more = '') =>
 interface AccountPageProps {
   onGoHome: () => void;
   onShop: () => void;
+  onOpenBazaar: () => void;
 }
 
-export function AccountPage({ onGoHome, onShop }: AccountPageProps) {
+export function AccountPage({ onGoHome, onShop, onOpenBazaar }: AccountPageProps) {
   const headingRef = usePageTitle('Your account');
   const { account, loading, error } = useAccount();
 
@@ -55,7 +56,7 @@ export function AccountPage({ onGoHome, onShop }: AccountPageProps) {
                 {error} You are seeing what we last loaded.
               </p>
             )}
-            <SignedIn account={account} onShop={onShop} />
+            <SignedIn account={account} onShop={onShop} onOpenBazaar={onOpenBazaar} />
           </>
         ) : loading ? (
           <p role="status" className="mt-8 text-[15px] text-muted">
@@ -82,7 +83,13 @@ function SignedOut() {
   );
 }
 
-function SignedIn({ account, onShop }: { account: Account; onShop: () => void }) {
+interface SignedInProps {
+  account: Account;
+  onShop: () => void;
+  onOpenBazaar: () => void;
+}
+
+function SignedIn({ account, onShop, onOpenBazaar }: SignedInProps) {
   const { email, name, orders } = account;
   return (
     <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-12 lg:gap-14">
@@ -100,7 +107,7 @@ function SignedIn({ account, onShop }: { account: Account; onShop: () => void })
             Sign out
           </button>
         </div>
-        <Points account={account} />
+        <Points account={account} onOpenBazaar={onOpenBazaar} />
       </div>
 
       <section aria-labelledby="history-heading" className="lg:col-span-8">
@@ -128,7 +135,13 @@ function SignedIn({ account, onShop }: { account: Account; onShop: () => void })
   );
 }
 
-function Points({ account: { rewards, orders } }: { account: Account }) {
+function Points({
+  account: { rewards, orders },
+  onOpenBazaar,
+}: {
+  account: Account;
+  onOpenBazaar: () => void;
+}) {
   const { balance, tier, pointValueNpr, next } = rewards;
   const onTheWay = orders
     .filter(({ status }) => status !== 'delivered' && status !== 'cancelled')
@@ -151,6 +164,13 @@ function Points({ account: { rewards, orders } }: { account: Account }) {
           </li>
         )}
       </ul>
+      <button
+        type="button"
+        onClick={onOpenBazaar}
+        className="mt-4 text-[13px] font-semibold text-sand underline underline-offset-4 hover:text-white"
+      >
+        Spend points in the Points Bazaar
+      </button>
     </div>
   );
 }

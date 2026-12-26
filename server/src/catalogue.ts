@@ -31,6 +31,15 @@ export interface Tier {
   pointValueNpr: number;
 }
 
+/** Something from the Points Bazaar, paid for with points alone. */
+export interface Reward {
+  id: string;
+  name: string;
+  pointsCost: number;
+  /** The lowest tier that may redeem it, or null for everyone. */
+  minTierId: string | null;
+}
+
 /** Something on the shelf that can be counted. */
 export interface StockItem {
   itemId: string;
@@ -41,11 +50,16 @@ export interface StockItem {
 
 const perfumes = new Map<string, Perfume>(data.perfumes.map((perfume) => [perfume.id, perfume]));
 const sets = new Map<string, ScentSet>(data.sets.map((set) => [set.id, set]));
+const rewards = new Map<string, Reward>(data.rewards.map((reward) => [reward.id, reward]));
 const atomizers = new Map(data.atomizers.map(({ id, label }) => [id, label]));
 
 export const findPerfume = (id: string) => perfumes.get(id);
 export const findSet = (id: string) => sets.get(id);
+export const findReward = (id: string) => rewards.get(id);
 export const findAtomizerLabel = (id: string) => atomizers.get(id);
+
+/** The size every Points Bazaar reward is ordered in. */
+export const REWARD_SIZE_ID = 'reward';
 
 /** Lowest first. */
 export const TIERS: readonly Tier[] = data.tiers;
@@ -62,6 +76,12 @@ export const STOCK_ITEMS: readonly StockItem[] = [
       sizeLabel,
     })),
   ),
+  ...data.rewards.map(({ id, name }) => ({
+    itemId: id,
+    sizeId: REWARD_SIZE_ID,
+    name,
+    sizeLabel: 'Reward',
+  })),
 ];
 
 export const findStockItem = (itemId: string, sizeId: string) =>

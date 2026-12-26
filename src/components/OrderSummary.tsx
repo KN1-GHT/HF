@@ -1,5 +1,6 @@
 import type { TrackedOrder } from '../data/api';
 import { FULL_CATALOG, formatNpr } from '../data/fragrances';
+import { BAZAAR_REWARDS } from '../data/rewards';
 import { NEW_YEAR_SET } from '../data/sets';
 import { BottleVisual } from './BottleVisual';
 
@@ -10,7 +11,10 @@ export function OrderSummary({ order }: { order: TrackedOrder }) {
       <h3 className="font-display text-2xl">In this order</h3>
       <ul className="mt-4 divide-y divide-line">
         {order.items.map((item, idx) => {
-          const product = [...FULL_CATALOG, NEW_YEAR_SET].find(({ id }) => id === item.perfumeId);
+          const reward = BAZAAR_REWARDS.find(({ id }) => id === item.perfumeId);
+          const product = reward
+            ? { image: reward.image, brand: reward.label, name: reward.name }
+            : [...FULL_CATALOG, NEW_YEAR_SET].find(({ id }) => id === item.perfumeId);
           return (
             <li key={idx} className="flex items-center gap-4 py-3">
               {product && (
@@ -36,7 +40,7 @@ export function OrderSummary({ order }: { order: TrackedOrder }) {
                 )}
               </div>
               <p className="text-[13px] font-bold whitespace-nowrap">
-                {formatNpr(item.unitPriceNpr * item.quantity)}
+                {reward ? 'Reward' : formatNpr(item.unitPriceNpr * item.quantity)}
               </p>
             </li>
           );

@@ -18,7 +18,16 @@ import { Toast, type ToastMessage } from './components/Toast';
 import { TrustBar } from './components/TrustBar';
 import { NewYearOffer } from './components/NewYearOffer';
 import { subscribe, type OrderLookup } from './data/api';
-import { addItem, loadBag, loadWishlist, perfumeItem, saveBag, saveWishlist, setItem } from './data/bag';
+import {
+  addItem,
+  loadBag,
+  loadWishlist,
+  perfumeItem,
+  rewardItem,
+  saveBag,
+  saveWishlist,
+  setItem,
+} from './data/bag';
 import {
   EMPTY_FILTERS,
   fullBottleOf,
@@ -27,9 +36,10 @@ import {
   type ShopPaging,
 } from './data/catalogDetails';
 import { FULL_CATALOG } from './data/fragrances';
+import { rewardPointsIn } from './data/rewards';
 import { NEW_YEAR_SET } from './data/sets';
 import { refreshAccount } from './hooks/useAccount';
-import { useRoute } from './hooks/useRoute';
+import { useRoute, type SimplePage } from './hooks/useRoute';
 import { hasStockFor, refreshStock, useLowStock } from './hooks/useStock';
 import { useSectionScroll, type SectionDefinition } from './hooks/useSectionScroll';
 import type {
@@ -88,6 +98,10 @@ const loadShopPage = withRetry(() => import('./components/ShopPage'));
 const loadTrackPage = withRetry(() => import('./components/TrackPage'));
 const loadAccountPage = withRetry(() => import('./components/AccountPage'));
 const loadInfoPages = withRetry(() => import('./components/InfoPages'));
+const loadGuidePage = withRetry(() => import('./components/GuidePage'));
+const loadFamiliesPage = withRetry(() => import('./components/FamiliesPage'));
+const loadBazaarPage = withRetry(() => import('./components/BazaarPage'));
+const loadMembersPage = withRetry(() => import('./components/MembersPage'));
 const loadCartDrawer = withRetry(() => import('./components/CartDrawer'));
 const loadSearchModal = withRetry(() => import('./components/SearchModal'));
 const loadScentQuizModal = withRetry(() => import('./components/ScentQuizModal'));
@@ -112,6 +126,18 @@ const FaqPage = lazy(() =>
 );
 const UnsubscribePage = lazy(() =>
   loadInfoPages().then((m) => ({ default: m.UnsubscribePage })),
+);
+const GuidePage = lazy(() =>
+  loadGuidePage().then((m) => ({ default: m.GuidePage })),
+);
+const FamiliesPage = lazy(() =>
+  loadFamiliesPage().then((m) => ({ default: m.FamiliesPage })),
+);
+const BazaarPage = lazy(() =>
+  loadBazaarPage().then((m) => ({ default: m.BazaarPage })),
+);
+const MembersPage = lazy(() =>
+  loadMembersPage().then((m) => ({ default: m.MembersPage })),
 );
 const CartDrawer = lazy(() =>
   loadCartDrawer().then((m) => ({ default: m.CartDrawer })),
@@ -145,6 +171,10 @@ function usePrefetchOnIdle() {
           loadTrackPage,
           loadAccountPage,
           loadInfoPages,
+          loadGuidePage,
+          loadFamiliesPage,
+          loadBazaarPage,
+          loadMembersPage,
           loadCartDrawer,
           loadSearchModal,
           loadScentQuizModal,
@@ -175,6 +205,25 @@ function usePrefetchOnIdle() {
 
 const INFO_PAGES = { privacy: PrivacyPage, faq: FaqPage, unsubscribe: UnsubscribePage };
 
+/** Pages with their own address that the menu and footer link to, as "#name". */
+const LINKED_PAGES: Partial<Record<string, SimplePage>> = {
+  '#track': 'track',
+  '#account': 'account',
+  '#guide': 'guide',
+  '#families': 'families',
+  '#bazaar': 'bazaar',
+  '#members': 'members',
+};
+
+/** The menu link to mark as current on these pages, by the home section it names. */
+const PAGE_NAV_SECTION: Partial<Record<string, string>> = {
+  families: 'fragrance-family',
+  members: 'members',
+  bazaar: 'members',
+};
+
+const CONTENT_PAGES = new Set<string>(['guide', 'families', 'bazaar', 'members']);
+
 /** True from the first time `open` is true, so a closed panel is never loaded early. */
 function useHasOpened(open: boolean) {
   const [opened, setOpened] = useState(open);
@@ -192,8 +241,9 @@ export function App() {
   const onTrack = route.name === 'track';
   const onAccount = route.name === 'account';
   const InfoPage = route.name in INFO_PAGES ? INFO_PAGES[route.name as keyof typeof INFO_PAGES] : null;
+  const onContentPage = CONTENT_PAGES.has(route.name);
   const onHome =
-    openFragrance === null && !onShop && !onTrack && !onAccount && !InfoPage;
+    openFragrance === null && !onShop && !onTrack && !onAccount && !InfoPage && !onContentPage;
   const [shopFilters, setShopFilters] = useState<ShopFilters>(EMPTY_FILTERS);
   // Kept here so Back from a perfume returns to a list of the same length.
   const [shopPaging, setShopPaging] = useState<ShopPaging | null>(null);
@@ -390,6 +440,10 @@ export function App() {
       case 'faq':
       case 'privacy':
       case 'unsubscribe':
+      case 'guide':
+      case 'families':
+      case 'members':
+      case 'bazaar':
         navigate({ name: action });
         break;
       case 'new-year':
@@ -409,7 +463,7 @@ export function App() {
         goToSection('brand-story');
         break;
       case 'rewards':
-        goToSection('members');
+        navigate({ name: 'members' });
         break;
     }
   };
@@ -420,16 +474,51 @@ export function App() {
     showToast('That could not load. Please check your connection and try again.');
   };
 
-  /** Navbar links: "#shop", "#saved", "#track" and "#account" open a page, the rest are home sections. */
+  /** Navbar links: "#shop", "#saved" and the linked pages open a page, the rest are home sections. */
   const handleNavigate = (href: string) => {
+    const page = LINKED_PAGES[href];
     if (href === '#shop') openShop({});
     else if (href === '#saved') openShop({ savedOnly: true });
-    else if (href === '#track') navigate({ name: 'track' });
-    else if (href === '#account') navigate({ name: 'account' });
+    else if (page) navigate({ name: page });
     else goToSection(href);
   };
 
   const totalCartItems = cart.reduce((sum, entry) => sum + entry.quantity, 0);
+  const goHome = () => goToSection('top');
+  const contentPage =
+    route.name === 'guide' ? (
+      <GuidePage
+        onGoHome={goHome}
+        onOpenFamilies={() => navigate({ name: 'families' })}
+        onOpenQuiz={() => setQuizOpen(true)}
+        onShop={() => openShop({})}
+      />
+    ) : route.name === 'families' ? (
+      <FamiliesPage
+        onGoHome={goHome}
+        onOpenGuide={() => navigate({ name: 'guide' })}
+        onOpenQuiz={() => setQuizOpen(true)}
+        wishlist={wishlist}
+        onToggleWishlist={handleToggleWishlist}
+        onAddToBag={handleAddToBag}
+        onOpenProduct={handleOpenProduct}
+      />
+    ) : route.name === 'bazaar' ? (
+      <BazaarPage
+        onGoHome={goHome}
+        onOpenMembers={() => navigate({ name: 'members' })}
+        onOpenBag={() => setCartOpen(true)}
+        reservedPoints={rewardPointsIn(cart)}
+        onRedeem={(reward) => addWithToast(rewardItem(reward))}
+      />
+    ) : route.name === 'members' ? (
+      <MembersPage
+        onGoHome={goHome}
+        onOpenBazaar={() => navigate({ name: 'bazaar' })}
+        onOpenAccount={() => navigate({ name: 'account' })}
+        onShop={() => openShop({})}
+      />
+    ) : null;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -439,7 +528,9 @@ export function App() {
         <Navbar
           cartCount={totalCartItems}
           wishlistCount={wishlist.length}
-          activeSectionId={onHome ? (PAGE_SECTIONS[activeIndex]?.id ?? 'top') : ''}
+          activeSectionId={
+            onHome ? (PAGE_SECTIONS[activeIndex]?.id ?? 'top') : (PAGE_NAV_SECTION[route.name] ?? '')
+          }
           onNavigate={handleNavigate}
           onBrowse={openShop}
           onOpenCart={() => setCartOpen(true)}
@@ -508,7 +599,11 @@ export function App() {
           ) : onAccount ? (
             <LoadBoundary resetKey="account" fallback={PAGE_LOAD_FAILED}>
               <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
-                <AccountPage onGoHome={() => goToSection('top')} onShop={() => openShop({})} />
+                <AccountPage
+                  onGoHome={() => goToSection('top')}
+                  onShop={() => openShop({})}
+                  onOpenBazaar={() => navigate({ name: 'bazaar' })}
+                />
               </Suspense>
             </LoadBoundary>
           ) : InfoPage ? (
@@ -516,6 +611,10 @@ export function App() {
               <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
                 <InfoPage onGoHome={() => goToSection('top')} />
               </Suspense>
+            </LoadBoundary>
+          ) : contentPage ? (
+            <LoadBoundary resetKey={route.name} fallback={PAGE_LOAD_FAILED}>
+              <Suspense fallback={<div className="min-h-screen bg-ivory" />}>{contentPage}</Suspense>
             </LoadBoundary>
           ) : (
             <>
@@ -532,7 +631,10 @@ export function App() {
                 onOpenProduct={handleOpenProduct}
               />
 
-              <FragranceFamilySpotlight onExploreFamily={handleExploreFamily} />
+              <FragranceFamilySpotlight
+                onExploreFamily={handleExploreFamily}
+                onOpenFamilies={() => navigate({ name: 'families' })}
+              />
 
               <CuratedEssentials
                 activeTab={activeTab}
@@ -547,7 +649,11 @@ export function App() {
                 onOpenQuiz={() => setQuizOpen(true)}
               />
 
-              <MembersSection onCheckPoints={() => navigate({ name: 'account' })} />
+              <MembersSection
+                onCheckPoints={() => navigate({ name: 'account' })}
+                onOpenMembers={() => navigate({ name: 'members' })}
+                onOpenBazaar={() => navigate({ name: 'bazaar' })}
+              />
 
               <BrandMarquee onSelectBrand={handleSelectBrand} />
 

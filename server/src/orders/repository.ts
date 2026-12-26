@@ -55,7 +55,7 @@ export async function saveOrder(
   db: Database,
   account: Customer,
   order: PlaceOrder,
-  { lines, uses, subtotalNpr }: PricedOrder,
+  { lines, uses, subtotalNpr, rewardPoints, rewardTiers }: PricedOrder,
 ): Promise<PlacedOrder & { created: boolean }> {
   return db.transaction(async (tx) => {
     const { customer, points = 0 } = order;
@@ -68,8 +68,11 @@ export async function saveOrder(
     if (existing.rows[0]) return { ...existing.rows[0], created: false };
 
     // The same points cannot be spent by two orders at once.
-    if (points > 0) await takeTurns(tx, `rewards ${account.id}`);
-    const discountNpr = points > 0 ? await redeemPoints(tx, account.id, points, subtotalNpr) : 0;
+    const spendsPoints = points > 0 || rewardPoints > 0;
+    if (spendsPoints) await takeTurns(tx, `rewards ${account.id}`);
+    const discountNpr = spendsPoints
+      ? await redeemPoints(tx, account.id, { points, rewardPoints, rewardTiers, subtotalNpr })
+      : 0;
     const totalNpr = subtotalNpr - discountNpr;
     if (totalNpr !== order.expectedTotalNpr) {
       throw new HttpError(409, 'Our prices have changed. Please refresh the page and check your bag.');
@@ -94,7 +97,7 @@ export async function saveOrder(
         order.giftWrap,
         totalNpr,
         discountNpr,
-        points,
+        points + rewardPoints,
         account.id,
       ],
     );

@@ -103,3 +103,43 @@ test('works out the tier from points earned, not points left', () => {
   assert.equal(describeRewards(7501, 0).next, null);
   assert.equal(describeRewards(100, 300).balance, 0);
 });
+
+const vial = (quantity = 1) => ({ perfumeId: 'reward-discovery-vial', sizeId: 'reward', quantity });
+
+test('redeems Points Bazaar rewards with points alone', async (t) => {
+  const { spend, balance, setStatus, db } = await startWithPoints(t);
+
+  // 543 points: two vials (300) leave 243 for the discount.
+  const placed = await spend(243, { items: [...anOrder().items, vial(2)] });
+  assert.equal(placed.status, 201);
+  assert.equal((await readJson(placed)).totalNpr, 54350 - 243);
+  assert.equal(await balance(), 0);
+  const { rows } = await db.query(
+    "select points_spent, (select unit_price_npr from order_items where order_id = 2 and perfume_id = 'reward-discovery-vial') as price from orders where id = 2",
+  );
+  assert.deepEqual(rows, [{ points_spent: 543, price: 0 }]);
+
+  await setStatus(2, 'cancelled');
+  assert.equal(await balance(), 543);
+});
+
+test('refuses rewards the customer cannot pay for or has not reached', async (t) => {
+  const { spend, balance } = await startWithPoints(t);
+  const order = (items: unknown[], points?: number) => ({
+    items,
+    points,
+    expectedTotalNpr: 0,
+  });
+
+  assert.equal((await spend(0, order([vial(4)]))).status, 409, '600 points of vials');
+  assert.equal((await spend(100, { items: [...anOrder().items, vial(3)] })).status, 409, 'too much in all');
+  const caseItem = { perfumeId: 'reward-leather-case', sizeId: 'reward', quantity: 1 };
+  assert.equal((await spend(0, order([caseItem]))).status, 403, 'a Curator reward');
+  const wrongSize = { ...vial(), sizeId: '5ml' };
+  assert.equal((await spend(0, order([wrongSize]))).status, 400);
+  assert.equal(await balance(), 543);
+
+  const placed = await spend(0, { items: [vial(3)], points: undefined, expectedTotalNpr: 0 });
+  assert.equal(placed.status, 201, 'an order of rewards only');
+  assert.equal(await balance(), 93);
+});
