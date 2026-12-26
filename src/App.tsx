@@ -16,7 +16,6 @@ import { ProductSkeleton, ShopSkeleton, TrackSkeleton } from './components/PageS
 import { ScrollProgress } from './components/ScrollProgress';
 import { Toast, type ToastMessage } from './components/Toast';
 import { TrustBar } from './components/TrustBar';
-import { NewYearOffer } from './components/NewYearOffer';
 import { subscribe, type OrderLookup } from './data/api';
 import {
   addItem,
@@ -26,7 +25,6 @@ import {
   rewardItem,
   saveBag,
   saveWishlist,
-  setItem,
 } from './data/bag';
 import {
   EMPTY_FILTERS,
@@ -37,7 +35,6 @@ import {
 } from './data/catalogDetails';
 import { FULL_CATALOG } from './data/fragrances';
 import { rewardPointsIn } from './data/rewards';
-import { NEW_YEAR_SET } from './data/sets';
 import { refreshAccount } from './hooks/useAccount';
 import { useRoute, type SimplePage } from './hooks/useRoute';
 import { hasStockFor, refreshStock, useLowStock } from './hooks/useStock';
@@ -51,7 +48,6 @@ import type {
 
 const PAGE_SECTIONS: SectionDefinition[] = [
   { id: 'top', label: 'Spring' },
-  { id: 'new-year', label: 'New Year' },
   { id: 'spring-curation', label: 'Highlights' },
   { id: 'fragrance-family', label: 'Families' },
   { id: 'curated-essentials', label: 'Essentials' },
@@ -449,9 +445,6 @@ export function App() {
       case 'bazaar':
         navigate({ name: action });
         break;
-      case 'new-year':
-        goToSection('new-year');
-        break;
       case 'new-arrivals':
       case 'unisex':
         showTab(action);
@@ -627,7 +620,6 @@ export function App() {
                 onExplore={() => scrollToId('spring-curation')}
               />
 
-              <NewYearOffer onAddSet={(scents) => addWithToast(setItem(NEW_YEAR_SET, scents))} />
 
               <FeaturedCarousel
                 wishlist={wishlist}

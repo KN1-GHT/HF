@@ -14,7 +14,6 @@ export type FooterAction =
   | 'about'
   | 'rewards'
   | 'account'
-  | 'new-year'
   | 'faq'
   | 'privacy'
   | 'unsubscribe'
@@ -45,7 +44,6 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; action: FooterAct
   {
     title: 'Shop',
     links: [
-      { label: 'New Year Set', action: 'new-year' },
       { label: 'New Arrivals', action: 'new-arrivals' },
       { label: 'Product by Season', action: 'season' },
       { label: 'Unisex Fragrances', action: 'unisex' },

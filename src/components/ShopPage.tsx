@@ -402,6 +402,10 @@ interface ShopPageProps {
 }
 
 const PAGE_SIZE = 12;
+/** The header and the bar with the filter button, which stay in view. */
+const STICKY_HEIGHT = 148;
+/** Where the filter panel sticks, as in its class. */
+const PANEL_TOP = 108;
 
 /** The filters, except that a typed search waits for a pause in typing. */
 function useSettledFilters(filters: ShopFilters) {
@@ -438,9 +442,30 @@ export function ShopPage({
     return () => onDrawerChange(false);
   }, [drawerOpen, onDrawerChange]);
   const filtersId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
   const filterToggleRef = useRef<HTMLButtonElement>(null);
+  /** Changes the number of columns, keeping the perfume being looked at in place. */
+  const setFiltersHidden = (hidden: boolean) => {
+    const cards = [...(gridRef.current?.children ?? [])] as HTMLElement[];
+    const current =
+      cards[0] && cards[0].getBoundingClientRect().top < 0
+        ? cards.find((card) => card.getBoundingClientRect().bottom > STICKY_HEIGHT)
+        : undefined;
+    const before = current?.offsetTop ?? 0;
+    // The browser would correct the scroll as well, by whatever else is on screen.
+    const root = document.documentElement;
+    root.style.overflowAnchor = 'none';
+    flushSync(() => onFiltersHiddenChange(hidden));
+    if (current) window.scrollBy({ top: current.offsetTop - before, behavior: 'instant' });
+    // Near the end of the results the panel is pushed up, so go back to where it starts.
+    const panelTop = panelRef.current?.getBoundingClientRect().top ?? 0;
+    if (!hidden && panelTop < PANEL_TOP) {
+      window.scrollBy({ top: panelTop - PANEL_TOP, behavior: 'instant' });
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => (root.style.overflowAnchor = '')));
+  };
   const collapseFilters = () => {
-    flushSync(() => onFiltersHiddenChange(true));
+    setFiltersHidden(true);
     // The arrow is hidden along with the filters, so keyboard users carry on from the button.
     filterToggleRef.current?.focus({ preventScroll: true });
   };
@@ -544,6 +569,7 @@ export function ShopPage({
             {/* Stays in view while the results scroll. It scrolls on its own when taller than the
                 screen; overscroll-contain stops that scroll spilling into the page's smooth scroll. */}
             <div
+              ref={panelRef}
               className="no-scrollbar sticky top-[108px] max-h-[calc(100svh-128px)] overflow-y-auto overscroll-contain pr-3"
               data-lenis-prevent
             >
@@ -563,9 +589,9 @@ export function ShopPage({
                     type="button"
                     onClick={collapseFilters}
                     aria-label="Collapse filters"
-                    className="-mr-2 grid h-8 w-8 place-items-center rounded-full text-ink transition-colors hover:bg-black/5"
+                    className="grid h-9 w-9 place-items-center rounded-full bg-night text-white transition-colors hover:bg-[#25415F]"
                   >
-                    <ChevronLeft className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                    <ChevronLeft className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -574,14 +600,16 @@ export function ShopPage({
           </aside>
 
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Stays in view, so the filters can be opened from anywhere in the results. On phones
+                the count slides under the header and only the buttons stay. */}
+            <div className="sticky top-[52px] z-20 -mx-3 -mt-3 flex flex-col justify-between gap-x-3 gap-y-2 bg-ivory px-3 py-3 sm:top-[84px] sm:flex-row sm:items-center">
               <div className="flex items-center gap-4">
                 <button
                   ref={filterToggleRef}
                   type="button"
                   aria-expanded={!filtersHidden}
                   aria-controls={filtersId}
-                  onClick={() => onFiltersHiddenChange(!filtersHidden)}
+                  onClick={() => setFiltersHidden(!filtersHidden)}
                   className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-well px-4 text-[13px] font-semibold text-ink transition-colors hover:border-ink/40 max-lg:hidden"
                 >
                   <SlidersHorizontal className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
@@ -593,11 +621,11 @@ export function ShopPage({
                   {results.length === 1 ? 'perfume' : 'perfumes'}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(true)}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-well px-4 text-[13px] font-semibold text-ink lg:hidden"
+                  className="inline-flex shrink-0 h-10 items-center gap-2 rounded-full border border-line bg-well px-4 text-[13px] font-semibold text-ink lg:hidden"
                 >
                   <SlidersHorizontal className="h-4 w-4" strokeWidth={1.6} />
                   Filters{activeCount > 0 && ` (${activeCount})`}
@@ -605,20 +633,21 @@ export function ShopPage({
                 <button
                   type="button"
                   aria-pressed={filters.savedOnly}
+                  aria-label="Saved"
                   onClick={() => setFilters((p) => ({ ...p, savedOnly: !p.savedOnly }))}
-                  className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-colors ${
+                  className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3 text-[13px] font-semibold transition-colors sm:px-4 ${
                     filters.savedOnly ? 'border-night bg-night text-white' : 'border-line bg-well text-ink hover:border-ink/40'
                   }`}
                 >
                   <Heart className="h-4 w-4" strokeWidth={1.6} fill={filters.savedOnly ? 'currentColor' : 'none'} />
-                  Saved
+                  <span className="max-sm:hidden">Saved</span>
                 </button>
-                <label className="relative inline-flex h-10 items-center rounded-full border border-line bg-well pr-9 pl-4 text-[13px] font-semibold text-ink focus-within:border-ink/40">
+                <label className="relative inline-flex h-10 min-w-0 items-center rounded-full border border-line bg-well pr-9 pl-4 max-sm:flex-1 text-[13px] font-semibold text-ink focus-within:border-ink/40">
                   <span className="sr-only">Sort by</span>
                   <select
                     value={filters.sort}
                     onChange={(e) => setFilters((p) => ({ ...p, sort: e.target.value as SortId }))}
-                    className="appearance-none bg-transparent outline-none"
+                    className="w-full appearance-none truncate bg-transparent outline-none"
                   >
                     {SORTS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -636,7 +665,7 @@ export function ShopPage({
             {results.length > 0 ? (
               <div
                 ref={gridRef}
-                className={`mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 ${
+                className={`mt-3 grid grid-cols-1 gap-5 sm:grid-cols-2 ${
                   filtersHidden ? 'lg:grid-cols-4' : 'xl:grid-cols-3'
                 }`}
               >

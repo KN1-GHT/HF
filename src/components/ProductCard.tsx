@@ -73,7 +73,7 @@ export const ProductCard = memo(function ProductCard({
             fit={fragrance.image.includes('/figma/') ? 'cover' : 'contain'}
           />
         </ProductLink>
-        <span className="absolute top-2 right-2">
+        <span className="absolute top-2 right-2 z-10">
           <LikeButton
             liked={isWishlisted}
             onToggle={() => onToggleWishlist(fragrance.id)}
@@ -88,7 +88,12 @@ export const ProductCard = memo(function ProductCard({
       </div>
 
       <h3 className="mt-1.5 truncate font-display text-[25px] leading-8 text-ink">
-        <ProductLink fragrance={fragrance} onOpen={onOpenProduct} className="hover:underline">
+        {/* Stretched over the whole card, so a click anywhere opens the perfume. */}
+        <ProductLink
+          fragrance={fragrance}
+          onOpen={onOpenProduct}
+          className="after:absolute after:inset-0 hover:underline"
+        >
           {fragrance.name}
         </ProductLink>
       </h3>
@@ -100,7 +105,13 @@ export const ProductCard = memo(function ProductCard({
       </p>
 
       {/* The notes shrink to fit a narrow card, such as four in a row on a small laptop. */}
-      <div className="@container mt-auto pt-4">
+      <div
+        className="@container relative z-10 mt-auto cursor-pointer pt-4"
+        onClick={(e) => {
+          // Above the stretched link, so the notes still react to the pointer.
+          if (!(e.target as Element).closest('button')) onOpenProduct(fragrance);
+        }}
+      >
         <NoteRow
           notes={fragrance.notes.slice(0, VISIBLE_NOTES)}
           moreCount={moreCount}
