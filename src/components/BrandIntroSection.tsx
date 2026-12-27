@@ -1,6 +1,5 @@
 import {
   motion,
-  useInView,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -14,7 +13,6 @@ const IMAGES = `${import.meta.env.BASE_URL}images/figma`;
 
 export function BrandIntroSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const inView = useInView(sectionRef);
   const prefersReduced = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
@@ -65,28 +63,20 @@ export function BrandIntroSection() {
                 aria-hidden="true"
               />
               <p>
-                Welcome to <strong>Himalayan Fragrance</strong>, we bridge the gap
-                between global luxury and scent enthusiasts across Nepal by
-                bringing you genuine fragrances sourced directly from top designer
-                houses and niche perfumers around the world.
+                We bring designer and niche perfumes to Nepal, sourced directly from the
+                houses that make them. Every bottle is{' '}
+                <span className="highlight">100% authentic</span> and carefully stored, so
+                it smells the way its perfumer intended.
               </p>
               <p>
-                At <strong>Himalayan Fragrance</strong>, we believe that discovering
-                your signature scent shouldn’t be limited by geography or bottle
-                size. Whether you are exploring our curated full bottles or testing
-                rare niche extraits through our precision travel decants, every
-                fragrance in our collection is{' '}
-                <span className="highlight">100% authentic</span> and carefully
-                stored to protect its true integrity. From fresh everyday wear to
-                bold, long-lasting evening scents crafted for special moments, we
-                help you build a personalized fragrance wardrobe that matches your
-                style, season, and story.
+                Not ready for a full bottle? Try a 3, 5 or 10 ml travel decant first, wear it
+                for a few days, and choose the scent that suits you.
               </p>
             </div>
             <p className="mt-7 font-display text-[30px] leading-[1.22] xl:text-[34px]">
-              Step into the world of luxury perfumery—
+              Luxury perfumery,
               <br />
-              <span className={inView ? 'shimmer-text' : 'text-sand'}>expertly curated</span> for Nepal.
+              <span className="text-sand">expertly curated</span> for Nepal.
             </p>
           </Reveal>
         </div>

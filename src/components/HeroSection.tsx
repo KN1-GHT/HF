@@ -12,17 +12,17 @@ const HERO_SLIDES = [
   {
     title: ['Experience', 'Paradise', 'in every', 'spray.'],
     brand: 'Himalayan Fragrance',
-    copy: ['Receive', 'Weekly News', 'and Exclusive', 'Promotions.'],
+    copy: ['Authentic', 'bottles, and', 'decants from', 'just 3 ml.'],
   },
   {
     title: ['Find your', 'next', 'signature', 'scent.'],
     brand: 'The Spring Edit',
-    copy: ['Rare', 'Compositions,', 'Curated for', 'Every Day.'],
+    copy: ['Rare', 'compositions,', 'curated for', 'every day.'],
   },
   {
     title: ['Let every', 'note', 'tell a', 'story.'],
     brand: 'Scent, Reimagined',
-    copy: ['Explore', 'Expressive,', 'Unforgettable', 'Fragrances.'],
+    copy: ['Explore', 'expressive,', 'unforgettable', 'fragrances.'],
   },
 ];
 
@@ -88,10 +88,10 @@ export function HeroSection({ onExplore }: HeroSectionProps) {
           <button
             type="button"
             onClick={onExplore}
-            className="cta mt-7 inline-flex items-center gap-2 font-hero-sans text-xl font-semibold tracking-[0.06em] text-orchid uppercase transition-colors hover:text-white md:mt-12 lg:mt-[92px] lg:text-[26px]"
+            className="cta mt-7 inline-flex h-[51px] items-center gap-2 rounded-md bg-sand px-7 text-[15px] font-bold tracking-[0.06em] text-night uppercase transition-colors hover:bg-sand-light md:mt-10"
           >
             Buy now
-            <ChevronOpen className="h-6 w-6" />
+            <ChevronOpen className="h-5 w-5" />
           </button>
         </div>
       </div>

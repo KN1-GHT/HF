@@ -26,17 +26,17 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; action: FooterAct
   {
     title: 'Order',
     links: [
-      { label: 'View Bag', action: 'bag' },
-      { label: 'Your Account', action: 'account' },
-      { label: 'Track Your Order', action: 'track' },
-      { label: 'Rewards Program', action: 'rewards' },
+      { label: 'View bag', action: 'bag' },
+      { label: 'Your account', action: 'account' },
+      { label: 'Track your order', action: 'track' },
+      { label: 'Rewards program', action: 'rewards' },
     ],
   },
   {
     title: 'Discover',
     links: [
-      { label: 'Fragrance Guide', action: 'guide' },
-      { label: 'Fragrance Families', action: 'families' },
+      { label: 'Fragrance guide', action: 'guide' },
+      { label: 'Fragrance families', action: 'families' },
       { label: 'Members', action: 'members' },
       { label: 'Points Bazaar', action: 'bazaar' },
     ],
@@ -44,19 +44,19 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; action: FooterAct
   {
     title: 'Shop',
     links: [
-      { label: 'New Arrivals', action: 'new-arrivals' },
-      { label: 'Product by Season', action: 'season' },
-      { label: 'Unisex Fragrances', action: 'unisex' },
-      { label: 'Perfumes Directory', action: 'directory' },
+      { label: 'New arrivals', action: 'new-arrivals' },
+      { label: 'Perfumes by season', action: 'season' },
+      { label: 'Unisex fragrances', action: 'unisex' },
+      { label: 'Perfume directory', action: 'directory' },
     ],
   },
   {
     title: 'Help',
     links: [
       { label: 'Questions', action: 'faq' },
-      { label: 'Privacy Policy', action: 'privacy' },
+      { label: 'Privacy policy', action: 'privacy' },
       { label: 'Unsubscribe', action: 'unsubscribe' },
-      { label: 'About Us', action: 'about' },
+      { label: 'About us', action: 'about' },
     ],
   },
 ];
@@ -134,11 +134,11 @@ export function Footer({ onAction, onSubscribe }: FooterProps) {
             of a passion for fine perfumery.
           </p>
           <p className="mt-4 flex flex-wrap gap-x-2 border-t border-white/30 pt-3.5 text-[12.5px] font-medium">
-            <span>100% Authentic</span>
+            <span>100% authentic</span>
             <span aria-hidden="true">|</span>
-            <span>Samples Available</span>
+            <span>Samples available</span>
             <span aria-hidden="true">|</span>
-            <span>Premium Prices</span>
+            <span>Fair prices</span>
           </p>
           <ul className="mt-4 flex gap-2.5">
             {SOCIAL_ICONS.map(({ name, art }) => (

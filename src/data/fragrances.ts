@@ -39,8 +39,8 @@ export const NAV_ITEMS: NavItem[] = [
       },
     ],
   },
-  { label: 'Scent Families', href: '#families' },
-  { label: 'Perfume Guide', href: '#guide' },
+  { label: 'Scent families', href: '#families' },
+  { label: 'Perfume guide', href: '#guide' },
   { label: 'Members', href: '#members' },
   { label: 'Decants', href: '#shop' },
 ];
@@ -564,11 +564,11 @@ export const FRAGRANCE_FAMILIES: FragranceFamilySlide[] = [
 ];
 
 export const ESSENTIAL_TABS: { id: EssentialCategory; label: string }[] = [
-  { id: 'best-sellers', label: 'Best Sales' },
-  { id: 'new-arrivals', label: 'New Additions' },
-  { id: 'feminine', label: 'Top Feminine' },
-  { id: 'masculine', label: 'Top Masculine' },
-  { id: 'unisex', label: 'Top Unisex' },
+  { id: 'best-sellers', label: 'Best sellers' },
+  { id: 'new-arrivals', label: 'New additions' },
+  { id: 'feminine', label: 'Top feminine' },
+  { id: 'masculine', label: 'Top masculine' },
+  { id: 'unisex', label: 'Top unisex' },
 ];
 
 /** Every fragrance, each listed once. */

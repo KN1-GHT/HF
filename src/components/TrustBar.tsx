@@ -3,9 +3,9 @@ import { Reveal } from './Reveal';
 
 const TRUST_ITEMS = [
   { icon: MapPin, label: 'Find our location' },
-  { icon: CreditCard, label: 'Secure Payment' },
-  { icon: Truck, label: 'Fast Delivery' },
-  { icon: HeartHandshake, label: 'Quality & Savings' },
+  { icon: CreditCard, label: 'Secure payment' },
+  { icon: Truck, label: 'Fast delivery' },
+  { icon: HeartHandshake, label: 'Quality and savings' },
 ];
 
 export function TrustBar() {

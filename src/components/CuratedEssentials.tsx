@@ -52,7 +52,7 @@ export function CuratedEssentials({
       <div className="page-shell">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-[34px] leading-[1.1] text-ink sm:text-[42px]">
-            <TextReveal lines={['Curated Essentials']} />
+            <TextReveal lines={['Curated essentials']} />
           </h2>
           {filterLabel && (
             <button

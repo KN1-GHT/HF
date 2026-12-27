@@ -32,10 +32,10 @@ export function FragranceFamilySpotlight({
         <div>
           <p className="flex items-center gap-1.5 text-[15px] font-medium text-muted">
             <FlaskRound className="h-4 w-4" aria-hidden="true" />
-            Botanical Study
+            Botanical study
           </p>
           <h2 className="mt-1.5 font-display text-[34px] leading-[1.1] text-ink sm:text-[42px]">
-            <TextReveal lines={['Fragrance Family']} />
+            <TextReveal lines={['Fragrance families']} />
           </h2>
           <a
             href={pagePath('families')}
