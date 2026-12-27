@@ -42,7 +42,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Scent families', href: '#families' },
   { label: 'Perfume guide', href: '#guide' },
   { label: 'Members', href: '#members' },
-  { label: 'Decants', href: '#shop' },
 ];
 
 export const SPRING_HIGHLIGHTS: Fragrance[] = [
