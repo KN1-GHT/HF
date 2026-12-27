@@ -27,6 +27,7 @@ import {
   type SizeOption,
 } from '../data/catalogDetails';
 import { pointsEarnedBy } from '../data/rewards';
+import { familyOfNoteName, familySectionId } from '../data/families';
 import { formatNpr } from '../data/fragrances';
 import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
@@ -36,6 +37,7 @@ import { PopNumber } from './fx/PopNumber';
 import { SuccessCheck } from './fx/SuccessCheck';
 import { TextSwap } from './fx/TextSwap';
 import { ProductCard } from './ProductCard';
+import { pagePath } from '../hooks/useRoute';
 import { leftOf, useLowStock } from '../hooks/useStock';
 import { useScentProfile } from '../hooks/useScentProfile';
 import { NoteCredits, NoteRows } from './ScentProfile';
@@ -542,7 +544,16 @@ export function ProductPage({
           <div className="lg:col-span-7">
             <h2 className="title-serif text-[34px] text-ink">Fragrance notes</h2>
             <div className="mt-7">
-              <NoteRows pyramid={pyramid} />
+              <NoteRows
+                pyramid={pyramid}
+                linkFor={(name) => {
+                  const family = familyOfNoteName(name, fragrance);
+                  return {
+                    href: pagePath('families', familySectionId(family)),
+                    onOpen: () => onOpenFamily(family),
+                  };
+                }}
+              />
             </div>
             {pyramid && (
               <div className="mt-6 space-y-2 text-xs text-faint">

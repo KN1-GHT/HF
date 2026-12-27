@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion';
 import { findNoteImage } from '../data/noteImages';
 import { toScentNote } from '../data/scento';
+import { onPlainClick } from '../hooks/useRoute';
 import type { Fragrance } from '../types/fragrance';
-import { NotePicture } from './ScentNoteBadge';
+import { NotePicture, type NoteLink } from './ScentNoteBadge';
 
 const TIERS = [
   { id: 'top', label: 'Top notes' },
@@ -10,8 +11,13 @@ const TIERS = [
   { id: 'base', label: 'Base notes' },
 ] as const;
 
-/** The three tiers as rows of note pills. */
-export function NoteRows({ pyramid }: { pyramid: Fragrance['pyramid'] | undefined }) {
+interface NoteRowsProps {
+  pyramid: Fragrance['pyramid'] | undefined;
+  linkFor: (name: string) => NoteLink;
+}
+
+/** The three tiers as rows of note pills. Each pill is a link, and lifts like the notes on a card. */
+export function NoteRows({ pyramid, linkFor }: NoteRowsProps) {
   if (!pyramid) {
     return (
       <div role="status" className="space-y-5 motion-safe:animate-pulse">
@@ -38,21 +44,31 @@ export function NoteRows({ pyramid }: { pyramid: Fragrance['pyramid'] | undefine
           <dt className="eyebrow text-ink">{tier.label}</dt>
           <dd>
             <ul className="flex flex-wrap gap-2">
-              {pyramid[tier.id].map((name, idx) => (
-                <motion.li
-                  key={name}
-                  initial={{ opacity: 0, y: 6 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex items-center gap-2 rounded-full border border-line bg-well py-1 pr-4 pl-1 text-[13px] font-medium text-ink transition-colors hover:border-sand"
-                >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-paper text-ochre">
-                    <NotePicture note={toScentNote(name)} />
-                  </span>
-                  {name}
-                </motion.li>
-              ))}
+              {pyramid[tier.id].map((name, idx) => {
+                const link = linkFor(name);
+                return (
+                  <motion.li
+                    key={name}
+                    initial={{ opacity: 0, y: 6 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: idx * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <motion.a
+                      href={link.href}
+                      onClick={onPlainClick(link.onOpen)}
+                      whileHover={{ y: -4 }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+                      className="flex items-center gap-2 rounded-full border border-line bg-well py-1 pr-4 pl-1 text-[13px] font-medium text-ink transition-colors hover:border-sand"
+                    >
+                      <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-paper text-ochre">
+                        <NotePicture note={toScentNote(name)} />
+                      </span>
+                      {name}
+                    </motion.a>
+                  </motion.li>
+                );
+              })}
             </ul>
           </dd>
         </div>

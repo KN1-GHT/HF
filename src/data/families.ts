@@ -1,5 +1,6 @@
 import type { Fragrance, FragranceFamilyId, ScentNote } from '../types/fragrance';
 import { FRAGRANCE_FAMILIES } from './fragrances';
+import { kindOfNote } from './scento';
 
 /** Something to wear a family for. The kind chooses its icon. */
 export interface FamilyOccasion {
@@ -125,6 +126,20 @@ export const familyOfNote = (note: ScentNote, fragrance: Fragrance): FragranceFa
   FRAGRANCE_FAMILIES.find(({ notes }) => notes.some(({ name }) => name === note.name))?.id ??
   FAMILY_OF_KIND[note.kind] ??
   fragrance.family;
+
+/** The same for a note we only have the name of, such as "Highland Lavender". */
+export function familyOfNoteName(name: string, fragrance: Fragrance): FragranceFamilyId {
+  const lower = name.toLowerCase();
+  // Agree with the perfume's card, which knows the kind of each note it shows.
+  const onCard = fragrance.notes.find((note) => note.name.toLowerCase() === lower);
+  if (onCard) return familyOfNote(onCard, fragrance);
+
+  const listed = FRAGRANCE_FAMILIES.find(({ notes }) =>
+    notes.some((note) => new RegExp(`\\b${note.name}\\b`, 'i').test(name)),
+  );
+  const kind = kindOfNote(name);
+  return listed?.id ?? (kind && FAMILY_OF_KIND[kind]) ?? fragrance.family;
+}
 
 /** The id of a family's section on the families page. */
 export const familySectionId = (id: FragranceFamilyId) => `family-${id}`;

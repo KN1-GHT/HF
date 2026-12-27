@@ -147,16 +147,19 @@ export function loadScentoProfile(fragrance: Fragrance): Promise<ScentoProfile |
 const KIND_PATTERNS: [ScentNote['kind'], RegExp][] = [
   ['spice', /pepper|cardamom|saffron|cinnamon|clove|nutmeg|pimento|ginger|cumin/],
   ['wood', /wood|oud|cedar|oak|papyrus|cashmeran|\bpine\b|birch/],
-  ['citrus', /bergamot|lemon|lime|orange(?! blossom)|mandarin|grapefruit|yuzu|neroli/],
-  ['floral', /jasmine|rose|iris|orris|violet|lavender|geranium|blossom|peony|magnolia|lily|tuberose/],
-  ['fruit', /apple|chestnut|praline|pear|peach|plum|berry|pomegranate|raspberry/],
-  ['resin', /amber|ambrox|vanilla|incense|benzoin|labdanum|opoponax|tonka|musk|cognac|leather/],
+  ['citrus', /bergamot|lemon|lime|orange(?! blossom)|mandarin|grapefruit|yuzu|neroli|pomelo|mandora/],
+  ['floral', /jasmine|rose|iris|orris|violet|lavender|geranium|blossom|peony|magnolia|lily|tuberose|lilac|sweet pea/],
+  ['fruit', /passionfruit|apricot|apple|chestnut|praline|pear|peach|plum|berry|pomegranate|raspberry/],
+  ['herb', /\bfir\b|juniper|cypress|vetiver|patchouli|cypriol|petitgrain|oregano|thyme|sage|basil|mint/],
+  ['resin', /amber|ambrox|vanilla|incense|benzoin|labdanum|opoponax|tonka|musk|cognac|leather|olibanum|elemi|balsam|honey/],
   ['marine', /marine|sea|salt|water/],
 ];
 
-/** Picks the artwork for a note Scento only gives us by name. */
-export function toScentNote(name: string): ScentNote {
+/** The kind of a note we only have the name of, or undefined if we don't know it. */
+export function kindOfNote(name: string): ScentNote['kind'] | undefined {
   const lower = name.toLowerCase();
-  const match = KIND_PATTERNS.find(([, pattern]) => pattern.test(lower));
-  return { name, kind: match?.[0] ?? 'herb' };
+  return KIND_PATTERNS.find(([, pattern]) => pattern.test(lower))?.[0];
 }
+
+/** Picks the artwork for a note Scento only gives us by name. */
+export const toScentNote = (name: string): ScentNote => ({ name, kind: kindOfNote(name) ?? 'herb' });

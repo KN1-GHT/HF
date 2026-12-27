@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 
 const BASE = import.meta.env.BASE_URL;
@@ -27,6 +27,13 @@ export type Route =
 export const perfumePath = (id: string) => `${BASE}perfume/${id}/`;
 export const pagePath = (name: SimplePage, section?: string) =>
   `${BASE}${name}/${section ? `#${section}` : ''}`;
+
+/** Opens a link in the app, but leaves "open in a new tab" clicks to the browser. */
+export const onPlainClick = (open: () => void) => (e: MouseEvent) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  open();
+};
 
 function pathOf(route: Route): string {
   switch (route.name) {

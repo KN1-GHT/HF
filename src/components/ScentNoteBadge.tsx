@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
-import { useState, type MouseEvent } from 'react';
+import { useState } from 'react';
 import { findNoteImage } from '../data/noteImages';
+import { onPlainClick } from '../hooks/useRoute';
 import type { ScentNote } from '../types/fragrance';
 
 /** Photo of the ingredient, or a drawn icon when there is no photo of it. */
@@ -110,10 +111,15 @@ function NoteArtwork({ kind }: { kind: ScentNote['kind'] }) {
   }
 }
 
+export interface NoteLink {
+  href: string;
+  onOpen: () => void;
+}
+
 interface NoteRowProps {
   notes: ScentNote[];
   /** Makes each note a link. */
-  linkFor?: (note: ScentNote) => { href: string; onOpen: () => void };
+  linkFor?: (note: ScentNote) => NoteLink;
   className?: string;
 }
 
@@ -157,11 +163,7 @@ export function NoteRow({
             {link ? (
               <a
                 href={link.href}
-                onClick={(e: MouseEvent) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                  e.preventDefault();
-                  link.onOpen();
-                }}
+                onClick={onPlainClick(link.onOpen)}
                 className="grid h-full w-full place-items-center rounded-md"
               >
                 {content}
