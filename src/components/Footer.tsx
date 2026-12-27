@@ -124,7 +124,7 @@ export function Footer({ onAction, onSubscribe }: FooterProps) {
               <p className="text-[17px] leading-tight font-bold uppercase sm:text-[19px]">
                 Himalayan Fragrance
               </p>
-              <p className="mt-1 text-[11px] font-medium text-white/75 uppercase sm:text-[11.5px]">
+              <p className="mt-1 text-xs font-medium text-white/75 uppercase">
                 Fragrances from around the world
               </p>
             </div>

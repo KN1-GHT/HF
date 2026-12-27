@@ -147,7 +147,7 @@ export function ScentQuizModal({
                           setSelectedFamily(option.id);
                           setStep(1);
                         }}
-                        className={`rounded-lg border p-4 text-left whitespace-normal transition-all hover:border-ochre hover:bg-white/10 ${
+                        className={`rounded-lg border p-4 text-left whitespace-normal transition-colors hover:border-ochre hover:bg-white/10 ${
                           selectedFamily === option.id
                             ? 'border-ochre bg-white/10'
                             : 'border-line bg-white/5'
@@ -192,7 +192,7 @@ export function ScentQuizModal({
                           setSelectedOccasion(option.id);
                           setStep(2);
                         }}
-                        className={`flex w-full items-center justify-between rounded-lg border p-4 text-left whitespace-normal transition-all hover:border-ochre hover:bg-white/10 ${
+                        className={`flex w-full items-center justify-between rounded-lg border p-4 text-left whitespace-normal transition-colors hover:border-ochre hover:bg-white/10 ${
                           selectedOccasion === option.id
                             ? 'border-ochre bg-white/10'
                             : 'border-line bg-white/5'

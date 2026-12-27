@@ -84,7 +84,7 @@ export const ProductCard = memo(function ProductCard({
         </span>
       </div>
 
-      <div className="mt-3 flex items-baseline justify-between gap-3 text-[11px]">
+      <div className="mt-3 flex items-baseline justify-between gap-3 text-xs">
         <p className="truncate font-bold text-ochre uppercase">{fragrance.brand}</p>
         <p className="shrink-0 font-medium text-muted uppercase">{fragrance.volume}</p>
       </div>

@@ -26,9 +26,14 @@
   /* Fixed colours */
   --color-white: #F8F5EF;
   --color-night: #0E1B29;
+  --color-night-hover: #25415F;
   --color-sand: #D4AE7A;
   --color-sand-light: #E6CDA8;
   --color-orchid: #E8CDE2;
+  /* Chosen tiles on light surfaces. */
+  --color-cream: #F3E9D8;
+  /* Keyboard focus ring, visible on navy and on light alike. */
+  --color-focus: #B27D2E;
 
   /* Contextual colours, flipped by .on-light and .on-dark */
   --color-ink: #F8F5EF;
@@ -108,7 +113,7 @@
 
   /* Visible on navy and on the light cards alike. */
   :focus-visible {
-    outline: 2px solid #B27D2E;
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
   }
 
@@ -154,9 +159,9 @@
 
 /* Small, widely spaced capitals for labels: the quiet-luxury voice. */
 @utility eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   line-height: 1.4;
 }
@@ -221,12 +226,12 @@
 }
 
 .dual-range input:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid #B27D2E;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 .dual-range input:focus-visible::-moz-range-thumb {
-  outline: 2px solid #B27D2E;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 

@@ -125,7 +125,7 @@ export function FilterSearch({ noun, options, values, onChange, renderIcon }: Fi
           open ? 'border-ink/40 shadow-soft' : 'border-line hover:border-ink/40'
         }`}
       >
-        <div className="flex h-11 items-center gap-2.5 pl-3.5">
+        <div className="flex h-11 items-center gap-2.5 rounded-lg pl-3.5 -outline-offset-2 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-focus">
           <Search className="h-4 w-4 shrink-0 text-faint" strokeWidth={1.6} aria-hidden="true" />
           <input
             ref={inputRef}
@@ -243,7 +243,7 @@ export function FilterSearch({ noun, options, values, onChange, renderIcon }: Fi
                 type="button"
                 onClick={() => onChange(values.filter((other) => other !== value))}
                 aria-label={`Remove ${value}`}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-[#F3E9D8] py-1 pr-2.5 pl-3.5 text-left text-xs font-semibold text-ink transition-colors hover:bg-sand-light"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-cream py-1 pr-2.5 pl-3.5 text-left text-xs font-semibold text-ink transition-colors hover:bg-sand-light"
               >
                 {value}
                 <X className="h-3 w-3 shrink-0" aria-hidden="true" />

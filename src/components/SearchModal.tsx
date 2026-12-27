@@ -68,7 +68,7 @@ export function SearchModal({ open, onClose, onSelectFragrance }: SearchModalPro
             className="relative z-10 w-full max-w-xl overflow-hidden rounded-xl border border-line bg-raised shadow-overlay"
           >
             <div className="flex items-center gap-2 border-b border-line bg-raised px-4 py-3">
-              <div className="flex min-w-0 flex-1 items-center gap-3 rounded-full border border-line px-4 focus-within:outline-2 focus-within:outline-[#B27D2E]">
+              <div className="flex min-w-0 flex-1 items-center gap-3 rounded-full border border-line px-4 focus-within:outline-2 focus-within:outline-focus">
                 <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                 <div className="relative min-w-0 flex-1">
                   <input
@@ -198,7 +198,7 @@ export function SearchModal({ open, onClose, onSelectFragrance }: SearchModalPro
                           />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[11px] font-bold text-ochre uppercase">
+                          <span className="block text-xs font-bold text-ochre uppercase">
                             {item.brand}
                           </span>
                           <span className="block font-display text-lg text-ink">

@@ -183,7 +183,7 @@ export function Navbar({
                       setPerfumesOpen(true);
                     }}
                     aria-expanded={perfumesOpen}
-                    className={linkClass(perfumesOpen)}
+                    className={`block ${linkClass(perfumesOpen)}`}
                   >
                     <NavLabel label={item.label} bold={false} />
                   </a>
@@ -273,7 +273,7 @@ export function Navbar({
                                 setPerfumesOpen(false);
                                 onBrowse({});
                               }}
-                              className="mx-4 mt-2 block border-t border-white/10 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.18em] text-sand uppercase transition-colors -outline-offset-2 hover:text-white"
+                              className="mx-4 mt-2 block border-t border-white/10 pt-2.5 pb-1 text-xs font-semibold tracking-[0.12em] text-sand uppercase transition-colors -outline-offset-2 hover:text-white"
                             >
                               View all perfumes
                             </a>

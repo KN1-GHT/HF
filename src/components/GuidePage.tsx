@@ -177,7 +177,7 @@ export function GuidePage({ onGoHome, onOpenFamilies, onOpenQuiz, onShop }: Guid
               <li key={layer.name} className="flex justify-center">
                 <Reveal delay={0.08 * idx} className={`${layer.width} min-w-[260px]`}>
                   <div className="rounded-xl border border-white/10 bg-raised p-5 text-center">
-                    <p className="text-[11.5px] font-medium text-sand uppercase">{layer.when}</p>
+                    <p className="text-xs font-medium text-sand uppercase">{layer.when}</p>
                     <h3 className="mt-1 font-display text-2xl text-white">{layer.name}</h3>
                     <p className="mt-1.5 text-[13px] leading-relaxed font-medium text-muted">{layer.text}</p>
                   </div>

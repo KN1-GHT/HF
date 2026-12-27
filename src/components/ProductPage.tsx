@@ -417,7 +417,7 @@ export function ProductPage({
                       }`}
                     >
                       {option.label}
-                      {option.kind === 'bottle' && <span className="ml-1.5 text-[11px] font-medium text-faint">Bottle</span>}
+                      {option.kind === 'bottle' && <span className="ml-1.5 text-xs font-medium text-faint">Bottle</span>}
                     </button>
                   );
                 })}
@@ -489,7 +489,7 @@ export function ProductPage({
                 type="button"
                 onClick={handleAdd}
                 disabled={soldOut}
-                className="flex h-12 flex-1 items-center justify-center rounded-md bg-night px-6 text-[12px] font-bold tracking-[0.16em] text-white uppercase transition-colors duration-300 hover:bg-[#25415F] disabled:opacity-50 disabled:hover:bg-night"
+                className="flex h-12 flex-1 items-center justify-center rounded-md bg-night px-6 text-[12px] font-bold tracking-[0.16em] text-white uppercase transition-colors duration-300 hover:bg-night-hover disabled:opacity-50 disabled:hover:bg-night"
               >
                 <TextSwap swapKey={soldOut ? 'sold-out' : justAdded ? 'added' : 'add'}>
                   {soldOut ? (
@@ -520,7 +520,7 @@ export function ProductPage({
                 : left !== Infinity && `Only ${left} left in this size.`}
             </p>
 
-            <ul className="mt-7 grid grid-cols-3 gap-2 border-t border-line pt-6 text-center text-[11.5px] leading-snug text-muted">
+            <ul className="mt-7 grid grid-cols-[auto_auto_auto] justify-between gap-3 border-t border-line pt-6 text-center text-xs leading-snug text-muted">
               <li className="flex flex-col items-center gap-2">
                 <ShieldCheck className="h-[18px] w-[18px] text-ochre" strokeWidth={1.4} />
                 100% authentic
@@ -590,8 +590,8 @@ export function ProductPage({
                         type="button"
                         onClick={() => onBrowse({ wear: [option.id] })}
                         aria-label={`${option.label}: ${on ? 'a good match' : 'less suited'}. Show perfumes for ${option.label}`}
-                        className={`flex w-full flex-col items-center gap-1.5 rounded-lg py-3 text-[11.5px] font-semibold transition-colors duration-300 ${
-                          on ? 'bg-[#F3E9D8] text-ink hover:bg-sand-light' : 'bg-paper text-faint/70 hover:text-muted'
+                        className={`flex w-full flex-col items-center gap-1.5 rounded-lg py-3 text-xs font-semibold transition-colors duration-300 ${
+                          on ? 'bg-cream text-ink hover:bg-sand-light' : 'bg-paper text-muted hover:text-ink'
                         }`}
                       >
                         <Icon className={`h-[18px] w-[18px] ${on ? 'text-ochre' : ''}`} strokeWidth={1.5} />
@@ -628,7 +628,7 @@ export function ProductPage({
                 ['Origin', details.house.origin],
               ].map(([term, value]) => (
                 <div key={term} className="border-b border-line py-4">
-                  <dt className="eyebrow text-[10px] text-faint">{term}</dt>
+                  <dt className="eyebrow text-faint">{term}</dt>
                   <dd className="mt-1.5 text-[15px] font-medium text-ink">{value}</dd>
                 </div>
               ))}

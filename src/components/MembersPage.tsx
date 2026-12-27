@@ -271,7 +271,7 @@ function Calculator() {
         value={step}
         aria-valuetext={`${formatNpr(monthly)} a month`}
         onChange={(e) => setStep(Number(e.target.value))}
-        className="mt-3 w-full accent-[#0E1B29]"
+        className="mt-3 w-full accent-night"
       />
       <dl className="mt-6 grid grid-cols-2 gap-4">
         <div className="col-span-2 rounded-xl bg-paper p-4">

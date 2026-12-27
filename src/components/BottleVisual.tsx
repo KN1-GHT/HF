@@ -11,7 +11,7 @@ interface BottleVisualProps {
 function VectorBottle({ variant, brand, name }: { variant: string; brand: string; name: string }) {
   if (variant.includes('noir')) {
     return (
-      <svg viewBox="0 0 180 240" className="h-full w-full drop-shadow-[0_14px_18px_rgba(0,0,0,0.18)]" aria-label={name}>
+      <svg viewBox="0 0 180 240" className="h-full w-full drop-shadow-[0_14px_18px_rgba(60,44,20,0.2)]" aria-label={name}>
         <defs>
           <linearGradient id="noirBody" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#141416" />

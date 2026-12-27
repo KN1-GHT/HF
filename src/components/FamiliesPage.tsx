@@ -141,7 +141,7 @@ export function FamiliesPage({
                       onClick={() => jump(family.id)}
                       className="group flex h-full w-full flex-col rounded-xl border border-white/10 bg-raised p-5 text-left transition-colors hover:border-sand/60"
                     >
-                      <span className="text-[11.5px] font-medium text-sand">0{idx + 1}</span>
+                      <span className="text-xs font-medium text-sand">0{idx + 1}</span>
                       <span className="mt-1 font-display text-2xl text-white">{family.title}</span>
                       <span className="mt-1.5 text-[13px] font-medium whitespace-normal text-muted">
                         {FAMILY_DETAILS[family.id].mood}

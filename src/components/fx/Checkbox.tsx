@@ -18,7 +18,7 @@ export function Checkbox({ checked, onChange, label }: CheckboxProps) {
       />
       <span
         aria-hidden="true"
-        className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors duration-200 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#B27D2E] ${
+        className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors duration-200 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus ${
           checked ? 'border-action bg-action' : 'border-faint bg-transparent'
         }`}
       >

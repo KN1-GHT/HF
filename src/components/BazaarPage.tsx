@@ -111,7 +111,7 @@ export function BazaarPage({
           <ol className="grid gap-6 text-center sm:grid-cols-3">
             {STEPS.map(({ title, text }, idx) => (
               <li key={title}>
-                <p className="text-[11.5px] font-medium text-sand">0{idx + 1}</p>
+                <p className="text-xs font-medium text-sand">0{idx + 1}</p>
                 <h3 className="mt-1 font-display text-2xl">{title}</h3>
                 <p className="mx-auto mt-1.5 max-w-xs text-[13px] leading-relaxed font-medium text-muted">{text}</p>
               </li>
@@ -218,7 +218,7 @@ function RewardCard({ reward, signedIn, available, onRedeem }: RewardCardProps) 
       <div className="relative aspect-[277/183] w-full overflow-hidden rounded-md bg-well">
         <BottleVisual src={reward.image} alt="" brand={reward.label} name={reward.name} fit="cover" />
       </div>
-      <p className="mt-3 text-[11px] font-bold text-ochre uppercase">
+      <p className="mt-3 text-xs font-bold text-ochre uppercase">
         {REWARD_CATEGORIES.find(({ id }) => id === reward.category)?.label}
       </p>
       <h3 className="font-display text-[22px] leading-tight">{reward.name}</h3>

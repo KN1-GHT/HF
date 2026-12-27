@@ -172,7 +172,7 @@ export function NoteRow({
             {/* Follows the pointer state, not CSS hover, which touch-screen laptops may not report. */}
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute top-full left-1/2 -mt-0.5 -translate-x-1/2 rounded-md bg-night px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap text-white shadow-soft transition-opacity duration-150 group-has-[:focus-visible]/note:opacity-100 ${
+              className={`pointer-events-none absolute top-full left-1/2 -mt-0.5 -translate-x-1/2 rounded-md bg-night px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-white shadow-soft transition-opacity duration-150 group-has-[:focus-visible]/note:opacity-100 ${
                 hovered === idx ? 'opacity-100' : 'opacity-0'
               }`}
             >

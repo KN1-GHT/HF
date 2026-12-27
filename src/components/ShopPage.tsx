@@ -135,7 +135,7 @@ function WearTiles({
             onClick={() => onToggle(option.id)}
             className={`flex flex-col items-center gap-1.5 rounded-lg border py-3 text-[12px] font-semibold transition-[background-color,border-color,color] duration-300 ${
               active
-                ? 'border-sand bg-[#F3E9D8] text-ink'
+                ? 'border-sand bg-cream text-ink'
                 : 'border-transparent bg-paper text-muted hover:border-line hover:text-ink'
             }`}
           >
@@ -545,7 +545,7 @@ export function ShopPage({
             </p>
           </div>
 
-          <label className="relative flex h-11 w-full items-center gap-2 border-b border-line text-ink focus-within:border-ink lg:w-80">
+          <label className="relative flex h-11 w-full items-center gap-2 border-b border-line text-ink focus-within:border-ink has-focus-visible:rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-focus lg:w-80">
             <Search className="h-4 w-4 shrink-0 text-faint" strokeWidth={1.6} />
             <span className="sr-only">Search perfumes</span>
             <input
@@ -553,7 +553,7 @@ export function ShopPage({
               value={filters.query}
               onChange={(e) => setFilters((p) => ({ ...p, query: e.target.value }))}
               placeholder="Search by name, house or note"
-              className="h-full w-full bg-transparent text-[14px] outline-none placeholder:text-faint"
+              className="h-full w-full bg-transparent text-base outline-none sm:text-[14px] placeholder:text-faint"
             />
           </label>
         </header>
@@ -591,7 +591,7 @@ export function ShopPage({
                     type="button"
                     onClick={collapseFilters}
                     aria-label="Collapse filters"
-                    className="grid h-9 w-9 place-items-center rounded-full bg-night text-white transition-colors hover:bg-[#25415F]"
+                    className="grid h-9 w-9 place-items-center rounded-full bg-night text-white transition-colors hover:bg-night-hover"
                   >
                     <ChevronLeft className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
                   </button>
@@ -644,7 +644,7 @@ export function ShopPage({
                   <Heart className="h-4 w-4" strokeWidth={1.6} fill={filters.savedOnly ? 'currentColor' : 'none'} />
                   <span className="max-sm:hidden">Saved</span>
                 </button>
-                <label className="relative inline-flex h-10 min-w-0 items-center rounded-full border border-line bg-well pr-9 pl-4 max-sm:flex-1 text-[13px] font-semibold text-ink focus-within:border-ink/40">
+                <label className="relative inline-flex h-10 min-w-0 items-center rounded-full border border-line bg-well pr-9 pl-4 max-sm:flex-1 text-[13px] font-semibold text-ink focus-within:border-ink/40 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
                   <span className="sr-only">Sort by</span>
                   <select
                     value={filters.sort}
@@ -708,7 +708,7 @@ export function ShopPage({
                 <button
                   type="button"
                   onClick={() => setFilters((p) => ({ ...EMPTY_FILTERS, sort: p.sort }))}
-                  className="mt-6 h-11 rounded-md bg-night px-7 text-[12px] font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-[#25415F]"
+                  className="mt-6 h-11 rounded-md bg-night px-7 text-[12px] font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-night-hover"
                 >
                   Show all perfumes
                 </button>
@@ -723,7 +723,7 @@ export function ShopPage({
                 <button
                   type="button"
                   onClick={showMore}
-                  className="h-11 rounded-md bg-night px-7 text-[12px] font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-[#25415F]"
+                  className="h-11 rounded-md bg-night px-7 text-[12px] font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-night-hover"
                 >
                   Show more
                 </button>
@@ -762,7 +762,7 @@ export function ShopPage({
                   autoFocus
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close filters"
-                  className="grid h-9 w-9 place-items-center rounded-full text-ink hover:bg-black/5"
+                  className="grid h-9 w-9 place-items-center rounded-full text-ink hover:bg-night/5"
                 >
                   <X className="h-4 w-4" />
                 </button>

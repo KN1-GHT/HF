@@ -59,7 +59,7 @@ export function NewsletterForm({ onSubscribe }: NewsletterFormProps) {
       </label>
       <motion.div
         animate={shake}
-        className={`mt-2 flex overflow-hidden rounded-md border bg-raised focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#B27D2E] ${
+        className={`mt-2 flex overflow-hidden rounded-md border bg-raised focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${
           error ? 'border-[#F0A198]' : 'border-white/30'
         }`}
       >
