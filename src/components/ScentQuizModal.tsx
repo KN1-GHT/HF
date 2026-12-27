@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, RotateCcw, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { detailsOf } from '../data/catalogDetails';
 import { FULL_CATALOG, formatNpr } from '../data/fragrances';
 import { useEscape } from '../hooks/useEscape';
 import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
@@ -20,30 +21,45 @@ const MOOD_OPTIONS: {
 }[] = [
   {
     id: 'citrus',
-    title: 'Crisp & Sunlit',
+    title: 'Crisp and sunlit',
     subtitle: 'Bergamot, neroli, yuzu & alpine morning air',
   },
   {
     id: 'woody',
-    title: 'Grounded & Meditative',
+    title: 'Grounded and meditative',
     subtitle: 'Cedarwood, hinoki, vetiver & smoked roots',
   },
   {
     id: 'floral',
-    title: 'Velvet & Luminous',
+    title: 'Velvet and luminous',
     subtitle: 'Damask rose, pink peony, lilac & soft iris',
   },
   {
     id: 'amber',
-    title: 'Opulent & Spiced',
+    title: 'Opulent and spiced',
     subtitle: 'Oud, saffron, molten vanilla & warm resin',
   },
 ];
 
-const OCCASION_OPTIONS = [
-  { id: 'daily', title: 'Effortless Daily Wear', subtitle: 'Kathmandu mornings, studio & daylight' },
-  { id: 'evening', title: 'Evening & Intimate Salons', subtitle: 'Rich projection & unforgettable trail' },
-  { id: 'signature', title: 'Year-Round Signature', subtitle: 'Balanced elegance for any season' },
+type QuizOccasion = 'daily' | 'evening' | 'signature';
+
+/** How well a perfume suits when it will be worn. Higher is better. */
+function suits(item: Fragrance, occasion: QuizOccasion): number {
+  const { seasons, times, occasions } = detailsOf(item);
+  switch (occasion) {
+    case 'daily':
+      return Number(times.includes('day')) + Number(occasions.includes('everyday')) + Number(occasions.includes('office'));
+    case 'evening':
+      return Number(times.includes('night')) + Number(!times.includes('day')) + Number(occasions.includes('date-night'));
+    case 'signature':
+      return seasons.length + times.length;
+  }
+}
+
+const OCCASION_OPTIONS: { id: QuizOccasion; title: string; subtitle: string }[] = [
+  { id: 'daily', title: 'Effortless daily wear', subtitle: 'Kathmandu mornings, studio & daylight' },
+  { id: 'evening', title: 'Evenings and occasions', subtitle: 'Rich projection & unforgettable trail' },
+  { id: 'signature', title: 'Year-round signature', subtitle: 'Balanced elegance for any season' },
 ];
 
 export function ScentQuizModal({
@@ -54,16 +70,16 @@ export function ScentQuizModal({
 }: ScentQuizModalProps) {
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [selectedFamily, setSelectedFamily] = useState<FragranceFamilyId>('citrus');
-  const [selectedOccasion, setSelectedOccasion] = useState('signature');
+  const [selectedOccasion, setSelectedOccasion] = useState<QuizOccasion>('signature');
 
   useEscape(open, onClose);
 
   const recommendations = useMemo(() => {
-    const familyMatches = FULL_CATALOG.filter((item) => item.family === selectedFamily);
-    if (familyMatches.length >= 2) return familyMatches.slice(0, 2);
-    const extras = FULL_CATALOG.filter((item) => item.family !== selectedFamily);
-    return [...familyMatches, ...extras].slice(0, 2);
-  }, [selectedFamily]);
+    // The family matters most; the occasion decides between its perfumes.
+    const score = (item: Fragrance) =>
+      (item.family === selectedFamily ? 10 : 0) + suits(item, selectedOccasion);
+    return [...FULL_CATALOG].sort((a, b) => score(b) - score(a)).slice(0, 2);
+  }, [selectedFamily, selectedOccasion]);
 
   const handleReset = () => {
     setStep(0);
@@ -101,7 +117,7 @@ export function ScentQuizModal({
                     Scent Concierge
                   </p>
                   <h3 className="font-display text-[22px]">
-                    Find Your Signature Match
+                    Find your signature match
                   </h3>
                 </div>
               </div>
@@ -217,7 +233,7 @@ export function ScentQuizModal({
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs font-semibold text-ochre uppercase">
-                        Your Curated Pairing
+                        Your matches
                       </p>
                       <h4 className="mt-1 font-display text-3xl text-ink">
                         Tailored to your palette
@@ -276,7 +292,7 @@ export function ScentQuizModal({
                           className="mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-action py-2.5 text-xs font-semibold text-action-text uppercase transition hover:bg-action-hover"
                         >
                           <ShoppingBag className="h-3.5 w-3.5" />
-                          <span>Add to collection</span>
+                          <span>Add to bag</span>
                         </button>
                       </div>
                     ))}

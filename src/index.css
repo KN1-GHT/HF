@@ -84,6 +84,8 @@
 
   html {
     color-scheme: dark;
+    /* Keeps the page still when a panel opens and hides the scrollbar. */
+    scrollbar-gutter: stable;
     font-family: var(--font-sans);
     /* Manrope's 400 is too thin at our small sizes. */
     font-weight: 500;

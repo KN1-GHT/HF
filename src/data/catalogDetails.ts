@@ -29,9 +29,9 @@ export const GENDERS: { id: Gender; label: string; short: string }[] = [
 export const OCCASIONS: { id: Occasion; label: string }[] = [
   { id: 'everyday', label: 'Everyday' },
   { id: 'office', label: 'Office' },
-  { id: 'hanging-out', label: 'Hanging Out' },
-  { id: 'date-night', label: 'Date Night' },
-  { id: 'special-occasion', label: 'Special Occasion' },
+  { id: 'hanging-out', label: 'Hanging out' },
+  { id: 'date-night', label: 'Date night' },
+  { id: 'special-occasion', label: 'Special occasion' },
 ];
 
 export const COLLECTIONS: { id: Collection; label: string }[] = [

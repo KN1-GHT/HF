@@ -40,7 +40,7 @@ export function AccountPage({ onGoHome, onShop, onOpenBazaar }: AccountPageProps
   }, []);
 
   return (
-    <div className="on-light min-h-[70vh] bg-ivory text-ink">
+    <div className="on-light min-h-screen bg-ivory text-ink">
       <div className="page-shell pt-8 pb-20 lg:pt-12">
         <Breadcrumb page="Your account" onGoHome={onGoHome} />
         <h1

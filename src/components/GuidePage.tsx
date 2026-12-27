@@ -129,7 +129,7 @@ export function GuidePage({ onGoHome, onOpenFamilies, onOpenQuiz, onShop }: Guid
   return (
     <>
       <PageHero
-        title="Fragrance Guide"
+        title="Fragrance guide"
         eyebrow="Learn to read a perfume"
         intro="Everything you need to choose, wear and keep a fragrance well: how a scent unfolds on your skin, what the strengths on the label mean, how to find your families and how to make a bottle last."
         onGoHome={onGoHome}

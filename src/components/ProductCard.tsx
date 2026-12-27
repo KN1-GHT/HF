@@ -144,7 +144,7 @@ export const ProductCard = memo(function ProductCard({
               </>
             ) : (
               <>
-                Add to collection
+                Add to bag
                 <span className="grid h-4 w-4 place-items-center rounded-full border border-current">
                   <ArrowRight className="h-2.5 w-2.5" strokeWidth={2.6} />
                 </span>

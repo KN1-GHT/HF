@@ -82,7 +82,7 @@ export function TrackPage({ recentOrder, onGoHome }: TrackPageProps) {
   };
 
   return (
-    <div className="on-light bg-ivory text-ink">
+    <div className="on-light min-h-screen bg-ivory text-ink">
       <div className="page-shell pt-8 pb-20 lg:pt-12">
         <Breadcrumb page="Track your order" onGoHome={onGoHome} />
 

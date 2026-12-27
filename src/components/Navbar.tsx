@@ -11,8 +11,14 @@ import {
   X,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import type { Collection, Gender, ShopFilters } from '../data/catalogDetails';
-import { NAV_ITEMS } from '../data/fragrances';
+import {
+  EMPTY_FILTERS,
+  matchesFilters,
+  type Collection,
+  type Gender,
+  type ShopFilters,
+} from '../data/catalogDetails';
+import { FULL_CATALOG, NAV_ITEMS } from '../data/fragrances';
 import { useEscape } from '../hooks/useEscape';
 import { pagePath } from '../hooks/useRoute';
 import { IconSwap } from './fx/TextSwap';
@@ -70,7 +76,14 @@ const MOBILE_EXTRA_LINKS = [
   { label: 'Points Bazaar', page: 'bazaar', href: '#bazaar' },
 ] as const;
 
-const dropdownGroups = NAV_ITEMS.find((item) => item.dropdown)?.dropdown ?? [];
+/** Links that would open an empty shop are left out until there is a perfume for them. */
+const dropdownGroups = (NAV_ITEMS.find((item) => item.dropdown)?.dropdown ?? []).map((group) => ({
+  ...group,
+  subItems: group.subItems?.filter((sub) => {
+    const filters = { ...EMPTY_FILTERS, ...presetFor(group.label, sub) };
+    return FULL_CATALOG.some((perfume) => matchesFilters(perfume, filters, []));
+  }),
+}));
 
 const ICON_BUTTON =
   'relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition-colors hover:bg-white/10 hover:text-sand';

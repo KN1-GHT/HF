@@ -52,10 +52,10 @@ function pageCopies(): Plugin {
       writePage('track', 'TrackPage', 'Track your order')
       writePage('account', 'AccountPage', 'Your account')
       writePage('faq', 'InfoPages', 'Questions')
-      writePage('privacy', 'InfoPages', 'Privacy Policy')
+      writePage('privacy', 'InfoPages', 'Privacy policy')
       writePage('unsubscribe', 'InfoPages', 'Unsubscribe')
-      writePage('guide', 'GuidePage', 'Fragrance Guide')
-      writePage('families', 'FamiliesPage', 'Fragrance Families')
+      writePage('guide', 'GuidePage', 'Fragrance guide')
+      writePage('families', 'FamiliesPage', 'Fragrance families')
       writePage('bazaar', 'BazaarPage', 'Points Bazaar')
       writePage('members', 'MembersPage', 'Members')
 

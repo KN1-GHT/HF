@@ -27,20 +27,20 @@ export const NAV_ITEMS: NavItem[] = [
     dropdown: [
       {
         label: 'Men',
-        subItems: ['Niche', 'Designer', 'Middle Eastern', 'Gift Sets'],
+        subItems: ['Niche', 'Designer', 'Middle Eastern'],
       },
       {
         label: 'Women',
-        subItems: ['Floral & Soft', 'Niche', 'Designer', 'Discovery Sets'],
+        subItems: ['Floral & Soft', 'Niche', 'Designer'],
       },
       {
         label: 'Unisex',
-        subItems: ['Oud & Resin', 'Citrus & Tea', 'Woody Botanicals', 'Limited Editions'],
+        subItems: ['Oud & Resin', 'Citrus & Tea', 'Woody Botanicals'],
       },
     ],
   },
-  { label: 'Scent families', href: '#families' },
-  { label: 'Perfume guide', href: '#guide' },
+  { label: 'Fragrance families', href: '#families' },
+  { label: 'Fragrance guide', href: '#guide' },
   { label: 'Members', href: '#members' },
 ];
 

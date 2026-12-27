@@ -16,7 +16,7 @@ interface LayoutProps extends InfoPageProps {
 function Layout({ title, intro, onGoHome, children }: LayoutProps) {
   const headingRef = usePageTitle(title);
   return (
-    <div className="on-light bg-ivory text-ink">
+    <div className="on-light min-h-screen bg-ivory text-ink">
       <div className="page-shell pt-8 pb-20 lg:pt-12">
         <Breadcrumb page={title} onGoHome={onGoHome} />
         <div className="mt-6 max-w-2xl">
@@ -96,7 +96,7 @@ export function PrivacyPage(props: InfoPageProps) {
   return (
     <Layout
       {...props}
-      title="Privacy Policy"
+      title="Privacy policy"
       intro="What we know about you, why we need it, and who else is involved."
     >
       <Sections sections={PRIVACY} />

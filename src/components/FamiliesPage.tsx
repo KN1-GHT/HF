@@ -95,7 +95,7 @@ export function FamiliesPage({
   return (
     <>
       <PageHero
-        title="Fragrance Families"
+        title="Fragrance families"
         eyebrow="Botanical study"
         intro="Every perfume belongs to a family: a group of scents built from the same kind of ingredients. Knowing which families you love is the quickest way to find your next bottle, and to know what to try when you want something new."
         onGoHome={onGoHome}

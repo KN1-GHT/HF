@@ -26,20 +26,40 @@ export const isSignedOut = (error: unknown) =>
 export const errorMessage = (error: unknown) =>
   error instanceof RequestError ? error.message : 'Something went wrong. Please try again.';
 
+/** Pauses before asking again, in milliseconds. */
+const RETRY_AFTER_MS = [2000, 4000, 8000];
+
+/**
+ * A sleeping server turns away the first requests while it starts, so ask again.
+ * Every request is safe to repeat: orders carry a key that the server recognises.
+ */
+async function fetchAwake(url: string, init: RequestInit = {}): Promise<Response> {
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  for (let attempt = 0; ; attempt++) {
+    const pause = navigator.onLine ? RETRY_AFTER_MS[attempt] : undefined;
+    try {
+      const response = await fetch(url, { ...init, signal });
+      if (![502, 503, 504].includes(response.status) || pause === undefined) return response;
+    } catch (error) {
+      if (signal.aborted || pause === undefined) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, pause));
+  }
+}
+
 async function request(method: 'GET' | 'POST', path: string, body?: unknown): Promise<Response> {
   if (API_URL === null) throw new RequestError('This is not available online yet.');
 
   const session = getSession();
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetchAwake(`${API_URL}${path}`, {
       method,
       headers: {
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
         ...(session && { Authorization: `Bearer ${session}` }),
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
     throw new RequestError('We could not reach the shop. Check your connection and try again.');
@@ -59,13 +79,13 @@ const post = (path: string, body?: unknown) => request('POST', path, body);
 
 /** Starts a sleeping server while the visitor is still typing. */
 export function wakeServer() {
-  if (API_URL !== null) fetch(`${API_URL}/api/health`).catch(() => {});
+  if (API_URL !== null) fetchAwake(`${API_URL}/api/health`).catch(() => {});
 }
 
 /** How many are left of whatever is nearly gone, by "item/size". */
 export async function fetchLowStock(): Promise<Record<string, number>> {
   if (API_URL === null) return {};
-  const response = await fetch(`${API_URL}/api/stock`);
+  const response = await fetchAwake(`${API_URL}/api/stock`);
   if (!response.ok) throw new Error(`Stock answered ${response.status}`);
   return ((await response.json()) as { left: Record<string, number> }).left;
 }

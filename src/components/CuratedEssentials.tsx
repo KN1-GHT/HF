@@ -133,7 +133,7 @@ export function CuratedEssentials({
               onClick={onResetFilters}
               className="mt-4 h-[39px] rounded-md bg-action px-6 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover"
             >
-              Show best sales
+              Show best sellers
             </button>
           </div>
         )}

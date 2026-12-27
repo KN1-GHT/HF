@@ -230,7 +230,7 @@ export function CartDrawer({
             <div className="flex items-center justify-between border-b border-line px-6 py-4">
               <h2 className="flex items-center gap-2.5 font-display text-2xl text-ink">
                 <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
-                Your Scent Bag
+                Your bag
               </h2>
               <button
                 type="button"
@@ -304,7 +304,7 @@ export function CartDrawer({
                     onClick={onBrowse}
                     className="mt-5 h-[39px] rounded-md bg-action px-6 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover"
                   >
-                    Browse best sales
+                    Browse best sellers
                   </button>
                 </div>
               ) : (
