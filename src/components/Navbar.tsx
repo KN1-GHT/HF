@@ -10,7 +10,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Collection, Gender, ShopFilters } from '../data/catalogDetails';
 import { NAV_ITEMS } from '../data/fragrances';
 import { useEscape } from '../hooks/useEscape';
@@ -109,6 +109,8 @@ export function Navbar({
   onBrowse,
 }: NavbarProps) {
   const [perfumesOpen, setPerfumesOpen] = useState(false);
+  /** When the Perfumes link was last clicked, by event time. */
+  const perfumesClickedAt = useRef(-Infinity);
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -153,7 +155,9 @@ export function Navbar({
                   key={item.label}
                   className="relative"
                   onPointerEnter={(e) => {
-                    if (e.pointerType === 'mouse') setPerfumesOpen(true);
+                    // The page fade after a click makes a resting mouse "enter" again.
+                    const justClicked = e.timeStamp - perfumesClickedAt.current < 1000;
+                    if (e.pointerType === 'mouse' && !justClicked) setPerfumesOpen(true);
                   }}
                   onPointerLeave={(e) => {
                     if (e.pointerType === 'mouse') setPerfumesOpen(false);
@@ -164,19 +168,25 @@ export function Navbar({
                     }
                   }}
                 >
-                  <button
-                    type="button"
+                  {/* Opens the shop. Hovering, or the down arrow key, shows the menu. */}
+                  <a
+                    href={pagePath('shop')}
                     onClick={(e) => {
-                      // Mouse users already opened it by hovering.
-                      const viaMouse =
-                        (e.nativeEvent as globalThis.PointerEvent).pointerType === 'mouse';
-                      setPerfumesOpen((prev) => (viaMouse ? true : !prev));
+                      e.preventDefault();
+                      perfumesClickedAt.current = e.timeStamp;
+                      setPerfumesOpen(false);
+                      onNavigate(item.href);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'ArrowDown') return;
+                      e.preventDefault();
+                      setPerfumesOpen(true);
                     }}
                     aria-expanded={perfumesOpen}
                     className={linkClass(perfumesOpen)}
                   >
                     <NavLabel label={item.label} bold={false} />
-                  </button>
+                  </a>
 
                   <AnimatePresence>
                     {perfumesOpen && (

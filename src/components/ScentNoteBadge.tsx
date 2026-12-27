@@ -152,7 +152,7 @@ export function NoteRow({
             onPointerEnter={() => setHovered(idx)}
             animate={{ y: liftFor(idx) }}
             transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-            className={`${NOTE_BOX} group/note relative text-ochre hover:z-10 focus-within:z-10`}
+            className={`${NOTE_BOX} group/note relative text-ochre focus-within:z-10 ${hovered === idx ? 'z-10' : ''}`}
           >
             {link ? (
               <a
@@ -169,9 +169,12 @@ export function NoteRow({
             ) : (
               content
             )}
+            {/* Follows the pointer state, not CSS hover, which touch-screen laptops may not report. */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-full left-1/2 -mt-0.5 -translate-x-1/2 rounded-md bg-night px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap text-white opacity-0 shadow-soft transition-opacity duration-150 group-hover/note:opacity-100 group-has-[:focus-visible]/note:opacity-100"
+              className={`pointer-events-none absolute top-full left-1/2 -mt-0.5 -translate-x-1/2 rounded-md bg-night px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap text-white shadow-soft transition-opacity duration-150 group-has-[:focus-visible]/note:opacity-100 ${
+                hovered === idx ? 'opacity-100' : 'opacity-0'
+              }`}
             >
               {note.name}
             </span>
