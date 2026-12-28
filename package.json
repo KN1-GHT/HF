@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run scents && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "catalogue": "node scripts/export-catalogue.ts"
+    "catalogue": "node scripts/export-catalogue.ts",
+    "scents": "node scripts/build-scents.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

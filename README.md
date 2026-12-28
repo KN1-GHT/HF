@@ -31,6 +31,7 @@ database of its own: it starts an embedded one.
 | `npm run build` | Type-checks and builds the website into `dist/` |
 | `npm run lint` | Lints the website and the API |
 | `npm run catalogue` | Copies perfumes and prices to the API. Run it after changing either |
+| `npm run scents` | Rebuilds the [scent library](scent-library/README.md) and the picks on each perfume page. `npm run build` runs it too |
 
 ## Deployment
 

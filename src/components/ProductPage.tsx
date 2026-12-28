@@ -28,7 +28,7 @@ import {
 import { pointsEarnedBy } from '../data/rewards';
 import { familyOfNoteName, familySectionId } from '../data/families';
 import { formatNpr } from '../data/fragrances';
-import { recommendFor } from '../data/recommendations';
+import { recommendFor, type Recommendation } from '../data/recommendations';
 import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
 import { DecantVial } from './DecantVial';
@@ -232,6 +232,60 @@ function Description({ text }: { text: string | undefined }) {
 
 /* --------------------------------------------------------------- page */
 
+/* ---------------------------------------------------- recommendations */
+
+interface RecommendationRowProps {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  picks: Recommendation[];
+  onViewAll?: () => void;
+  cardProps: Pick<
+    ProductPageProps,
+    'wishlist' | 'onToggleWishlist' | 'onAddToBag' | 'onOpenProduct' | 'onOpenFamily'
+  >;
+}
+
+function RecommendationRow({ eyebrow, title, intro, picks, onViewAll, cardProps }: RecommendationRowProps) {
+  const { wishlist, ...actions } = cardProps;
+  if (picks.length === 0) return null;
+  return (
+    <section className="mt-20 border-t border-line pt-14">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow text-ochre">{eyebrow}</p>
+          <h2 className="title-serif mt-3 text-[34px] text-ink">{title}</h2>
+          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-muted">{intro}</p>
+        </div>
+        {onViewAll && (
+          <button
+            type="button"
+            onClick={onViewAll}
+            className="tap-area cta eyebrow inline-flex shrink-0 items-center gap-2 text-ink max-sm:hidden"
+          >
+            View all
+            <ArrowRight className="chevron h-3.5 w-3.5" strokeWidth={1.6} />
+          </button>
+        )}
+      </div>
+      {/* On phones, a row to swipe, with the next card peeking in from the side. */}
+      <ul className="no-scrollbar mt-8 grid gap-5 max-sm:-mx-5 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:auto-cols-[82%] max-sm:grid-flow-col max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-2 sm:grid-cols-2 xl:grid-cols-4">
+        {picks.map(({ fragrance, reason }) => (
+          <li key={fragrance.id} className="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-2.5 max-sm:snap-start">
+            {/* The rows are shared, so cards line up however long the reasons are. */}
+            <p className="self-end text-[13px] leading-snug font-semibold text-ochre">{reason}</p>
+            <ProductCard
+              fragrance={fragrance}
+              isWishlisted={wishlist.includes(fragrance.id)}
+              {...actions}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 interface ProductPageProps {
   fragrance: Fragrance;
   wishlist: string[];
@@ -313,10 +367,11 @@ export function ProductPage({
   const genderLabel = labelOf(GENDERS, details.gender);
   const wearIds = [...SEASONS, ...TIMES];
   const worn = new Set<string>([...details.seasons, ...details.times]);
-  const similar = recommendFor(fragrance, {
+  const { smellsLike, byNotes, byFeeling } = recommendFor(fragrance, {
     shownNotes: Object.values(pyramid ?? fragrance.pyramid).flat(),
     isSoldOut: (item) => sizesOf(item).every(({ id }) => leftOf(stock, item.id, id) === 0),
   });
+  const cardProps = { wishlist, onToggleWishlist, onAddToBag, onOpenProduct, onOpenFamily };
 
   return (
     <div className="on-light bg-ivory text-ink">
@@ -651,47 +706,25 @@ export function ProductPage({
           </aside>
         </div>
 
-        {similar.length > 0 && (
-          <section className="mt-24 border-t border-line pt-14">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="eyebrow text-ochre">Curated for you</p>
-                <h2 className="title-serif mt-3 text-[34px] text-ink">
-                  If you like {fragrance.name}, you will like these
-                </h2>
-                <p className="mt-3 text-[14px] leading-relaxed text-muted">
-                  Chosen by their notes and fragrance family, closest match first.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onBrowse({})}
-                className="tap-area cta eyebrow inline-flex items-center gap-2 text-ink max-sm:hidden"
-              >
-                View all
-                <ArrowRight className="chevron h-3.5 w-3.5" strokeWidth={1.6} />
-              </button>
-            </div>
-            {/* On phones, a row to swipe, with the next card peeking in from the side. */}
-            <ul className="no-scrollbar mt-8 grid gap-5 max-sm:-mx-5 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:auto-cols-[82%] max-sm:grid-flow-col max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-2 sm:grid-cols-2 xl:grid-cols-4">
-              {similar.map(({ fragrance: item, reason }) => (
-                <li key={item.id} className="flex min-w-0 flex-col max-sm:snap-start">
-                  <p className="mb-2.5 text-[13px] font-semibold text-ochre">{reason}</p>
-                  <div className="flex-1">
-                    <ProductCard
-                      fragrance={item}
-                      isWishlisted={wishlist.includes(item.id)}
-                      onToggleWishlist={onToggleWishlist}
-                      onAddToBag={onAddToBag}
-                      onOpenProduct={onOpenProduct}
-                      onOpenFamily={onOpenFamily}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <RecommendationRow
+          eyebrow="Similar notes"
+          title={`If you like ${fragrance.name}, you will like these`}
+          intro="Chosen by their notes and fragrance family, closest match first."
+          picks={byNotes}
+          onViewAll={() => onBrowse({})}
+          cardProps={cardProps}
+        />
+        <RecommendationRow
+          eyebrow="Similar feeling"
+          title={`They feel like ${fragrance.name}`}
+          intro={
+            smellsLike
+              ? `To us, ${fragrance.name} smells like ${smellsLike}. These bring back some of the same feeling.`
+              : 'Chosen by the places and moments they bring to mind.'
+          }
+          picks={byFeeling}
+          cardProps={cardProps}
+        />
       </article>
     </div>
   );
