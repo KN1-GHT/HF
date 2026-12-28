@@ -19,7 +19,6 @@ import {
   COLLECTIONS,
   detailsOf,
   labelOf,
-  similarTo,
   sizesOf,
   type Atomizer,
   type BagChoice,
@@ -29,6 +28,7 @@ import {
 import { pointsEarnedBy } from '../data/rewards';
 import { familyOfNoteName, familySectionId } from '../data/families';
 import { formatNpr } from '../data/fragrances';
+import { recommendFor } from '../data/recommendations';
 import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
 import { DecantVial } from './DecantVial';
@@ -270,7 +270,8 @@ export function ProductPage({
   const [justAdded, setJustAdded] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
 
-  const left = leftOf(useLowStock(), fragrance.id, size.id);
+  const stock = useLowStock();
+  const left = leftOf(stock, fragrance.id, size.id);
   const soldOut = left === 0;
 
   const hasDecants = sizes.some((s) => s.kind === 'decant');
@@ -312,7 +313,10 @@ export function ProductPage({
   const genderLabel = labelOf(GENDERS, details.gender);
   const wearIds = [...SEASONS, ...TIMES];
   const worn = new Set<string>([...details.seasons, ...details.times]);
-  const similar = similarTo(fragrance);
+  const similar = recommendFor(fragrance, {
+    shownNotes: Object.values(pyramid ?? fragrance.pyramid).flat(),
+    isSoldOut: (item) => sizesOf(item).every(({ id }) => leftOf(stock, item.id, id) === 0),
+  });
 
   return (
     <div className="on-light bg-ivory text-ink">
@@ -652,7 +656,12 @@ export function ProductPage({
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className="eyebrow text-ochre">Curated for you</p>
-                <h2 className="title-serif mt-3 text-[34px] text-ink">You may also like</h2>
+                <h2 className="title-serif mt-3 text-[34px] text-ink">
+                  If you like {fragrance.name}, you will like these
+                </h2>
+                <p className="mt-3 text-[14px] leading-relaxed text-muted">
+                  Chosen by their notes and fragrance family, closest match first.
+                </p>
               </div>
               <button
                 type="button"
@@ -663,19 +672,24 @@ export function ProductPage({
                 <ArrowRight className="chevron h-3.5 w-3.5" strokeWidth={1.6} />
               </button>
             </div>
-            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              {similar.map((item) => (
-                <ProductCard
-                  key={item.id}
-                  fragrance={item}
-                  isWishlisted={wishlist.includes(item.id)}
-                  onToggleWishlist={onToggleWishlist}
-                  onAddToBag={onAddToBag}
-                  onOpenProduct={onOpenProduct}
-                  onOpenFamily={onOpenFamily}
-                />
+            {/* On phones, a row to swipe, with the next card peeking in from the side. */}
+            <ul className="no-scrollbar mt-8 grid gap-5 max-sm:-mx-5 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:auto-cols-[82%] max-sm:grid-flow-col max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-2 sm:grid-cols-2 xl:grid-cols-4">
+              {similar.map(({ fragrance: item, reason }) => (
+                <li key={item.id} className="flex min-w-0 flex-col max-sm:snap-start">
+                  <p className="mb-2.5 text-[13px] font-semibold text-ochre">{reason}</p>
+                  <div className="flex-1">
+                    <ProductCard
+                      fragrance={item}
+                      isWishlisted={wishlist.includes(item.id)}
+                      onToggleWishlist={onToggleWishlist}
+                      onAddToBag={onAddToBag}
+                      onOpenProduct={onOpenProduct}
+                      onOpenFamily={onOpenFamily}
+                    />
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
       </article>

@@ -407,15 +407,3 @@ export function countActive(filters: ShopFilters): number {
     (filters.query.trim() ? 1 : 0)
   );
 }
-
-/** Perfumes to suggest beside this one: same family first, then same house. */
-export function similarTo(fragrance: Fragrance, count = 4): Fragrance[] {
-  const others = FULL_CATALOG.filter((f) => f.id !== fragrance.id);
-  const score = (f: Fragrance) =>
-    (f.family === fragrance.family ? 2 : 0) + (f.brand === fragrance.brand ? 1 : 0);
-  return others
-    .map((f, idx) => ({ f, idx, s: score(f) }))
-    .sort((a, b) => b.s - a.s || a.idx - b.idx)
-    .slice(0, count)
-    .map(({ f }) => f);
-}
