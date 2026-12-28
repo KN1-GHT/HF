@@ -8,32 +8,54 @@ import { createServer } from 'vite';
 
 type Matching = typeof import('../src/data/scentMatching.ts');
 
-const SOURCE = 'scent-library/scento-perfume-notes.csv';
+const SOURCE = 'scent-library/scento-perfumes.jsonl';
 const LIBRARY = 'scent-library/perfumes.json';
 const PICKS = 'src/data/recommendations.json';
 
-const cellsOf = (line: string) =>
-  [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map(
-    ([, quoted, plain]) => quoted?.replaceAll('""', '"') ?? plain,
-  );
-
-function readSource() {
-  const [header, ...lines] = readFileSync(SOURCE, 'utf8').trim().split(/\r?\n/);
-  const columns = cellsOf(header);
-  return lines.map((line) => {
-    const cells = cellsOf(line);
-    if (cells.length !== columns.length) throw new Error(`${SOURCE}: cannot read "${line}"`);
-    const cell = (name: string) => cells[columns.indexOf(name)];
-    const list = (name: string) => cell(name).split(';').map((item) => item.trim()).filter(Boolean);
-    return {
-      id: cell('slug'),
-      name: cell('name'),
-      house: cell('house'),
-      notes: { top: list('top_notes'), heart: list('heart_notes'), base: list('base_notes') },
-      smells: list('character_words'),
-    };
-  });
+interface SourceRow {
+  id: string;
+  name: string;
+  house: string;
+  year: number | null;
+  perfumers: string[];
+  concentration: string;
+  character: string[];
+  seasons: string[];
+  times_of_day: string[];
+  top_notes: string[];
+  heart_notes: string[];
+  base_notes: string[];
+  notes: string[];
+  description: string;
 }
+
+const readSource = () =>
+  readFileSync(SOURCE, 'utf8')
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => {
+      const row = JSON.parse(line) as SourceRow;
+      const placed = new Set([...row.top_notes, ...row.heart_notes, ...row.base_notes]);
+      const other = row.notes.filter((note) => !placed.has(note));
+      return {
+        id: row.id,
+        name: row.name,
+        house: row.house,
+        notes: {
+          top: row.top_notes,
+          heart: row.heart_notes,
+          base: row.base_notes,
+          ...(other.length > 0 && { other }),
+        },
+        smells: row.character,
+        description: row.description,
+        ...(row.year && { year: row.year }),
+        ...(row.perfumers.length > 0 && { perfumers: row.perfumers }),
+        ...(row.concentration && { concentration: row.concentration }),
+        seasons: row.seasons,
+        timesOfDay: row.times_of_day,
+      };
+    });
 
 /** Leaves an unchanged file alone, whatever its line endings. */
 function save(path: string, content: string) {

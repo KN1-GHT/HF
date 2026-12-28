@@ -3,11 +3,16 @@
  * (scripts/build-scents.ts). The site gets the finished picks from recommendations.json.
  */
 import type { Fragrance } from '../types/fragrance';
-import { detailsOf } from './catalogDetails';
+import { detailsOf, norm } from './catalogDetails';
 import { FAMILY_DETAILS } from './families';
 import { IMPRESSIONS, SCENE_NOTES, SCENES, type SceneId } from './feelings';
 import { FULL_CATALOG } from './fragrances';
 import { ingredientOf } from './ingredients';
+
+export type LibraryNotes = Fragrance['pyramid'] & {
+  /** Notes published without saying whether they are top, heart or base. */
+  other?: string[];
+};
 
 export interface LibraryPerfume {
   id: string;
@@ -15,15 +20,22 @@ export interface LibraryPerfume {
   house: string;
   /** Where the notes come from. */
   source: 'shop' | 'scento';
-  notes: Fragrance['pyramid'];
+  notes: LibraryNotes;
   /** Plain words for the smell, strongest first. */
   smells: string[];
+  description: string;
   /** What it brings to mind, strongest first. */
   feelsLike: string[];
   mood: string;
+  /** What the source also knows, where it does. */
+  year?: number;
+  perfumers?: string[];
+  concentration?: string;
+  seasons?: string[];
+  timesOfDay?: string[];
 }
 
-export type SourcePerfume = Pick<LibraryPerfume, 'id' | 'name' | 'house' | 'notes' | 'smells'>;
+export type SourcePerfume = Omit<LibraryPerfume, 'source' | 'feelsLike' | 'mood'>;
 
 export interface PerfumePicks {
   smellsLike: string | null;
@@ -36,8 +48,8 @@ export interface PerfumePicks {
 type Weights = Map<string, number>;
 
 /** The base stays on the skin longest, so it says the most about a perfume. */
-const TIER_WEIGHT = { top: 0.7, heart: 1, base: 1.2 };
-const TIERS = ['top', 'heart', 'base'] as const;
+const TIER_WEIGHT = { top: 0.7, heart: 1, base: 1.2, other: 1 };
+const TIERS = ['top', 'heart', 'base', 'other'] as const;
 /** The notes shown on the card are the ones a perfume is known for. */
 const SIGNATURE_WEIGHT = 1;
 /** How much a perfume's first, second, third and fourth scene count. */
@@ -45,10 +57,10 @@ const SCENE_WEIGHTS = [1, 0.7, 0.5, 0.35];
 /** An ingredient seen in few perfumes says little about how it smells. */
 const FEW_PERFUMES = 3;
 
-function ingredientsOf(notes: Fragrance['pyramid'], signature: string[] = []): Weights {
+function ingredientsOf(notes: LibraryNotes, signature: string[] = []): Weights {
   const weights: Weights = new Map();
   for (const tier of TIERS) {
-    for (const name of notes[tier].map(ingredientOf)) {
+    for (const name of (notes[tier] ?? []).map(ingredientOf)) {
       weights.set(name, Math.max(weights.get(name) ?? 0, TIER_WEIGHT[tier]));
     }
   }
@@ -80,7 +92,25 @@ const strongestFirst = (weights: Weights) =>
 const overlap = <T>(a: T[], b: T[]) =>
   a.filter((item) => b.includes(item)).length / new Set([...a, ...b]).size;
 
-export function matchScents(source: SourcePerfume[]) {
+const wordsOf = (text: string) => norm(text).replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+const GENERIC_HOUSE_WORDS = new Set(['maison', 'parfum', 'parfums', 'paris', 'london', 'the']);
+
+/** The same perfume in the source, under exactly the same name and a house that matches. */
+function findInSource(fragrance: Fragrance, source: SourcePerfume[]) {
+  const name = wordsOf(fragrance.name).join(' ');
+  const house = wordsOf(fragrance.brand).filter((word) => !GENERIC_HOUSE_WORDS.has(word));
+  return source.find(
+    (other) =>
+      wordsOf(other.name).join(' ') === name &&
+      wordsOf(other.house).some((word) => house.includes(word)),
+  );
+}
+
+export function matchScents(everySource: SourcePerfume[]) {
+  const inSource = new Map(FULL_CATALOG.map((f) => [f.id, findInSource(f, everySource)]));
+  const sold = new Set(inSource.values());
+  /** The shop's own perfumes are added from its catalogue, so they are counted once. */
+  const source = everySource.filter((perfume) => !sold.has(perfume));
   const everyIngredients = [
     ...source.map(({ notes }) => ingredientsOf(notes)),
     ...FULL_CATALOG.map(({ pyramid }) => ingredientsOf(pyramid)),
@@ -124,6 +154,14 @@ export function matchScents(source: SourcePerfume[]) {
     return new Map(strongestFirst(total));
   };
 
+  /** The source's own words for a perfume we sell, which are better than an estimate. */
+  const publishedSmells = (id: string): Weights | undefined => {
+    const smells = inSource.get(id)?.smells ?? [];
+    return smells.length > 0
+      ? new Map(smells.map((word, i) => [word, SCENE_WEIGHTS[i] ?? 0.2]))
+      : undefined;
+  };
+
   const sceneIds = Object.keys(SCENES) as SceneId[];
   const rawScenes = (ingredients: Weights): Weights =>
     new Map(
@@ -162,7 +200,7 @@ export function matchScents(source: SourcePerfume[]) {
       fragrance,
       details: detailsOf(fragrance),
       profile: new Map([...ingredients].map(([name, w]) => [name, w * rarity(name)])) as Weights,
-      smells: smellsOf(ingredients),
+      smells: publishedSmells(fragrance.id) ?? smellsOf(ingredients),
       scenes: new Map(scenes.map((id, i) => [id, SCENE_WEIGHTS[i] ?? 0.2])) as Weights,
       smellsLike: impression?.smellsLike ?? null,
     };
@@ -218,10 +256,16 @@ export function matchScents(source: SourcePerfume[]) {
       source: 'shop' as const,
       notes: fragrance.pyramid,
       smells: [...smells.keys()].slice(0, 4),
+      description: fragrance.description,
+      concentration: fragrance.concentration,
+      seasons: details.seasons,
+      timesOfDay: details.times,
       ...described([...scenes.keys()] as SceneId[]),
     })),
     ...source.map((perfume, i) => ({
       ...perfume,
+      // The shop's ids are older and one also names another perfume in the source.
+      id: `scento:${perfume.id}`,
       source: 'scento' as const,
       ...described(scenesFrom(everyIngredients[i])),
     })),

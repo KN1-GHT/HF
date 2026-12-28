@@ -11,7 +11,7 @@ export const SCENES = {
   barbershop: { like: 'a fresh shave at the barber', mood: 'put together' },
   dessert: { like: 'a warm dessert', mood: 'comforted' },
   bar: { like: 'a slow drink in a quiet bar', mood: 'indulgent' },
-  spice: { like: 'a walk through a spice market', mood: 'bold' },
+  spice: { like: 'a busy spice market', mood: 'bold' },
   leather: { like: 'a worn leather jacket', mood: 'confident' },
   clean: { like: 'clean skin and fresh sheets', mood: 'at ease' },
   wood: { like: 'polished wood', mood: 'steady' },
@@ -110,27 +110,27 @@ export const IMPRESSIONS: Partial<Record<string, Impression>> = {
 
 /** What each ingredient brings to mind, for perfumes nobody has described by hand. */
 export const SCENE_NOTES: Record<SceneId, RegExp> = {
-  fireside: /\b(smoke|smoked|embers|coal|birch|guaiac wood|chestnut|palo santo)\b/,
-  temple: /\b(incense|myrrh|opoponax|elemi|benzoin|labdanum|resins?|styrax|mastic|hinoki)\b/,
-  forest: /\b(pine|fir|juniper|cypress|cedar|oakmoss|treemoss|fern|galbanum|myrtle)\b/,
-  rain: /\b(vetiver|patchouli|petrichor|soil|mossy|mineral|cypriol|carrot|violet leaf|oakmoss|ivy)\b/,
-  nightGarden: /\b(tuberose|night|lilac|gardenia|ylang-ylang|datura|jasmine|osmanthus|orchid|hyacinth)\b/,
+  fireside: /\b(smoke|smoked|embers|coal|cade|gunpowder|guaiac wood|chestnut|palo santo)\b/,
+  temple: /\b(incense|myrrh|opoponax|elemi|benzoin|labdanum|resins?|styrax|mastic|hinoki|balsam of peru|peru balsam)\b/,
+  forest: /\b(pine|fir|juniper|cypress|cedar|oakmoss|treemoss|fern|galbanum|myrtle|birch|hemlock)\b/,
+  rain: /\b(vetiver|patchouli|petrichor|soil|mossy|mineral|cypriol|carrot|violet leaf|oakmoss|ivy|mushroom|lichen)\b/,
+  nightGarden: /\b(tuberose|night|lilac|gardenia|ylang-ylang|datura|jasmine|osmanthus|orchid|hyacinth|frangipani|tiar[eé]|champaca)\b/,
   garden:
-    /\b(rose|peony|magnolia|freesia|lily|flowers?|floral|petal|petalia|honeysuckle|cyclamen|geranium|lotus|sweet pea|wisteria|daffodil|hawthorn)\b/,
+    /\b(rose|peony|magnolia|freesia|lily|flowers?|floral|petal|petalia|honeysuckle|cyclamen|geranium|lotus|sweet pea|wisteria|daffodil|hawthorn|blossom|tulip|hibiscus|broom|poppy|bluebell)\b/,
   fruit:
-    /\b(apple|pear|peach|plum|pineapple|raspberry|blackberry|strawberry|blueberry|blackcurrant|currant|lychee|mango|melon|passionfruit|pomegranate|apricot|guava|fruits?|berries|coconut|rhubarb|fig)\b/,
+    /\b(apple|pear|peach|plum|pineapple|raspberry|blackberry|strawberry|blueberry|blackcurrant|currant|lychee|mango|melon|passionfruit|pomegranate|apricot|guava|cherry|nectarine|fruits?|berries|coconut|rhubarb|fig)\b(?! (blossom|leaf))/,
   citrus:
-    /\b(bergamot|lemon|mandarin|lime|grapefruit|orange|yuzu|citrus|petitgrain|neroli|verbena|pomelo|mandora|litsea)\b(?! blossom)/,
-  barbershop: /\b(lavender|sage|rosemary|mint|basil|tarragon|coriander|geranium)\b/,
+    /\b(bergamot|lemon|mandarin|lime|grapefruit|orange|yuzu|citrus|petitgrain|neroli|verbena|pomelo|mandora|litsea|cedrat|lemongrass)\b(?! blossom)/,
+  barbershop: /\b(lavender|sage|rosemary|mint|basil|tarragon|coriander|geranium|artemisia|thyme|bay|laurel)\b/,
   dessert:
-    /\b(vanilla|caramel|praline|sugar|chocolate|marshmallow|almond|milk|toffee|tonka bean|gourmand|cr[eè]me|panna|kulfi|popcorn|hazelnut|gingerbread|maple|honey)\b/,
-  bar: /\b(rum|cognac|liquor|amaretto|tobacco|coffee|absinthe|oak|vermouth|davana|dates?)\b/,
+    /\b(vanilla|caramel|praline|sugar|chocolate|marshmallow|almond|milk|toffee|tonka bean|gourmand|cr[eè]me|panna|kulfi|popcorn|hazelnut|gingerbread|maple|honey|pistachio|coumarin|meringue|ice cream|speculoos|cotton candy)\b/,
+  bar: /\b(rum|cognac|liquor|amaretto|tobacco|coffee|absinthe|oak|vermouth|davana|dates?|champagne|whisky)\b/,
   spice:
-    /\b(pepper|cardamom|saffron|cinnamon|clove|nutmeg|ginger|pimento|spicy?|spices|turmeric|caraway|anise|cumin)\b/,
-  leather: /\b(leather|animalic|civet)\b/,
-  clean: /\b(musk|aldehydes|white woods|hedione|cotton|sylkolide|solar)\b/,
+    /\b(pepper|cardamom|saffron|cinnamon|clove|nutmeg|ginger|pimento|spic[ey]|spices|turmeric|caraway|anise|cumin)\b/,
+  leather: /\b(leather|animalic|civet|castoreum)\b/,
+  clean: /\b(musk|aldehydes|white woods|hedione|cotton(?! candy)|linen|sylkolide|solar)\b/,
   wood: /\b(oud|sandalwood|cedar|rosewood|wood|woods|woody|teak|mahogany|papyrus|timberwood|cashmere)\b/,
   glow: /\b(amber|ambergris|saffron|honey|beeswax|marigold)\b/,
-  powder: /\b(iris|violet|heliotrope|mimosa|carnation)\b(?! leaf)/,
-  sea: /\b(sea|salt|salty|marine|aquatic|algae|calone|sand)\b/,
+  powder: /\b(iris|violet|heliotrope|mimosa|carnation|powder|powdery)\b(?! leaf)/,
+  sea: /\b(sea|salt|salty|marine|aquatic|algae|calone|sand|driftwood|seaweed)\b/,
 };
