@@ -172,7 +172,7 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     concentration: 'Extrait de Parfum',
     volume: '50 ml',
     priceNpr: 28900,
-    image: publicImage('bottle-azure.webp'),
+    image: publicImage('figma/products/fanfare.webp'),
     notes: [
       { name: 'Neroli', kind: 'marine' },
       { name: 'Bergamot', kind: 'citrus' },
@@ -196,7 +196,7 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '50 ml',
     priceNpr: 22800,
-    image: publicImage('bottle-noir.jpg'),
+    image: publicImage('figma/products/dirty-hinoki.webp'),
     notes: [
       { name: 'Cypress', kind: 'herb' },
       { name: 'Nutmeg', kind: 'spice' },
@@ -220,7 +220,7 @@ export const SPRING_HIGHLIGHTS: Fragrance[] = [
     concentration: 'Parfum',
     volume: '50 ml',
     priceNpr: 31500,
-    image: publicImage('bottle-amber-gold.jpg'),
+    image: publicImage('figma/products/sun-force.webp'),
     notes: [
       { name: 'Saffron', kind: 'spice' },
       { name: 'Cardamom', kind: 'spice' },
@@ -343,7 +343,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Toilette',
     volume: '90 ml',
     priceNpr: 14800,
-    image: publicImage('bottle-crystal-pink.webp'),
+    image: publicImage('figma/products/bright-crystal.webp'),
     notes: [
       { name: 'Yuzu', kind: 'fruit' },
       { name: 'Peony', kind: 'floral' },
@@ -367,7 +367,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Extrait de Parfum',
     volume: '50 ml',
     priceNpr: 34500,
-    image: publicImage('bottle-amber-gold.jpg'),
+    image: publicImage('figma/products/oud-maracuja.webp'),
     notes: [
       { name: 'Jasmine', kind: 'floral' },
       { name: 'Saffron', kind: 'spice' },
@@ -391,7 +391,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '90 ml',
     priceNpr: 38900,
-    image: publicImage('bottle-midnight-oud.jpg'),
+    image: publicImage('figma/products/oud-for-greatness-neo.webp'),
     notes: [
       { name: 'Lavender', kind: 'floral' },
       { name: 'Fir Balsam', kind: 'herb' },
@@ -415,7 +415,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '100 ml',
     priceNpr: 29500,
-    image: publicImage('bottle-azure.webp'),
+    image: publicImage('figma/products/gypsy-water.webp'),
     notes: [
       { name: 'Juniper', kind: 'herb' },
       { name: 'Incense', kind: 'resin' },
@@ -439,7 +439,7 @@ export const CURATED_ESSENTIALS: Fragrance[] = [
     concentration: 'Eau de Parfum',
     volume: '90 ml',
     priceNpr: 18400,
-    image: publicImage('bottle-amber-gold.jpg'),
+    image: publicImage('figma/products/guilty-pour-femme.webp'),
     notes: [
       { name: 'Mandora', kind: 'citrus' },
       { name: 'Amber', kind: 'resin' },

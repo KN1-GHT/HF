@@ -9,7 +9,7 @@ shows when a service, or an image, is missing.
 | --- | --- | --- |
 | Perfume description and notes | Scento API, on the perfume page only | Our own copy in `src/data/fragrances.ts` |
 | Note pictures (Bergamot, Oud…) | Our own files in `public/images/notes/` | A drawn icon for the note's kind |
-| Bottle pictures | Our own files in `public/images/` | A drawn bottle (four perfumes); a shimmer while loading |
+| Bottle pictures | Our own files in `public/images/` | A drawn bottle (two perfumes); a shimmer while loading |
 | Signing in | Google, only when a customer signs in | A message and a "Try again" button |
 | Fonts | Google Fonts | The system font |
 
@@ -110,12 +110,13 @@ The site only links to Wikimedia; it does not load anything from it.
 
 All stored in `public/images/`, as WebP.
 
-- **No photo yet:** four perfumes point to bottle files that do not exist
-  (`bottle-noir`, `bottle-amber-gold`, `bottle-midnight-oud`,
-  `bottle-rose-ribbon`). `BottleVisual.tsx` recognises these names and draws
-  a bottle in code, labelled with the perfume's brand and name. To use a real
-  photo, add the file and remove its name from `VECTOR_ARTWORK` in
-  `BottleVisual.tsx`.
+- **No photo yet:** two perfumes, Hypnotizing Fire and Miss Dior Blooming, point to
+  bottle files that do not exist (`bottle-amber-gold`, `bottle-rose-ribbon`).
+  `BottleVisual.tsx` recognises these names, and `bottle-noir` and
+  `bottle-midnight-oud`, and draws a bottle in code, labelled with the perfume's
+  brand and name. To use a real photo, save it as a 1220 × 801 WebP in
+  `public/images/figma/products/` and point the perfume to it in
+  `src/data/fragrances.ts`.
 - **While loading:** `SmartImage.tsx` shows a shimmer and fades the picture in
   once it arrives. Pictures below the first screen load lazily.
 - **If a file fails to load:** the shimmer goes away and the box stays empty.
