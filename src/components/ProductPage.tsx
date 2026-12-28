@@ -502,7 +502,7 @@ export function ProductPage({
                       <SuccessCheck className="h-[18px] w-[18px]" />
                     </>
                   ) : (
-                    'Add to bag'
+                    'Add to cart'
                   )}
                 </TextSwap>
               </button>

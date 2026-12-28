@@ -5,7 +5,7 @@ import { Reveal } from './Reveal';
 const HOW_IT_WORKS = [
   { title: 'Earn', text: '7 points for every Rs. 100, added when your order is delivered.' },
   { title: 'Choose', text: 'At checkout, pick cashback or more products from the Points Bazaar.' },
-  { title: 'Spend', text: 'Pay for up to half of an order with cashback, or add rewards to your bag.' },
+  { title: 'Spend', text: 'Pay for up to half of an order with cashback, or add rewards to your cart.' },
 ];
 
 const WAYS_TO_SPEND = [

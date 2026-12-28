@@ -55,7 +55,7 @@ export async function redeemPoints(
   const { balance } = await findRewards(tx, customerId);
   const forRewards = fromBazaarPoints(bazaarPoints);
   if (forRewards > balance) {
-    throw new HttpError(409, 'You do not have enough points for the rewards in your bag.');
+    throw new HttpError(409, 'You do not have enough points for the rewards in your cart.');
   }
   const most = Math.floor((subtotalNpr * MAX_SHARE) / cashbackNpr);
   if (points > Math.min(balance - forRewards, most)) {

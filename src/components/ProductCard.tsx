@@ -117,6 +117,28 @@ export const ProductCard = memo(function ProductCard({
         {fragrance.description}
       </p>
 
+      {/* The notes shrink to fit a narrow card, such as four in a row on a small laptop.
+          Their names appear over the sizes below, so they sit above them. */}
+      <div
+        className="@container relative z-20 mt-auto cursor-pointer pt-3"
+        onClick={(e) => {
+          // Above the stretched link, so the notes still react to the pointer.
+          if (!(e.target as Element).closest('a, button')) onOpenProduct(fragrance);
+        }}
+      >
+        <NoteRow
+          notes={fragrance.notes.slice(0, VISIBLE_NOTES)}
+          linkFor={(note) => {
+            const family = familyOfNote(note, fragrance);
+            return {
+              href: pagePath('families', familySectionId(family)),
+              onOpen: () => onOpenFamily(family),
+            };
+          }}
+          className="justify-center [&>li]:h-9 [&>li]:w-9 @max-[180px]:[zoom:0.8]"
+        />
+      </div>
+
       {decants.length > 0 && (
         <div
           role="group"
@@ -147,64 +169,44 @@ export const ProductCard = memo(function ProductCard({
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <p aria-live="polite" className="text-[15px] font-bold text-ink tabular-nums">
+      <div className="mt-3.5 flex items-center justify-between gap-3 tabular-nums">
+        <p aria-live="polite" className="text-xl leading-8 font-bold text-ink">
           {formatNpr((size ?? bottle).priceNpr)}
         </p>
         {size && !bottleGone && (
-          <p className="text-xs text-muted tabular-nums">
-            {bottle.label} bottle {formatNpr(bottle.priceNpr)}
+          <p className="text-right text-xs leading-4 text-muted">
+            {bottle.label} bottle
+            <span className="block">{formatNpr(bottle.priceNpr)}</span>
           </p>
         )}
       </div>
 
-      {/* The notes shrink to fit a narrow card, such as four in a row on a small laptop. */}
-      <div
-        className="@container relative z-10 mt-auto cursor-pointer pt-4"
-        onClick={(e) => {
-          // Above the stretched link, so the notes still react to the pointer.
-          if (!(e.target as Element).closest('a, button')) onOpenProduct(fragrance);
-        }}
+      <button
+        type="button"
+        onClick={handleAdd}
+        disabled={soldOut}
+        className="relative z-10 mt-3.5 flex h-[39px] shrink-0 w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover disabled:opacity-50 disabled:hover:bg-action"
       >
-        <NoteRow
-          notes={fragrance.notes.slice(0, VISIBLE_NOTES)}
-          linkFor={(note) => {
-            const family = familyOfNote(note, fragrance);
-            return {
-              href: pagePath('families', familySectionId(family)),
-              onOpen: () => onOpenFamily(family),
-            };
-          }}
-          className="justify-center @max-[212px]:[zoom:0.8]"
-        />
-
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={soldOut}
-          className="mt-[18px] flex h-[39px] w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover disabled:opacity-50 disabled:hover:bg-action"
-        >
-          <TextSwap swapKey={soldOut ? 'sold-out' : !size ? 'bottle' : justAdded ? 'added' : size.id}>
-            {soldOut ? (
-              'Sold out'
-            ) : !size ? (
-              'See full bottle'
-            ) : justAdded ? (
-              <>
-                Added
-                <SuccessCheck className="h-[18px] w-[18px]" />
-              </>
-            ) : (
-              <>
-                Add {size.label} to bag
-                <span className="grid h-4 w-4 place-items-center rounded-full border border-current">
-                  <ArrowRight className="h-2.5 w-2.5" strokeWidth={2.6} />
-                </span>
-              </>
-            )}
-          </TextSwap>
-        </button>
-      </div>
+        <TextSwap swapKey={soldOut ? 'sold-out' : !size ? 'bottle' : justAdded ? 'added' : size.id}>
+          {soldOut ? (
+            'Sold out'
+          ) : !size ? (
+            'See full bottle'
+          ) : justAdded ? (
+            <>
+              Added
+              <SuccessCheck className="h-[18px] w-[18px]" />
+            </>
+          ) : (
+            <>
+              Add {size.label} to cart
+              <span className="grid h-4 w-4 place-items-center rounded-full border border-current">
+                <ArrowRight className="h-2.5 w-2.5" strokeWidth={2.6} />
+              </span>
+            </>
+          )}
+        </TextSwap>
+      </button>
     </TiltCard>
   );
 });

@@ -292,7 +292,7 @@ export function ScentQuizModal({
                           className="mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-action py-2.5 text-xs font-semibold text-action-text uppercase transition hover:bg-action-hover"
                         >
                           <ShoppingBag className="h-3.5 w-3.5" />
-                          <span>Add to bag</span>
+                          <span>Add to cart</span>
                         </button>
                       </div>
                     ))}

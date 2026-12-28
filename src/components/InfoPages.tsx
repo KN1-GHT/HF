@@ -75,7 +75,7 @@ const PRIVACY = [
   {
     heading: 'What stays in your browser',
     text: [
-      'Your bag, your wishlist, your sign-in and some perfume descriptions are kept in your own browser, so they are still there when you return. Clearing your browser data removes them. We set no advertising or tracking cookies.',
+      'Your cart, your wishlist, your sign-in and some perfume descriptions are kept in your own browser, so they are still there when you return. Clearing your browser data removes them. We set no advertising or tracking cookies.',
     ],
   },
   {
@@ -141,7 +141,7 @@ const QUESTIONS = [
   },
   {
     heading: 'Is gift wrap extra?',
-    text: ['No, it is free. Tick the box in your bag.'],
+    text: ['No, it is free. Tick the box in your cart.'],
   },
 ];
 

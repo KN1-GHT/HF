@@ -132,7 +132,7 @@ function priceItem(item: OrderItem): PricedItem {
   const perfume = findPerfume(item.perfumeId);
   const size = perfume?.sizes.find(({ id }) => id === item.sizeId);
   if (!perfume || !size) {
-    throw new HttpError(409, 'A perfume in your bag is no longer available. Please refresh the page.');
+    throw new HttpError(409, 'A perfume in your cart is no longer available. Please refresh the page.');
   }
 
   const atomizerLabel = item.atomizerId ? findAtomizerLabel(item.atomizerId) : undefined;

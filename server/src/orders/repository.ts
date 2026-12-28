@@ -68,7 +68,7 @@ export async function saveOrder(
       : { discountNpr: 0, pointsSpent: 0 };
     const totalNpr = subtotalNpr - discountNpr;
     if (totalNpr !== order.expectedTotalNpr) {
-      throw new HttpError(409, 'Our prices have changed. Please refresh the page and check your bag.');
+      throw new HttpError(409, 'Our prices have changed. Please refresh the page and check your cart.');
     }
     const taken = await takeStock(tx, uses);
 

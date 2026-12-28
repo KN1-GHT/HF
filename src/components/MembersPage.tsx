@@ -138,7 +138,7 @@ export function MembersPage({ onGoHome, onOpenBazaar, onOpenAccount, onShop }: M
               {[
                 ['Earn', '7 points for every Rs. 100 of an order, added when it is delivered. You can see the points on their way in Your Account.'],
                 ['Choose', 'At checkout, decide what your points do: cashback on the order, more products from the Points Bazaar, or nothing yet. They never expire.'],
-                ['Spend', 'Cashback pays for up to half of an order. Rewards go in your bag and arrive with it. If the order is cancelled, your points come back.'],
+                ['Spend', 'Cashback pays for up to half of an order. Rewards go in your cart and arrive with it. If the order is cancelled, your points come back.'],
               ].map(([title, text], idx) => (
                 <li key={title} className="flex gap-5">
                   <span className="font-display text-4xl text-sand">0{idx + 1}</span>

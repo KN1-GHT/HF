@@ -111,7 +111,7 @@ export function PointsChoice({
               </ul>
             ) : (
               <p className="text-[13px] font-medium text-muted">
-                The rewards in your bag use nearly all your points.
+                The rewards in your cart use nearly all your points.
               </p>
             )}
           </div>
@@ -124,7 +124,7 @@ export function PointsChoice({
           disabled={hasRewards}
         >
           {hasRewards
-            ? 'To save your points, first remove the rewards from your bag.'
+            ? 'To save your points, first remove the rewards from your cart.'
             : 'They stay in your account and do not expire.'}
         </Option>
       </div>

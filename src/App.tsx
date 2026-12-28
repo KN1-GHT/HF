@@ -366,7 +366,7 @@ export function App() {
       const added = addToCart(item);
       if (added) {
         const size = item.pointsCost === undefined ? ` (${item.sizeLabel})` : '';
-        showToast(`Added ${item.product.name}${size} to your bag.`, 'View bag', () => setCartOpen(true));
+        showToast(`Added ${item.product.name}${size} to your cart.`, 'View cart', () => setCartOpen(true));
       }
       return added;
     },

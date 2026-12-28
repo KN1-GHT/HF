@@ -369,7 +369,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenCart}
-            aria-label={`Open shopping bag, ${cartCount} items`}
+            aria-label={`Open shopping cart, ${cartCount} items`}
             className={ICON_BUTTON}
           >
             <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.8} />

@@ -31,7 +31,7 @@ const points = (value: number) =>
   `${value.toLocaleString('en-NP')} bazaar ${value === 1 ? 'point' : 'points'}`;
 
 const STEPS = [
-  { title: 'Choose', text: 'Add any reward you have the points for, here or at checkout. It goes in your bag like a perfume.' },
+  { title: 'Choose', text: 'Add any reward you have the points for, here or at checkout. It goes in your cart like a perfume.' },
   { title: 'Check out', text: 'Order it alone or with perfumes. The points are set aside when you place the order.' },
   { title: 'Receive', text: 'It arrives with your order. If the order is cancelled, every point comes back.' },
 ];
@@ -82,9 +82,9 @@ export function BazaarPage({
                 </p>
                 {reservedPoints > 0 && (
                   <p className="mt-4 rounded-lg bg-white/5 p-3 text-[13px] font-medium text-muted">
-                    {points(reservedPoints)} set aside for rewards in your bag.{' '}
+                    {points(reservedPoints)} set aside for rewards in your cart.{' '}
                     <button type="button" onClick={onOpenBag} className="font-semibold text-sand underline underline-offset-4">
-                      View bag
+                      View cart
                     </button>
                   </p>
                 )}
@@ -185,7 +185,7 @@ export function BazaarPage({
               <ChevronOpen />
             </button>
             <button type="button" onClick={onOpenBag} className={SECONDARY_BUTTON}>
-              View your bag
+              View your cart
             </button>
           </div>
         </div>

@@ -26,7 +26,7 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; action: FooterAct
   {
     title: 'Order',
     links: [
-      { label: 'View bag', action: 'bag' },
+      { label: 'View cart', action: 'bag' },
       { label: 'Your account', action: 'account' },
       { label: 'Track your order', action: 'track' },
       { label: 'Rewards program', action: 'rewards' },

@@ -160,7 +160,7 @@ export function CartDrawer({
   // Rewards are paid for in points, so they need an account with enough of them.
   const rewardProblem =
     account && fromBazaarPoints(bazaarPoints) > account.rewards.balance
-      ? `The rewards in your bag cost ${bazaarPoints.toLocaleString('en-NP')} bazaar points, and you have ${toBazaarPoints(account.rewards.balance).toLocaleString('en-NP')}. Please remove one.`
+      ? `The rewards in your cart cost ${bazaarPoints.toLocaleString('en-NP')} bazaar points, and you have ${toBazaarPoints(account.rewards.balance).toLocaleString('en-NP')}. Please remove one.`
       : null;
   // Rewards in the bag already spend points, so saving them is not an option then.
   const pointsUse: PointsUse =
@@ -224,20 +224,20 @@ export function CartDrawer({
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
             role="dialog"
             aria-modal="true"
-            aria-label="Shopping bag"
+            aria-label="Shopping cart"
             className="fixed top-0 right-0 z-50 flex h-svh w-full max-w-md flex-col bg-raised shadow-overlay"
           >
             <div className="flex items-center justify-between border-b border-line px-6 py-4">
               <h2 className="flex items-center gap-2.5 font-display text-2xl text-ink">
                 <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
-                Your bag
+                Your cart
               </h2>
               <button
                 type="button"
                 autoFocus
                 onClick={onClose}
                 disabled={sending}
-                aria-label="Close bag"
+                aria-label="Close cart"
                 className="grid h-9 w-9 place-items-center rounded-full text-ink transition-colors hover:bg-white/10"
               >
                 <X className="h-4 w-4" />
@@ -293,7 +293,7 @@ export function CartDrawer({
                     images={SPRING_HIGHLIGHTS.slice(0, 3).map((item) => item.image)}
                   />
                   <p className="mt-8 font-display text-2xl text-ink">
-                    Your bag is empty
+                    Your cart is empty
                   </p>
                   <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed font-medium text-muted">
                     Explore our seasonal highlights or curated essentials to add a
@@ -470,7 +470,7 @@ export function CartDrawer({
                   {error ??
                     (inStock
                       ? rewardProblem
-                      : 'We no longer have everything in your bag. Please remove an item or lower a quantity.')}
+                      : 'We no longer have everything in your cart. Please remove an item or lower a quantity.')}
                 </p>
                 {enteringDetails ? (
                   <div className="mt-4 flex gap-3">
@@ -478,7 +478,7 @@ export function CartDrawer({
                       type="button"
                       disabled={sending}
                       onClick={() => setEnteringDetails(false)}
-                      aria-label="Back to your bag"
+                      aria-label="Back to your cart"
                       className="grid h-12 w-12 shrink-0 place-items-center rounded-md border border-line text-ink transition-colors hover:bg-white/10"
                     >
                       <ArrowLeft className="h-4 w-4" />
