@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SPRING_HIGHLIGHTS } from '../data/fragrances';
+import type { BagChoice } from '../data/catalogDetails';
 import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { ArrowButtons } from './fx/ArrowButtons';
 import { TextReveal } from './fx/TextReveal';
@@ -9,7 +10,7 @@ import { Reveal } from './Reveal';
 interface FeaturedCarouselProps {
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
-  onAddToBag: (fragrance: Fragrance) => boolean;
+  onAddToBag: (fragrance: Fragrance, choice?: BagChoice) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
   onOpenFamily: (family: FragranceFamilyId) => void;
 }

@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { FAMILY_WEAR, SEASONS, TIMES, labelOf } from '../data/catalogDetails';
+import { FAMILY_WEAR, SEASONS, TIMES, labelOf, type BagChoice } from '../data/catalogDetails';
 import { FAMILY_DETAILS, familySectionId } from '../data/families';
 import { FRAGRANCE_FAMILIES, FULL_CATALOG } from '../data/fragrances';
 import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
@@ -21,7 +21,7 @@ interface FamiliesPageProps {
   onOpenQuiz: () => void;
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
-  onAddToBag: (fragrance: Fragrance) => boolean;
+  onAddToBag: (fragrance: Fragrance, choice?: BagChoice) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
   onOpenFamily: (family: FragranceFamilyId) => void;
 }

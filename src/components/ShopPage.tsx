@@ -27,6 +27,7 @@ import {
   labelOf,
   matchesFilters,
   sortFragrances,
+  type BagChoice,
   type ShopFilters,
   type ShopPaging,
   type SortId,
@@ -391,7 +392,7 @@ interface ShopPageProps {
   onPage: (paging: ShopPaging) => void;
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
-  onAddToBag: (fragrance: Fragrance) => boolean;
+  onAddToBag: (fragrance: Fragrance, choice?: BagChoice) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
   onOpenFamily: (family: FragranceFamilyId) => void;
   onGoHome: () => void;

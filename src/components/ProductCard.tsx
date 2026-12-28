@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
-import { sizesOf } from '../data/catalogDetails';
+import { ATOMIZERS, fullBottleOf, sizesOf, type BagChoice } from '../data/catalogDetails';
 import { familyOfNote, familySectionId } from '../data/families';
 import { formatNpr } from '../data/fragrances';
 import { pagePath } from '../hooks/useRoute';
@@ -19,13 +19,15 @@ interface ProductCardProps {
   isWishlisted: boolean;
   onToggleWishlist: (id: string) => void;
   /** False when it could not be added. */
-  onAddToBag: (fragrance: Fragrance) => boolean;
+  onAddToBag: (fragrance: Fragrance, choice?: BagChoice) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
   /** Opens the families page at this family. */
   onOpenFamily: (family: FragranceFamilyId) => void;
 }
 
 const VISIBLE_NOTES = 4;
+/** Chosen at first, as on the perfume page. */
+const DEFAULT_ML = 5;
 
 // Memoised: the app re-renders whenever the active section changes on scroll.
 export const ProductCard = memo(function ProductCard({
@@ -41,18 +43,33 @@ export const ProductCard = memo(function ProductCard({
 
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
-  // The button adds a full bottle. Without one, there may still be decants.
+  const [pickedId, setPickedId] = useState<string | null>(null);
+
+  // The card sells decants. The full bottle is on the perfume page.
   const stock = useLowStock();
-  const bottleGone = leftOf(stock, fragrance.id, 'bottle') === 0;
-  const soldOut =
-    bottleGone && sizesOf(fragrance).every(({ id }) => leftOf(stock, fragrance.id, id) === 0);
+  const isGone = (sizeId: string) => leftOf(stock, fragrance.id, sizeId) === 0;
+  const bottle = fullBottleOf(fragrance);
+  const decants = sizesOf(fragrance).filter(({ kind }) => kind === 'decant');
+  const onSale = decants.filter(({ id }) => !isGone(id));
+  const size =
+    onSale.find(({ id }) => id === pickedId) ??
+    onSale.find(({ ml }) => ml === DEFAULT_ML) ??
+    onSale[0];
+  const bottleGone = isGone(bottle.id);
+  const soldOut = !size && bottleGone;
+
+  const pickSize = (id: string) => {
+    setPickedId(id);
+    window.clearTimeout(timerRef.current);
+    setJustAdded(false);
+  };
 
   const handleAdd = () => {
-    if (bottleGone) {
+    if (!size) {
       onOpenProduct(fragrance);
       return;
     }
-    if (!onAddToBag(fragrance)) return;
+    if (!onAddToBag(fragrance, { size, atomizer: ATOMIZERS[0], quantity: 1 })) return;
     setJustAdded(true);
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setJustAdded(false), 1600);
@@ -84,10 +101,7 @@ export const ProductCard = memo(function ProductCard({
         </span>
       </div>
 
-      <div className="mt-3 flex items-baseline justify-between gap-3 text-xs">
-        <p className="truncate font-bold text-ochre uppercase">{fragrance.brand}</p>
-        <p className="shrink-0 font-medium text-muted uppercase">{fragrance.volume}</p>
-      </div>
+      <p className="mt-3 truncate text-xs font-bold text-ochre uppercase">{fragrance.brand}</p>
 
       <h3 className="mt-1.5 truncate font-display text-[25px] leading-8 text-ink">
         {/* Stretched over the whole card, so a click anywhere opens the perfume. */}
@@ -102,9 +116,47 @@ export const ProductCard = memo(function ProductCard({
       <p className="mt-1.5 line-clamp-3 min-h-[48px] text-[12.5px] leading-4 font-medium text-muted">
         {fragrance.description}
       </p>
-      <p className="mt-2.5 text-[13px] font-bold text-ink">
-        {formatNpr(fragrance.priceNpr)}
-      </p>
+
+      {decants.length > 0 && (
+        <div
+          role="group"
+          aria-label={`Decant size for ${fragrance.name}`}
+          className="relative z-10 mt-3.5 grid grid-cols-3 gap-1.5"
+        >
+          {decants.map(({ id, label }) => {
+            const active = id === size?.id;
+            const gone = isGone(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                aria-label={gone ? `${label}, sold out` : label}
+                disabled={gone}
+                onClick={() => pickSize(id)}
+                className={`h-9 rounded-md border text-xs font-semibold transition-[border-color,background-color,color] duration-300 ${
+                  active
+                    ? 'border-ink bg-well text-ink shadow-[inset_0_0_0_1px_var(--color-ink)]'
+                    : 'border-line text-muted enabled:hover:border-ink/40 enabled:hover:text-ink disabled:line-through disabled:opacity-50'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <p aria-live="polite" className="text-[15px] font-bold text-ink tabular-nums">
+          {formatNpr((size ?? bottle).priceNpr)}
+        </p>
+        {size && !bottleGone && (
+          <p className="text-xs text-muted tabular-nums">
+            {bottle.label} bottle {formatNpr(bottle.priceNpr)}
+          </p>
+        )}
+      </div>
 
       {/* The notes shrink to fit a narrow card, such as four in a row on a small laptop. */}
       <div
@@ -132,11 +184,11 @@ export const ProductCard = memo(function ProductCard({
           disabled={soldOut}
           className="mt-[18px] flex h-[39px] w-full items-center justify-center rounded-md bg-action text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover disabled:opacity-50 disabled:hover:bg-action"
         >
-          <TextSwap swapKey={soldOut ? 'sold-out' : bottleGone ? 'sizes' : justAdded ? 'added' : 'add'}>
+          <TextSwap swapKey={soldOut ? 'sold-out' : !size ? 'bottle' : justAdded ? 'added' : size.id}>
             {soldOut ? (
               'Sold out'
-            ) : bottleGone ? (
-              'See decants'
+            ) : !size ? (
+              'See full bottle'
             ) : justAdded ? (
               <>
                 Added
@@ -144,7 +196,7 @@ export const ProductCard = memo(function ProductCard({
               </>
             ) : (
               <>
-                Add to bag
+                Add {size.label} to bag
                 <span className="grid h-4 w-4 place-items-center rounded-full border border-current">
                   <ArrowRight className="h-2.5 w-2.5" strokeWidth={2.6} />
                 </span>

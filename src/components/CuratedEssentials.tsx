@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { FlaskRound, X } from 'lucide-react';
 import { ESSENTIAL_TABS, FULL_CATALOG } from '../data/fragrances';
+import type { BagChoice } from '../data/catalogDetails';
 import type { EssentialCategory, Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { ChevronOpen } from './fx/ChevronOpen';
 import { TextReveal } from './fx/TextReveal';
@@ -14,7 +15,7 @@ interface CuratedEssentialsProps {
   onResetFilters: () => void;
   wishlist: string[];
   onToggleWishlist: (id: string) => void;
-  onAddToBag: (fragrance: Fragrance) => boolean;
+  onAddToBag: (fragrance: Fragrance, choice?: BagChoice) => boolean;
   onOpenProduct: (fragrance: Fragrance) => void;
   onOpenFamily: (family: FragranceFamilyId) => void;
   onOpenQuiz: () => void;
