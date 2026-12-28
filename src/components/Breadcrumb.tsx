@@ -15,7 +15,7 @@ export function Breadcrumb({ page, onGoHome }: BreadcrumbProps) {
               e.preventDefault();
               onGoHome();
             }}
-            className="hover:text-ink"
+            className="tap-area hover:text-ink"
           >
             Home
           </a>

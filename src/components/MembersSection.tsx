@@ -84,7 +84,7 @@ export function MembersSection({ onCheckPoints, onOpenMembers, onOpenBazaar }: M
           <button
             type="button"
             onClick={onOpenMembers}
-            className="text-[13px] font-semibold text-ink underline underline-offset-4 hover:text-ochre"
+            className="tap-area text-[13px] font-semibold text-ink underline underline-offset-4 hover:text-ochre"
           >
             See how membership works
           </button>

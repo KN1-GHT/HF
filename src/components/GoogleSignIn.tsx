@@ -54,7 +54,7 @@ export function GoogleSignIn() {
             setStatus('loading');
             setAttempt((count) => count + 1);
           }}
-          className="text-[13px] font-semibold text-ink underline underline-offset-4"
+          className="tap-area text-[13px] font-semibold text-ink underline underline-offset-4"
         >
           Try again
         </button>

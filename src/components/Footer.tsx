@@ -169,13 +169,13 @@ export function Footer({ onAction, onSubscribe }: FooterProps) {
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.title}>
               <h3 className="eyebrow text-sand">{col.title}</h3>
-              <ul className="mt-3.5 space-y-1.5">
+              <ul className="mt-3.5 max-lg:mt-1.5 lg:space-y-1.5">
                 {col.links.map(({ label, action }) => (
                   <li key={label} className="text-[13px] font-medium text-white/70">
                     <button
                       type="button"
                       onClick={() => onAction(action)}
-                      className="transition-colors hover:text-sand"
+                      className="transition-colors hover:text-sand max-lg:py-2"
                     >
                       {label}
                     </button>

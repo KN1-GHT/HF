@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, ShoppingCart, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   errorMessage,
@@ -229,7 +229,7 @@ export function CartDrawer({
           >
             <div className="flex items-center justify-between border-b border-line px-6 py-4">
               <h2 className="flex items-center gap-2.5 font-display text-2xl text-ink">
-                <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
+                <ShoppingCart className="h-[18px] w-[18px]" aria-hidden="true" />
                 Your cart
               </h2>
               <button
@@ -314,7 +314,7 @@ export function CartDrawer({
                       key={key}
                       className="flex gap-4 on-light rounded-lg bg-paper p-3"
                     >
-                      <span className="h-20 w-24 shrink-0 overflow-hidden rounded-md bg-well">
+                      <span className="h-20 w-24 shrink-0 overflow-hidden max-[359px]:w-16 rounded-md bg-well">
                         <BottleVisual
                           src={product.image}
                           alt=""
@@ -356,7 +356,7 @@ export function CartDrawer({
                             type="button"
                             onClick={() => onRemove(key)}
                             aria-label={`Remove ${product.name}`}
-                            className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-navy/10 hover:text-danger"
+                            className="tap-area grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-navy/10 hover:text-danger"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -368,7 +368,7 @@ export function CartDrawer({
                               type="button"
                               onClick={() => onUpdateQty(key, -1)}
                               aria-label={`One fewer ${product.name}`}
-                              className="grid h-7 w-7 place-items-center text-ink hover:bg-navy/10"
+                              className="grid h-9 w-8 place-items-center text-ink hover:bg-navy/10 max-[359px]:w-7"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
@@ -380,7 +380,7 @@ export function CartDrawer({
                               onClick={() => onUpdateQty(key, 1)}
                               disabled={!canAddOne(key)}
                               aria-label={`One more ${product.name}`}
-                              className="grid h-7 w-7 place-items-center text-ink hover:bg-navy/10 disabled:opacity-30"
+                              className="grid h-9 w-8 place-items-center text-ink hover:bg-navy/10 disabled:opacity-30 max-[359px]:w-7"
                             >
                               <Plus className="h-3 w-3" />
                             </button>
@@ -442,7 +442,7 @@ export function CartDrawer({
                           ?.querySelector<HTMLInputElement>('input:enabled')
                           ?.focus({ preventScroll: true });
                       }}
-                      className="text-[13px] font-semibold text-sand underline underline-offset-4 hover:text-white"
+                      className="tap-area text-[13px] font-semibold text-sand underline underline-offset-4 hover:text-white"
                     >
                       Use your {account.rewards.balance.toLocaleString('en-NP')} points
                     </button>

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, RotateCcw, ShoppingBag, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, RotateCcw, ShoppingCart, Sparkles, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { detailsOf } from '../data/catalogDetails';
 import { FULL_CATALOG, formatNpr } from '../data/fragrances';
@@ -126,7 +126,7 @@ export function ScentQuizModal({
                 autoFocus
                 onClick={onClose}
                 aria-label="Close scent quiz"
-                className="rounded-full p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white"
+                className="tap-area shrink-0 rounded-full p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -291,7 +291,7 @@ export function ScentQuizModal({
                           onClick={() => onAddToBag(item)}
                           className="mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-action py-2.5 text-xs font-semibold text-action-text uppercase transition hover:bg-action-hover"
                         >
-                          <ShoppingBag className="h-3.5 w-3.5" />
+                          <ShoppingCart className="h-3.5 w-3.5" />
                           <span>Add to cart</span>
                         </button>
                       </div>

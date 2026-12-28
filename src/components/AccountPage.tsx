@@ -103,7 +103,7 @@ function SignedIn({ account, onShop, onOpenBazaar }: SignedInProps) {
           <button
             type="button"
             onClick={signOut}
-            className="shrink-0 text-[13px] font-semibold underline underline-offset-4 hover:text-ochre"
+            className="tap-area shrink-0 text-[13px] font-semibold underline underline-offset-4 hover:text-ochre"
           >
             Sign out
           </button>
@@ -163,7 +163,7 @@ function Points({
       <button
         type="button"
         onClick={onOpenBazaar}
-        className="mt-4 text-[13px] font-semibold text-sand underline underline-offset-4 hover:text-white"
+        className="tap-area mt-4 text-[13px] font-semibold text-sand underline underline-offset-4 hover:text-white"
       >
         Spend points in the Points Bazaar
       </button>

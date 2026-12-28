@@ -6,7 +6,7 @@ import {
   MessageCircleQuestionMark,
   Package,
   Search,
-  ShoppingBag,
+  ShoppingCart,
   UserRound,
   X,
 } from 'lucide-react';
@@ -372,7 +372,7 @@ export function Navbar({
             aria-label={`Open shopping cart, ${cartCount} items`}
             className={ICON_BUTTON}
           >
-            <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            <ShoppingCart className="h-[18px] w-[18px]" strokeWidth={1.8} />
             <CountBadge count={cartCount} />
           </button>
           <button

@@ -83,7 +83,7 @@ export function BazaarPage({
                 {reservedPoints > 0 && (
                   <p className="mt-4 rounded-lg bg-white/5 p-3 text-[13px] font-medium text-muted">
                     {points(reservedPoints)} set aside for rewards in your cart.{' '}
-                    <button type="button" onClick={onOpenBag} className="font-semibold text-sand underline underline-offset-4">
+                    <button type="button" onClick={onOpenBag} className="tap-area font-semibold text-sand underline underline-offset-4">
                       View cart
                     </button>
                   </p>

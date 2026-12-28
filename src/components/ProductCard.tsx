@@ -1,6 +1,14 @@
 import { ArrowRight } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
-import { ATOMIZERS, fullBottleOf, sizesOf, type BagChoice } from '../data/catalogDetails';
+import {
+  ATOMIZERS,
+  GENDERS,
+  detailsOf,
+  fullBottleOf,
+  labelOf,
+  sizesOf,
+  type BagChoice,
+} from '../data/catalogDetails';
 import { familyOfNote, familySectionId } from '../data/families';
 import { formatNpr } from '../data/fragrances';
 import { pagePath } from '../hooks/useRoute';
@@ -113,8 +121,8 @@ export const ProductCard = memo(function ProductCard({
           {fragrance.name}
         </ProductLink>
       </h3>
-      <p className="mt-1.5 line-clamp-3 min-h-[48px] text-[12.5px] leading-4 font-medium text-muted">
-        {fragrance.description}
+      <p className="mt-1 truncate text-[12.5px] leading-4 font-medium text-muted">
+        {fragrance.concentration} · {labelOf(GENDERS, detailsOf(fragrance).gender)}
       </p>
 
       {/* The notes shrink to fit a narrow card, such as four in a row on a small laptop.

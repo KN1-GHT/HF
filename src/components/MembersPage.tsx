@@ -240,7 +240,7 @@ function Status({ balance, pointValueNpr, onOpenAccount }: StatusProps) {
           </dd>
         </div>
       </dl>
-      <button type="button" onClick={onOpenAccount} className="mt-6 text-[13px] font-semibold text-sand underline underline-offset-4 hover:text-white">
+      <button type="button" onClick={onOpenAccount} className="tap-area mt-6 text-[13px] font-semibold text-sand underline underline-offset-4 hover:text-white">
         See your orders and points
       </button>
     </>

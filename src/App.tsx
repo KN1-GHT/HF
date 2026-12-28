@@ -292,6 +292,12 @@ export function App() {
     };
   }, []);
 
+  /** Clears any message first: on a phone it would cover the total and the button. */
+  const openCart = useCallback(() => {
+    setToast(null);
+    setCartOpen(true);
+  }, [setToast, setCartOpen]);
+
   const hasOverlayOpen = cartOpen || searchOpen || quizOpen || filtersOpen;
 
   const { activeIndex, scrollToId } = useSectionScroll({
@@ -366,11 +372,11 @@ export function App() {
       const added = addToCart(item);
       if (added) {
         const size = item.pointsCost === undefined ? ` (${item.sizeLabel})` : '';
-        showToast(`Added ${item.product.name}${size} to your cart.`, 'View cart', () => setCartOpen(true));
+        showToast(`Added ${item.product.name}${size} to your cart.`, 'View cart', openCart);
       }
       return added;
     },
-    [addToCart, showToast],
+    [addToCart, openCart, showToast],
   );
 
   /** Without a choice, adds one full bottle. */
@@ -383,7 +389,7 @@ export function App() {
   );
 
   const handleBuyNow = (fragrance: Fragrance, choice: BagChoice) => {
-    if (addToCart(perfumeItem(fragrance, choice))) setCartOpen(true);
+    if (addToCart(perfumeItem(fragrance, choice))) openCart();
   };
 
   const handleUpdateQty = (key: string, delta: number) => {
@@ -439,7 +445,7 @@ export function App() {
   const handleFooterAction = (action: FooterAction) => {
     switch (action) {
       case 'bag':
-        setCartOpen(true);
+        openCart();
         break;
       case 'track':
       case 'account':
@@ -512,7 +518,7 @@ export function App() {
       <BazaarPage
         onGoHome={goHome}
         onOpenMembers={() => navigate({ name: 'members' })}
-        onOpenBag={() => setCartOpen(true)}
+        onOpenBag={openCart}
         reservedPoints={rewardPointsIn(cart)}
         onRedeem={(reward) => addWithToast(rewardItem(reward))}
       />
@@ -538,7 +544,7 @@ export function App() {
           }
           onNavigate={handleNavigate}
           onBrowse={openShop}
-          onOpenCart={() => setCartOpen(true)}
+          onOpenCart={openCart}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenQuiz={() => setQuizOpen(true)}
         />

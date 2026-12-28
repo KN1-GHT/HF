@@ -121,7 +121,7 @@ export function HeroSection({ onExplore }: HeroSectionProps) {
             aria-label={`Show slide ${index + 1}`}
             aria-current={index === activeSlide}
             onClick={() => setActiveSlide(index)}
-            className="group/dot pointer-events-auto grid h-6 w-6 place-items-center md:w-4"
+            className="group/dot pointer-events-auto tap-area grid h-6 w-6 place-items-center max-md:-my-2 max-md:h-10 max-md:w-8 md:w-4"
           >
             <span
               className={`h-1.5 w-1.5 rounded-full transition-colors ${

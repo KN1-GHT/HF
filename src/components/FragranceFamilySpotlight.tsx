@@ -43,7 +43,7 @@ export function FragranceFamilySpotlight({
               e.preventDefault();
               onOpenFamilies();
             }}
-            className="mt-2 inline-block text-[13px] font-semibold text-ink underline underline-offset-4 hover:text-ochre"
+            className="tap-area mt-2 inline-block text-[13px] font-semibold text-ink underline underline-offset-4 hover:text-ochre"
           >
             Learn about every family
           </a>

@@ -69,7 +69,7 @@ export function CuratedEssentials({
         </div>
 
         <div
-          className="no-scrollbar -mx-1 mt-3 flex items-center gap-8 overflow-x-auto px-1 py-1.5 lg:gap-12"
+          className="no-scrollbar -mx-1 mt-3 flex items-center gap-8 overflow-x-auto px-1 max-lg:mt-1.5 lg:py-1.5 lg:gap-12"
           role="group"
           aria-label="Filter curated essentials"
         >
@@ -81,7 +81,7 @@ export function CuratedEssentials({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => onSelectTab(tab.id)}
-                className={`inline-flex shrink-0 items-center text-[15px] transition-colors ${
+                className={`inline-flex shrink-0 items-center text-[15px] max-lg:h-10 transition-colors ${
                   isActive
                     ? 'font-bold text-ink'
                     : 'font-medium text-faint hover:text-ink'

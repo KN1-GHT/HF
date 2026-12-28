@@ -202,14 +202,14 @@ export function GuidePage({ onGoHome, onOpenFamilies, onOpenQuiz, onShop }: Guid
               can smell quite different as an Eau de Toilette and as an Extrait.
             </p>
           </div>
-          <div className="mt-8 overflow-x-auto rounded-2xl border border-line/70 bg-paper shadow-soft">
-            <table className="w-full min-w-[620px] text-left text-[13.5px]">
+          <div className="relative mt-8 overflow-x-auto rounded-2xl border border-line/70 bg-paper shadow-soft">
+            <table className="w-full text-left sm:min-w-[620px] text-[13.5px]">
               <thead>
                 <tr className="border-b border-line text-[12px] text-ochre">
-                  <th scope="col" className="px-5 py-3.5 font-semibold">Strength</th>
-                  <th scope="col" className="px-5 py-3.5 font-semibold">Perfume oil</th>
-                  <th scope="col" className="px-5 py-3.5 font-semibold">Lasts about</th>
-                  <th scope="col" className="w-[30%] px-5 py-3.5 font-semibold">
+                  <th scope="col" className="px-5 py-3.5 font-semibold max-sm:px-3">Strength</th>
+                  <th scope="col" className="px-5 py-3.5 font-semibold max-sm:px-3">Perfume oil</th>
+                  <th scope="col" className="px-5 py-3.5 font-semibold max-sm:px-3">Lasts about</th>
+                  <th scope="col" className="w-[30%] px-5 py-3.5 font-semibold max-sm:hidden">
                     <span className="sr-only">Relative strength</span>
                   </th>
                 </tr>
@@ -217,13 +217,13 @@ export function GuidePage({ onGoHome, onOpenFamilies, onOpenQuiz, onShop }: Guid
               <tbody className="divide-y divide-line">
                 {STRENGTHS.map((row, idx) => (
                   <tr key={row.name}>
-                    <th scope="row" className="px-5 py-4 align-top font-semibold">
+                    <th scope="row" className="px-5 py-4 align-top font-semibold max-sm:px-3">
                       {row.name}
                       <span className="mt-0.5 block text-[12.5px] font-medium text-muted">{row.note}</span>
                     </th>
-                    <td className="px-5 py-4 align-top font-medium">{row.oil}</td>
-                    <td className="px-5 py-4 align-top font-medium">{row.lasts}</td>
-                    <td className="px-5 py-4 align-middle">
+                    <td className="px-5 py-4 align-top font-medium max-sm:px-3">{row.oil}</td>
+                    <td className="px-5 py-4 align-top font-medium max-sm:px-3">{row.lasts}</td>
+                    <td className="px-5 py-4 align-middle max-sm:hidden">
                       <span aria-hidden="true" className="block h-1.5 rounded-full bg-line">
                         <span className={`block h-full rounded-full bg-ochre ${STRENGTH_BAR[idx]}`} />
                       </span>

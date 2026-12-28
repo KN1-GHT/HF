@@ -221,7 +221,7 @@ function Description({ text }: { text: string | undefined }) {
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="mt-1.5 text-[13px] font-semibold text-ink underline underline-offset-4"
+          className="tap-area mt-1.5 text-[13px] font-semibold text-ink underline underline-offset-4"
         >
           {expanded ? 'Read less' : 'Read more'}
         </button>
@@ -326,20 +326,20 @@ export function ProductPage({
                   e.preventDefault();
                   onGoHome();
                 }}
-                className="hover:text-ink"
+                className="tap-area hover:text-ink"
               >
                 Home
               </a>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <button type="button" onClick={() => onBrowse({})} className="hover:text-ink">
+              <button type="button" onClick={() => onBrowse({})} className="tap-area hover:text-ink">
                 Shop
               </button>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <button type="button" onClick={() => onBrowse({ genders: [details.gender] })} className="hover:text-ink">
+              <button type="button" onClick={() => onBrowse({ genders: [details.gender] })} className="tap-area hover:text-ink">
                 {genderLabel}
               </button>
             </li>
@@ -375,7 +375,7 @@ export function ProductPage({
             <button
               type="button"
               onClick={() => onBrowse({ brands: [details.house.name] })}
-              className="eyebrow text-ochre hover:underline hover:underline-offset-4"
+              className="tap-area eyebrow text-ochre hover:underline hover:underline-offset-4"
             >
               {details.house.name}
             </button>
@@ -580,7 +580,7 @@ export function ProductPage({
               <button
                 type="button"
                 onClick={() => onBrowse({ brands: [details.house.name] })}
-                className="cta eyebrow mt-5 inline-flex items-center gap-2 text-ink"
+                className="cta tap-area eyebrow mt-5 inline-flex items-center gap-2 text-ink"
               >
                 Explore the house
                 <ArrowRight className="chevron h-3.5 w-3.5" strokeWidth={1.6} />
@@ -657,7 +657,7 @@ export function ProductPage({
               <button
                 type="button"
                 onClick={() => onBrowse({})}
-                className="cta eyebrow inline-flex items-center gap-2 text-ink max-sm:hidden"
+                className="tap-area cta eyebrow inline-flex items-center gap-2 text-ink max-sm:hidden"
               >
                 View all
                 <ArrowRight className="chevron h-3.5 w-3.5" strokeWidth={1.6} />

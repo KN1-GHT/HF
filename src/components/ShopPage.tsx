@@ -70,7 +70,7 @@ function FilterGroup({
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((prev) => !prev)}
-          className="group flex flex-1 items-center justify-between gap-3 text-left"
+          className="tap-area group flex flex-1 items-center justify-between gap-3 text-left"
         >
           <h3 className="eyebrow text-ochre">{title}</h3>
           <ChevronDown
@@ -258,7 +258,7 @@ function FilterPanel({
             <button
               type="button"
               onClick={() => set('price', null)}
-              className="text-xs font-semibold text-muted underline-offset-4 hover:text-ink hover:underline"
+              className="tap-area text-xs font-semibold text-muted underline-offset-4 hover:text-ink hover:underline"
             >
               Reset
             </button>
@@ -374,7 +374,7 @@ function ActiveChips({ filters, setFilters }: { filters: ShopFilters; setFilters
       <button
         type="button"
         onClick={() => setFilters((p) => ({ ...EMPTY_FILTERS, sort: p.sort }))}
-        className="ml-1 text-xs font-semibold text-muted underline underline-offset-4 hover:text-ink"
+        className="tap-area ml-1 text-xs font-semibold text-muted underline underline-offset-4 hover:text-ink"
       >
         Clear all
       </button>
@@ -650,7 +650,7 @@ export function ShopPage({
                   <select
                     value={filters.sort}
                     onChange={(e) => setFilters((p) => ({ ...p, sort: e.target.value as SortId }))}
-                    className="w-full appearance-none truncate bg-transparent outline-none"
+                    className="w-full appearance-none truncate bg-transparent outline-none max-sm:text-base"
                   >
                     {SORTS.map((s) => (
                       <option key={s.id} value={s.id}>

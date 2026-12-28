@@ -55,7 +55,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
                   toast.onAction?.();
                   onDismiss();
                 }}
-                className="ml-1 shrink-0 text-[13px] font-bold text-ochre underline underline-offset-4 transition-colors hover:text-ink"
+                className="tap-area ml-1 shrink-0 text-[13px] font-bold text-ochre underline underline-offset-4 transition-colors hover:text-ink"
               >
                 {toast.actionLabel}
               </button>
@@ -64,7 +64,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
               type="button"
               onClick={onDismiss}
               aria-label="Dismiss notification"
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-navy/10 hover:text-ink"
+              className="tap-area grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-navy/10 hover:text-ink"
             >
               <X className="h-3.5 w-3.5" />
             </button>
