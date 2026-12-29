@@ -148,7 +148,7 @@ function Points({
     .filter(({ status }) => status !== 'delivered' && status !== 'cancelled')
     .reduce((sum, { points }) => sum + points, 0);
   return (
-    <div className="on-dark rounded-2xl bg-navy p-6 text-ink">
+    <div className="on-dark rounded-2xl bg-coal p-6 text-ink">
       <h2 className="font-display text-2xl">Your points</h2>
       <p className="mt-3 text-3xl font-bold text-sand">{formatPoints(balance)}</p>
       <ul className="mt-3 space-y-1.5 text-[13px] leading-relaxed font-medium text-muted">

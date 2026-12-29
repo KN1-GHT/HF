@@ -215,7 +215,7 @@ export function CartDrawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={sending ? undefined : onClose}
-            className="fixed inset-0 z-50 bg-navy-deep/70"
+            className="fixed inset-0 z-50 bg-coal-deep/70"
           />
 
           <motion.aside
@@ -358,7 +358,7 @@ export function CartDrawer({
                             type="button"
                             onClick={() => onRemove(key)}
                             aria-label={`Remove ${product.name}`}
-                            className="tap-area grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-navy/10 hover:text-danger"
+                            className="tap-area grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-coal/10 hover:text-danger"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -370,7 +370,7 @@ export function CartDrawer({
                               type="button"
                               onClick={() => onUpdateQty(key, -1)}
                               aria-label={`One fewer ${product.name}`}
-                              className="grid h-9 w-8 place-items-center text-ink hover:bg-navy/10 max-[359px]:w-7"
+                              className="grid h-9 w-8 place-items-center text-ink hover:bg-coal/10 max-[359px]:w-7"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
@@ -382,7 +382,7 @@ export function CartDrawer({
                               onClick={() => onUpdateQty(key, 1)}
                               disabled={!canAddOne(key)}
                               aria-label={`One more ${product.name}`}
-                              className="grid h-9 w-8 place-items-center text-ink hover:bg-navy/10 disabled:opacity-30 max-[359px]:w-7"
+                              className="grid h-9 w-8 place-items-center text-ink hover:bg-coal/10 disabled:opacity-30 max-[359px]:w-7"
                             >
                               <Plus className="h-3 w-3" />
                             </button>
@@ -411,7 +411,7 @@ export function CartDrawer({
             </div>
 
             {hasItems && (
-              <div className="border-t border-line bg-navy-deep px-6 py-5">
+              <div className="border-t border-line bg-coal-deep px-6 py-5">
                 <p className="text-xs font-medium text-muted">
                   {remainingForFreeDelivery === 0 ? (
                     <span className="font-semibold text-success">

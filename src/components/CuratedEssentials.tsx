@@ -49,7 +49,7 @@ export function CuratedEssentials({
       : null;
 
   return (
-    <section id="curated-essentials" className="bg-navy py-[60px]">
+    <section id="curated-essentials" className="bg-coal py-[60px]">
       <div className="page-shell">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-[34px] leading-[1.1] text-ink sm:text-[42px]">

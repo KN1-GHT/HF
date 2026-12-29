@@ -118,7 +118,7 @@ export function FamiliesPage({
         </nav>
       </PageHero>
 
-      <section aria-labelledby="wheel-heading" className="bg-navy py-14 lg:py-20">
+      <section aria-labelledby="wheel-heading" className="bg-coal py-14 lg:py-20">
         <div className="page-shell">
           <div className="max-w-2xl">
             <p className="eyebrow text-sand">At a glance</p>

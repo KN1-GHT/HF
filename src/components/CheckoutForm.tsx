@@ -4,7 +4,7 @@ import type { OrderDetails } from '../data/api';
 export const CHECKOUT_FORM_ID = 'checkout-form';
 
 const CONTROL =
-  'mt-1.5 w-full rounded-md border border-line bg-navy-deep px-3 text-base text-ink placeholder:text-faint sm:text-sm';
+  'mt-1.5 w-full rounded-md border border-line bg-coal-deep px-3 text-base text-ink placeholder:text-faint sm:text-sm';
 
 interface CheckoutFormProps {
   details: OrderDetails;

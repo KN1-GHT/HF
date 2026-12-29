@@ -26,7 +26,7 @@ export function BrandMarquee({ onSelectBrand }: BrandMarqueeProps) {
   const inView = useInView(marqueeRef);
 
   return (
-    <section id="brands" className="bg-navy py-[60px]">
+    <section id="brands" className="bg-coal py-[60px]">
       <div className="page-shell">
         <div className="text-center">
           <h2 className="font-display text-[34px] leading-[1.1] text-ink sm:text-[42px]">

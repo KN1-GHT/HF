@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Navy theme, from the original Figma palette. Sections alternate between navy
+ * Black theme. Sections alternate between black
  * and light tints (blush, linen, cream). Text and button tokens default to the
- * navy page; .on-light flips them for light surfaces, .on-dark flips them back.
+ * black page; .on-light flips them for light surfaces, .on-dark flips them back.
  */
 @theme {
   /* Two typefaces across the whole site: Italiana for headings, Manrope for the rest. */
@@ -13,9 +13,9 @@
   --font-hero-sans: var(--font-sans);
 
   /* Surfaces */
-  --color-navy: #0E1B29;
-  --color-navy-deep: #091420;
-  --color-raised: #182B3F;
+  --color-coal: #0B0B0B;
+  --color-coal-deep: #000000;
+  --color-raised: #1A1A1A;
   --color-paper: #F7F3EA;
   --color-well: #FDFBF7;
   --color-linen: #F2EFE7;
@@ -25,30 +25,30 @@
 
   /* Fixed colours */
   --color-white: #F8F5EF;
-  --color-night: #0E1B29;
-  --color-night-hover: #25415F;
+  --color-night: #0B0B0B;
+  --color-night-hover: #333333;
   --color-sand: #D4AE7A;
   --color-sand-light: #E6CDA8;
   --color-orchid: #E8CDE2;
   /* Chosen tiles on light surfaces. */
   --color-cream: #F3E9D8;
-  /* Keyboard focus ring, visible on navy and on light alike. */
+  /* Keyboard focus ring, visible on black and on light alike. */
   --color-focus: #B27D2E;
 
   /* Contextual colours, flipped by .on-light and .on-dark */
   --color-ink: #F8F5EF;
-  --color-muted: #B7C2CD;
-  --color-faint: #93A2B1;
+  --color-muted: #C4C0B9;
+  --color-faint: #A19D96;
   --color-ochre: #D4AE7A;
-  --color-line: #31465C;
+  --color-line: #3A3937;
   --color-action: #F7F3EA;
-  --color-action-text: #0E1B29;
+  --color-action-text: #0B0B0B;
   --color-action-hover: #D4AE7A;
   --color-success: #7FC79B;
   --color-danger: #F0A198;
 
-  --shadow-card: 0 14px 34px rgb(6 14 24 / 0.22);
-  --shadow-overlay: 0 18px 44px rgb(6 14 24 / 0.5);
+  --shadow-card: 0 14px 34px rgb(0 0 0 / 0.22);
+  --shadow-overlay: 0 18px 44px rgb(0 0 0 / 0.5);
   /* Barely-there lift for cards on the ivory pages. */
   --shadow-soft: 0 1px 2px rgb(60 44 20 / 0.04), 0 12px 32px -12px rgb(60 44 20 / 0.14);
 
@@ -57,26 +57,26 @@
 
 @layer base {
   .on-light {
-    --color-ink: #0E1B29;
-    --color-muted: #4C5967;
-    --color-faint: #65717E;
+    --color-ink: #0B0B0B;
+    --color-muted: #56534E;
+    --color-faint: #6B6862;
     --color-ochre: #7D5A0E;
     --color-line: #E0D9CC;
-    --color-action: #0E1B29;
+    --color-action: #0B0B0B;
     --color-action-text: #F8F5EF;
-    --color-action-hover: #25415F;
+    --color-action-hover: #333333;
     --color-success: #2C6A45;
     --color-danger: #B3372B;
   }
 
   .on-dark {
     --color-ink: #F8F5EF;
-    --color-muted: #B7C2CD;
-    --color-faint: #93A2B1;
+    --color-muted: #C4C0B9;
+    --color-faint: #A19D96;
     --color-ochre: #D4AE7A;
-    --color-line: #31465C;
+    --color-line: #3A3937;
     --color-action: #F7F3EA;
-    --color-action-text: #0E1B29;
+    --color-action-text: #0B0B0B;
     --color-action-hover: #D4AE7A;
     --color-success: #7FC79B;
     --color-danger: #F0A198;
@@ -90,7 +90,7 @@
     /* Manrope's 400 is too thin at our small sizes. */
     font-weight: 500;
     color: var(--color-ink);
-    background-color: var(--color-navy);
+    background-color: var(--color-coal);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -113,7 +113,7 @@
     cursor: default;
   }
 
-  /* Visible on navy and on the light cards alike. */
+  /* Visible on black and on the light cards alike. */
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 3px;
@@ -215,7 +215,7 @@
   border-radius: 9999px;
   background: var(--color-well);
   border: 1.5px solid var(--color-night);
-  box-shadow: 0 2px 6px rgb(14 27 41 / 0.18);
+  box-shadow: 0 2px 6px rgb(11 11 11 / 0.18);
   cursor: grab;
   transition: transform 200ms var(--ease-out-soft);
 }
@@ -227,7 +227,7 @@
   border-radius: 9999px;
   background: var(--color-well);
   border: 1.5px solid var(--color-night);
-  box-shadow: 0 2px 6px rgb(14 27 41 / 0.18);
+  box-shadow: 0 2px 6px rgb(11 11 11 / 0.18);
   cursor: grab;
 }
 
@@ -318,32 +318,32 @@
   background:
     radial-gradient(
       ellipse 62% 105% at 50% 50%,
-      rgb(14 27 41 / 0) 0%,
-      rgb(14 27 41 / 0) 38%,
-      rgb(14 27 41 / 0.04) 48%,
-      rgb(14 27 41 / 0.14) 58%,
-      rgb(14 27 41 / 0.32) 68%,
-      rgb(14 27 41 / 0.54) 78%,
-      rgb(14 27 41 / 0.76) 88%,
-      rgb(14 27 41 / 0.92) 96%,
-      rgb(14 27 41 / 1) 100%
+      rgb(11 11 11 / 0) 0%,
+      rgb(11 11 11 / 0) 38%,
+      rgb(11 11 11 / 0.04) 48%,
+      rgb(11 11 11 / 0.14) 58%,
+      rgb(11 11 11 / 0.32) 68%,
+      rgb(11 11 11 / 0.54) 78%,
+      rgb(11 11 11 / 0.76) 88%,
+      rgb(11 11 11 / 0.92) 96%,
+      rgb(11 11 11 / 1) 100%
     ),
-    #25415F;
+    #3D3B38;
 }
 
-/* Blue light behind the signature bottle, so its black cap reads on navy. */
+/* Soft light behind the signature bottle, so its black cap reads on black. */
 .intro-glow {
   background:
     radial-gradient(
       ellipse 46% 78% at 76% 46%,
-      rgb(62 104 148 / 0.62) 0%,
-      rgb(62 104 148 / 0.53) 18%,
-      rgb(62 104 148 / 0.34) 38%,
-      rgb(62 104 148 / 0.16) 58%,
-      rgb(62 104 148 / 0.04) 80%,
-      rgb(62 104 148 / 0) 100%
+      rgb(128 122 112 / 0.62) 0%,
+      rgb(128 122 112 / 0.53) 18%,
+      rgb(128 122 112 / 0.34) 38%,
+      rgb(128 122 112 / 0.16) 58%,
+      rgb(128 122 112 / 0.04) 80%,
+      rgb(128 122 112 / 0) 100%
     ),
-    var(--color-navy);
+    var(--color-coal);
 }
 
 /* Highlighter: the colour runs a little past the words on both sides. */
@@ -410,7 +410,7 @@
   background:
     radial-gradient(circle at 25% 30%, rgb(212 174 122 / 0.85), transparent 32%),
     radial-gradient(circle at 75% 35%, rgb(232 205 226 / 0.95), transparent 32%),
-    radial-gradient(circle at 55% 78%, rgb(143 172 203 / 0.75), transparent 34%);
+    radial-gradient(circle at 55% 78%, rgb(196 189 178 / 0.75), transparent 34%);
   animation: skeleton-drift 3.2s linear infinite;
 }
 

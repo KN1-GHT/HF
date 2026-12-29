@@ -743,7 +743,7 @@ export function ShopPage({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 z-50 bg-navy-deep/50 lg:hidden"
+              className="fixed inset-0 z-50 bg-coal-deep/50 lg:hidden"
             />
             <motion.aside
               key="drawer"

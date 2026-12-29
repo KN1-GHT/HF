@@ -533,7 +533,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-navy text-ink">
+      <div className="min-h-screen bg-coal text-ink">
         <ScrollProgress />
 
         <Navbar

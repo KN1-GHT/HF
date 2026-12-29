@@ -138,7 +138,7 @@ export function Navbar({
     }`;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-line bg-navy">
+    <header className="sticky top-0 z-40 w-full border-b border-line bg-coal">
       <div className="page-shell flex h-[84px] items-center justify-between gap-4 xl:grid xl:grid-cols-[1fr_auto_1fr]">
         <a
           href="#top"
@@ -397,7 +397,7 @@ export function Navbar({
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.24 }}
-            className="absolute inset-x-0 top-full overflow-hidden border-t border-white/10 bg-navy shadow-overlay xl:hidden"
+            className="absolute inset-x-0 top-full overflow-hidden border-t border-white/10 bg-coal shadow-overlay xl:hidden"
           >
             <div className="max-h-[calc(100svh-84px)] space-y-1 overflow-y-auto px-2 py-4 sm:px-5">
               {NAV_ITEMS.map((item) => (

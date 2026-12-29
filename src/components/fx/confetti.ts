@@ -1,4 +1,4 @@
-const COLORS = ['#D4AE7A', '#E8CDE2', '#25415F', '#85600F', '#8FACCB', '#F0DDC0'];
+const COLORS = ['#D4AE7A', '#E8CDE2', '#2B2B2B', '#85600F', '#C4BDB2', '#F0DDC0'];
 const GRAVITY = 1500;
 const LIFETIME = 2.2;
 

@@ -46,7 +46,7 @@ export function MembersSection({ onCheckPoints, onOpenMembers, onOpenBazaar }: M
             <Reveal key={title} delay={0.07 * idx}>
               <TiltCard
                 max={4}
-                className={`h-full rounded-xl p-6 sm:p-8 ${idx === 1 ? 'on-dark bg-navy' : 'bg-well'}`}
+                className={`h-full rounded-xl p-6 sm:p-8 ${idx === 1 ? 'on-dark bg-coal' : 'bg-well'}`}
               >
                 <p className="text-[13px] font-semibold text-ochre">{rate}</p>
                 <h3 className="mt-2 font-display text-3xl text-ink">{title}</h3>

@@ -94,7 +94,7 @@ export function ScentQuizModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-navy-deep/70"
+            className="absolute inset-0 bg-coal-deep/70"
           />
 
           <motion.div
@@ -109,7 +109,7 @@ export function ScentQuizModal({
             className="relative z-10 max-h-[calc(100svh-2rem)] w-full max-w-2xl overflow-y-auto rounded-xl border border-line bg-raised shadow-overlay"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-line bg-navy px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-line bg-coal px-6 py-4 text-white">
               <div className="flex items-center gap-2.5">
                 <Sparkles className="h-4 w-4 text-sand" />
                 <div>

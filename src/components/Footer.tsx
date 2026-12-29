@@ -108,7 +108,7 @@ interface FooterProps {
 
 export function Footer({ onAction, onSubscribe }: FooterProps) {
   return (
-    <footer className="bg-navy text-white">
+    <footer className="bg-coal text-white">
       <div className="page-shell grid grid-cols-1 gap-10 pt-14 pb-14 lg:grid-cols-[337px_1fr] lg:gap-[100px]">
         <div>
           <div className="flex items-center gap-2.5">

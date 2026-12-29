@@ -158,7 +158,7 @@ export function GuidePage({ onGoHome, onOpenFamilies, onOpenQuiz, onShop }: Guid
       </PageHero>
 
       {/* 1. The pyramid */}
-      <section id="guide-pyramid" aria-labelledby="pyramid-heading" className="scroll-mt-24 bg-navy py-14 lg:py-20">
+      <section id="guide-pyramid" aria-labelledby="pyramid-heading" className="scroll-mt-24 bg-coal py-14 lg:py-20">
         <div className="page-shell grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="eyebrow text-sand">Chapter 1</p>
@@ -287,7 +287,7 @@ export function GuidePage({ onGoHome, onOpenFamilies, onOpenQuiz, onShop }: Guid
       </section>
 
       {/* 4. Wearing */}
-      <section id="guide-wearing" aria-labelledby="wearing-heading" className="scroll-mt-24 bg-navy py-14 lg:py-20">
+      <section id="guide-wearing" aria-labelledby="wearing-heading" className="scroll-mt-24 bg-coal py-14 lg:py-20">
         <div className="page-shell">
           <div className="max-w-2xl">
             <p className="eyebrow text-sand">Chapter 4</p>

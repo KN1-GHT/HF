@@ -76,7 +76,7 @@ export function MembersPage({ onGoHome, onOpenBazaar, onOpenAccount, onShop }: M
         intro="Our membership rewards every order. Earn 7 points for each Rs. 100 you spend, then use them as cashback on your next bottle or for more products in the Points Bazaar. There is nothing to pay and nothing to sign up for beyond your Gmail."
         onGoHome={onGoHome}
         aside={
-          <div className="on-dark rounded-2xl bg-navy p-6 text-ink shadow-card sm:p-8">
+          <div className="on-dark rounded-2xl bg-coal p-6 text-ink shadow-card sm:p-8">
             {rewards ? (
               <Status
                 balance={rewards.balance}
@@ -113,7 +113,7 @@ export function MembersPage({ onGoHome, onOpenBazaar, onOpenAccount, onShop }: M
                 <Reveal delay={0.07 * idx} className="h-full">
                   <TiltCard
                     max={4}
-                    className={`h-full rounded-xl p-6 sm:p-8 ${idx === 1 ? 'on-dark bg-navy' : 'bg-well'}`}
+                    className={`h-full rounded-xl p-6 sm:p-8 ${idx === 1 ? 'on-dark bg-coal' : 'bg-well'}`}
                   >
                     <p className="text-[13px] font-semibold text-ochre">{rate}</p>
                     <h3 className="mt-2 font-display text-3xl text-ink">{title}</h3>
@@ -127,7 +127,7 @@ export function MembersPage({ onGoHome, onOpenBazaar, onOpenAccount, onShop }: M
       </section>
 
       {/* How points work, with a calculator */}
-      <section aria-labelledby="earn-heading" className="bg-navy py-14 lg:py-20">
+      <section aria-labelledby="earn-heading" className="bg-coal py-14 lg:py-20">
         <div className="page-shell grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="eyebrow text-sand">How points work</p>

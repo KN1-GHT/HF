@@ -72,7 +72,7 @@ export function BazaarPage({
         intro="Your points go further here than as cashback: every 7 count as 10, so Rs. 100 of shopping is worth 10 bazaar points. Spend them on samples, accessories, bottles of our house scent and evenings with our perfumer."
         onGoHome={onGoHome}
         aside={
-          <div className="on-dark rounded-2xl bg-navy p-6 text-ink shadow-card sm:p-8">
+          <div className="on-dark rounded-2xl bg-coal p-6 text-ink shadow-card sm:p-8">
             {rewards ? (
               <>
                 <p className="eyebrow text-sand">Your balance</p>
@@ -105,7 +105,7 @@ export function BazaarPage({
         }
       />
 
-      <section aria-labelledby="how-heading" className="bg-navy py-12">
+      <section aria-labelledby="how-heading" className="bg-coal py-12">
         <div className="page-shell">
           <h2 id="how-heading" className="sr-only">How redeeming works</h2>
           <ol className="grid gap-6 text-center sm:grid-cols-3">

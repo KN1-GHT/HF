@@ -48,7 +48,7 @@ export function FeaturedCarousel({
   };
 
   return (
-    <section id="spring-curation" className="bg-navy py-11">
+    <section id="spring-curation" className="bg-coal py-11">
       <div className="page-shell flex items-center justify-between gap-4">
         <h2 className="font-display text-[34px] leading-[1.1] text-ink sm:text-[42px]">
           <TextReveal lines={['Seasonal highlights']} />

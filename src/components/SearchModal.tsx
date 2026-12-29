@@ -54,7 +54,7 @@ export function SearchModal({ open, onClose, onSelectFragrance }: SearchModalPro
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-navy-deep/70"
+            className="absolute inset-0 bg-coal-deep/70"
           />
 
           <motion.div
