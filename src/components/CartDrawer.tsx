@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Minus, Plus, ShoppingCart, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, ShoppingCart, Sparkles, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   errorMessage,
@@ -8,7 +8,8 @@ import {
   type OrderLookup,
 } from '../data/api';
 import { SPRING_HIGHLIGHTS, formatNpr } from '../data/fragrances';
-import { describeScents, rewardItem } from '../data/bag';
+import { boxItem, describeScents, rewardItem } from '../data/bag';
+import { PREMIUM_BOX } from '../data/premiumBox';
 import {
   bestUse,
   fromBazaarPoints,
@@ -113,7 +114,8 @@ export function CartDrawer({
   onTrackOrder,
   onBrowse,
 }: CartDrawerProps) {
-  const [giftWrap, setGiftWrap] = useState(true);
+  // Costs extra, so it is only ever added by the customer.
+  const [premiumBox, setPremiumBox] = useState(false);
   const [enteringDetails, setEnteringDetails] = useState(false);
   const { account } = useAccount();
   const [form, setForm] = useState<CheckoutState | null>(null);
@@ -141,10 +143,9 @@ export function CartDrawer({
     if (open && hasItems) refreshStock();
   }, [open, hasItems]);
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.priceNpr * item.quantity,
-    0,
-  );
+  const itemsTotal = items.reduce((sum, item) => sum + item.priceNpr * item.quantity, 0);
+  /** Everything the order comes to, before any cashback. */
+  const subtotal = itemsTotal + (premiumBox ? PREMIUM_BOX.priceNpr : 0);
   const checkout: CheckoutState | null =
     account &&
     (form?.email === account.email
@@ -166,6 +167,7 @@ export function CartDrawer({
   const pointsUse: PointsUse =
     checkout?.pointsUse === 'save' && bazaarPoints > 0 ? 'bazaar' : (checkout?.pointsUse ?? 'save');
   const discount = pointsUse === 'cashback' && offer ? offer.discountNpr : 0;
+  const earns = pointsEarnedBy(subtotal - discount);
   const stock = useLowStock();
   const inStock = hasStockFor(stock, items);
   const canAddOne = (key: string) =>
@@ -174,8 +176,8 @@ export function CartDrawer({
       items.map((item) => (item.key === key ? { ...item, quantity: item.quantity + 1 } : item)),
     );
 
-  const deliveryProgress = Math.min(1, subtotal / FREE_DELIVERY_THRESHOLD);
-  const remainingForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
+  const deliveryProgress = Math.min(1, itemsTotal / FREE_DELIVERY_THRESHOLD);
+  const remainingForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - itemsTotal);
 
   const handleSubmit = async () => {
     if (sending || !account || !checkout) return;
@@ -184,14 +186,14 @@ export function CartDrawer({
     setError(null);
     try {
       const placed = await placeOrder({
-        items,
+        items: premiumBox ? [...items, boxItem()] : items,
         details,
-        giftWrap,
         rewards: pointsUse === 'cashback' ? account.rewards : null,
       });
       if (submitRef.current) burstConfetti(submitRef.current);
       setReference(placed.reference);
       setForm(null);
+      setPremiumBox(false);
       onOrderPlaced({ reference: placed.reference, phone: details.phone });
     } catch (reason) {
       setError(errorMessage(reason));
@@ -270,7 +272,7 @@ export function CartDrawer({
                           balance={account.rewards.balance}
                           cashback={offer}
                           bagBazaarPoints={bazaarPoints}
-                          earns={pointsEarnedBy(subtotal - discount)}
+                          earns={earns}
                           inStock={(reward) => hasStockFor(stock, [...items, rewardItem(reward)])}
                           onAddReward={onAddReward}
                         />
@@ -385,14 +387,21 @@ export function CartDrawer({
                               <Plus className="h-3 w-3" />
                             </button>
                           </div>
-                          <PopNumber
-                            value={
-                              pointsCost !== undefined
-                                ? `${(pointsCost * quantity).toLocaleString('en-NP')} bazaar points`
-                                : formatNpr(priceNpr * quantity)
-                            }
-                            className="text-[13px] font-bold text-ink"
-                          />
+                          <div className="flex flex-col items-end">
+                            <PopNumber
+                              value={
+                                pointsCost !== undefined
+                                  ? `${(pointsCost * quantity).toLocaleString('en-NP')} bazaar points`
+                                  : formatNpr(priceNpr * quantity)
+                              }
+                              className="text-[13px] font-bold text-ink"
+                            />
+                            {pointsCost === undefined && (
+                              <span className="text-xs font-semibold text-ochre">
+                                +{pointsEarnedBy(priceNpr * quantity).toLocaleString('en-NP')} points
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </li>
@@ -427,12 +436,35 @@ export function CartDrawer({
                   />
                 </div>
 
-                <div className="mt-4 flex flex-col items-start gap-3" inert={sending}>
-                  <Checkbox
-                    checked={giftWrap}
-                    onChange={setGiftWrap}
-                    label="Add complimentary gift wrap"
-                  />
+                <div className="mt-4 flex flex-col items-start gap-3 empty:hidden" inert={sending}>
+                  {!enteringDetails && (
+                    <Checkbox
+                      checked={premiumBox}
+                      onChange={setPremiumBox}
+                      className={`w-full rounded-lg border py-2 pr-2 pl-3 transition-colors ${
+                        premiumBox ? 'border-sand bg-white/5' : 'border-line hover:border-faint'
+                      }`}
+                      label={
+                        <>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-semibold">
+                              +{formatNpr(PREMIUM_BOX.priceNpr)} for premium box
+                            </span>
+                            <span className="mt-0.5 block text-xs text-muted">
+                              Black, with a wooden button
+                            </span>
+                          </span>
+                          <img
+                            src={PREMIUM_BOX.image}
+                            alt=""
+                            width={64}
+                            height={64}
+                            className="h-16 w-16 shrink-0 rounded-md object-cover"
+                          />
+                        </>
+                      }
+                    />
+                  )}
                   {enteringDetails && account && account.rewards.balance > 0 && pointsUse === 'save' && (
                     <button
                       type="button"
@@ -449,7 +481,35 @@ export function CartDrawer({
                   )}
                 </div>
 
-                <div className="mt-4 flex items-center justify-between text-sm">
+                {!enteringDetails && (
+                  <p className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-medium text-muted">
+                    <span className="flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 text-ochre" aria-hidden="true" />
+                      {account ? (
+                        <span>
+                          You have{' '}
+                          <strong className="text-ink">
+                            {account.rewards.balance.toLocaleString('en-NP')}
+                          </strong>{' '}
+                          points
+                        </span>
+                      ) : (
+                        'Reward points'
+                      )}
+                    </span>
+                    <span>
+                      This order earns{' '}
+                      <strong className="text-ochre">+{earns.toLocaleString('en-NP')}</strong>
+                    </span>
+                  </p>
+                )}
+                {enteringDetails && premiumBox && (
+                  <p className="mt-4 flex items-center justify-between text-xs font-medium text-muted">
+                    <span>Premium box, included below</span>
+                    <span className="font-bold text-ink">{formatNpr(PREMIUM_BOX.priceNpr)}</span>
+                  </p>
+                )}
+                <div className="mt-3 flex items-center justify-between text-sm">
                   <span className="font-medium text-muted">
                     {discount > 0 ? `Total, with ${formatNpr(discount)} cashback` : 'Subtotal'}
                   </span>

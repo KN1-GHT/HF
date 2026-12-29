@@ -587,6 +587,13 @@
       ]
     }
   ],
+  "premiumBox": {
+    "id": "premium-box",
+    "name": "Premium box",
+    "sizeId": "box",
+    "sizeLabel": "Packaging",
+    "priceNpr": 100
+  },
   "pointRates": {
     "earnedPer100Npr": 7,
     "bazaarPer100Npr": 10,

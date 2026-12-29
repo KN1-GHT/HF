@@ -1,15 +1,18 @@
 import { motion } from 'framer-motion';
+import type { ReactNode } from 'react';
 
 interface CheckboxProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  label: string;
+  label: ReactNode;
+  /** Extra classes for the whole clickable area. */
+  className?: string;
 }
 
 /** Native checkbox underneath, with a check that draws itself. */
-export function Checkbox({ checked, onChange, label }: CheckboxProps) {
+export function Checkbox({ checked, onChange, label, className = '' }: CheckboxProps) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-ink">
+    <label className={`inline-flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-ink ${className}`}>
       <input
         type="checkbox"
         checked={checked}

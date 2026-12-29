@@ -28,6 +28,7 @@ import {
 import { pointsEarnedBy } from '../data/rewards';
 import { familyOfNoteName, familySectionId } from '../data/families';
 import { formatNpr } from '../data/fragrances';
+import { PREMIUM_BOX } from '../data/premiumBox';
 import { recommendFor, type Recommendation } from '../data/recommendations';
 import type { Fragrance, FragranceFamilyId } from '../types/fragrance';
 import { BottleVisual } from './BottleVisual';
@@ -592,7 +593,7 @@ export function ProductPage({
               </li>
               <li className="flex flex-col items-center gap-2">
                 <Gift className="h-[18px] w-[18px] text-ochre" strokeWidth={1.4} />
-                Complimentary gift wrap
+                Premium box for {formatNpr(PREMIUM_BOX.priceNpr)}
               </li>
             </ul>
           </motion.div>

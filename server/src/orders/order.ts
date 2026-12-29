@@ -4,6 +4,7 @@ import {
   findPerfume,
   findReward,
   findSet,
+  PREMIUM_BOX,
   REWARD_SIZE_ID,
   type Reward,
   type ScentSet,
@@ -34,6 +35,7 @@ export const placeOrderSchema = z.object({
     address: text(300),
   }),
   note: optional(text(500)),
+  /** From when gift wrap was free. The premium box is one of the items instead. */
   giftWrap: z.boolean(),
   items: z
     .array(
@@ -123,7 +125,28 @@ function priceSet(set: ScentSet, { sizeId, scents = [], quantity }: OrderItem): 
   };
 }
 
+/** One box holds the whole order, so there is never a second one to pay for. */
+function pricePremiumBox({ sizeId, atomizerId, scents, quantity }: OrderItem): PricedItem {
+  if (sizeId !== PREMIUM_BOX.sizeId || atomizerId || scents || quantity !== 1) {
+    throw new HttpError(400, 'An order comes in one premium box.');
+  }
+  return {
+    line: {
+      perfumeId: PREMIUM_BOX.id,
+      perfumeName: PREMIUM_BOX.name,
+      sizeLabel: PREMIUM_BOX.sizeLabel,
+      atomizerLabel: null,
+      contents: null,
+      unitPriceNpr: PREMIUM_BOX.priceNpr,
+      quantity,
+    },
+    uses: [],
+    bazaarPoints: 0,
+  };
+}
+
 function priceItem(item: OrderItem): PricedItem {
+  if (item.perfumeId === PREMIUM_BOX.id) return pricePremiumBox(item);
   const set = findSet(item.perfumeId);
   if (set) return priceSet(set, item);
   const reward = findReward(item.perfumeId);
@@ -167,6 +190,10 @@ export interface PricedOrder {
 
 /** Prices the order from our catalogue. Prices sent by the browser are never used. */
 export function priceOrder(order: PlaceOrder): PricedOrder {
+  const boxes = order.items.filter(({ perfumeId }) => perfumeId === PREMIUM_BOX.id).length;
+  if (boxes > 1 || boxes === order.items.length) {
+    throw new HttpError(400, 'The premium box comes with an order, one for each.');
+  }
   const items = order.items.map(priceItem);
   return {
     lines: items.map(({ line }) => line),

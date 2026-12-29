@@ -76,6 +76,39 @@ test('refuses orders that make no sense', async (t) => {
   }
 });
 
+const box = (quantity = 1) => ({ perfumeId: 'premium-box', sizeId: 'box', quantity });
+
+test('charges Rs. 100 for the premium box', async (t) => {
+  const { db, placeOrder } = await startServer(t);
+  const items = [...anOrder().items, box()];
+
+  assert.equal((await placeOrder({ ...anOrder(), items })).status, 409, 'a total without the box');
+  const placed = await placeOrder({ ...anOrder(), items, expectedTotalNpr: 54450 });
+
+  assert.equal(placed.status, 201);
+  assert.equal((await readJson(placed)).totalNpr, 54450);
+  const { rows } = await db.query(
+    "select perfume_name, size_label, unit_price_npr, quantity from order_items where perfume_id = 'premium-box'",
+  );
+  assert.deepEqual(rows, [
+    { perfume_name: 'Premium box', size_label: 'Packaging', unit_price_npr: 100, quantity: 1 },
+  ]);
+});
+
+test('sends one premium box at most, and never an empty one', async (t) => {
+  const { placeOrder } = await startServer(t);
+  const { items } = anOrder();
+  const cases: [string, unknown[], number][] = [
+    ['two in a line', [...items, box(2)], 54550],
+    ['two lines', [...items, box(), box()], 54550],
+    ['nothing in it', [box()], 100],
+    ['another size', [...items, { ...box(), sizeId: '5ml' }], 54450],
+  ];
+  for (const [name, wrong, expectedTotalNpr] of cases) {
+    assert.equal((await placeOrder({ ...anOrder(), items: wrong, expectedTotalNpr })).status, 400, name);
+  }
+});
+
 test('stores SQL in a field as plain text', async (t) => {
   const { db, placeOrder } = await startServer(t);
   const order = anOrder();

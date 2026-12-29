@@ -50,6 +50,9 @@ export const findSet = (id: string) => sets.get(id);
 export const findReward = (id: string) => rewards.get(id);
 export const findAtomizerLabel = (id: string) => atomizers.get(id);
 
+/** The box an order can be packed in. */
+export const PREMIUM_BOX = data.premiumBox;
+
 /** The size every Points Bazaar reward is ordered in. */
 export const REWARD_SIZE_ID = 'reward';
 

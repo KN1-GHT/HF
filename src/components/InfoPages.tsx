@@ -1,5 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { errorMessage, unsubscribe } from '../data/api';
+import { formatNpr } from '../data/fragrances';
+import { PREMIUM_BOX } from '../data/premiumBox';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Breadcrumb } from './Breadcrumb';
 
@@ -140,8 +142,10 @@ const QUESTIONS = [
     ],
   },
   {
-    heading: 'Is gift wrap extra?',
-    text: ['No, it is free. Tick the box in your cart.'],
+    heading: 'Can you pack my order as a gift?',
+    text: [
+      `Yes. Tick the premium box in your cart and we pack your order in it for ${formatNpr(PREMIUM_BOX.priceNpr)}.`,
+    ],
   },
 ];
 

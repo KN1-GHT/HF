@@ -1,7 +1,7 @@
 /**
- * Copies perfumes, sets, prices, point rates and Points Bazaar rewards from the
- * website into the server, which prices orders from its own copy. With --check, only reports whether the copy
- * is up to date.
+ * Copies perfumes, sets, the premium box, prices, point rates and Points Bazaar
+ * rewards from the website into the server, which prices orders from its own
+ * copy. With --check, only reports whether the copy is up to date.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
@@ -11,6 +11,7 @@ const TARGET = 'server/src/catalogue.json';
 type Catalogue = typeof import('../src/data/catalogDetails.ts');
 type Fragrances = typeof import('../src/data/fragrances.ts');
 type Sets = typeof import('../src/data/sets.ts');
+type PremiumBox = typeof import('../src/data/premiumBox.ts');
 type Rewards = typeof import('../src/data/rewards.ts');
 
 const vite = await createServer({
@@ -23,6 +24,7 @@ try {
   const { ATOMIZERS, sizesOf } = (await vite.ssrLoadModule('/src/data/catalogDetails.ts')) as Catalogue;
   const { FULL_CATALOG } = (await vite.ssrLoadModule('/src/data/fragrances.ts')) as Fragrances;
   const { NEW_YEAR_SET } = (await vite.ssrLoadModule('/src/data/sets.ts')) as Sets;
+  const { PREMIUM_BOX } = (await vite.ssrLoadModule('/src/data/premiumBox.ts')) as PremiumBox;
   const { BAZAAR_REWARDS, POINT_RATES } = (await vite.ssrLoadModule('/src/data/rewards.ts')) as Rewards;
 
   const catalogue = {
@@ -46,6 +48,13 @@ try {
       priceNpr,
       scents: scents.map((scent) => ({ id: scent.id, name: scent.name })),
     })),
+    premiumBox: {
+      id: PREMIUM_BOX.id,
+      name: PREMIUM_BOX.name,
+      sizeId: PREMIUM_BOX.sizeId,
+      sizeLabel: PREMIUM_BOX.sizeLabel,
+      priceNpr: PREMIUM_BOX.priceNpr,
+    },
     pointRates: POINT_RATES,
     rewards: BAZAAR_REWARDS.map(({ id, name, pointsCost }) => ({
       id,

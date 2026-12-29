@@ -73,6 +73,9 @@ Errors look like `{ "error": { "message": "…" } }`.
 - **Points have two rates.** Rs. 100 earns 7 points, each worth Rs. 1 as cashback.
   In the Points Bazaar the same Rs. 100 is worth 10 bazaar points, so a reward
   takes 7 points from the balance for every 10 it costs.
+- **The premium box is an order line**, at one per order, so its price is kept with
+  the order and it shows wherever the order does. `giftWrap` is only true on
+  orders from when gift wrap was free.
 - **Stock is counted only where the shop wants it.** A size without a count is
   always on sale. The last one cannot be sold twice, and a cancelled order puts
   its stock back.

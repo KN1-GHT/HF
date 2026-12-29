@@ -1,5 +1,6 @@
 import type { TrackedOrder } from '../data/api';
 import { FULL_CATALOG, formatNpr } from '../data/fragrances';
+import { PREMIUM_BOX } from '../data/premiumBox';
 import { BAZAAR_REWARDS } from '../data/rewards';
 import { NEW_YEAR_SET } from '../data/sets';
 import { BottleVisual } from './BottleVisual';
@@ -14,7 +15,7 @@ export function OrderSummary({ order }: { order: TrackedOrder }) {
           const reward = BAZAAR_REWARDS.find(({ id }) => id === item.perfumeId);
           const product = reward
             ? { image: reward.image, brand: reward.label, name: reward.name }
-            : [...FULL_CATALOG, NEW_YEAR_SET].find(({ id }) => id === item.perfumeId);
+            : [...FULL_CATALOG, NEW_YEAR_SET, PREMIUM_BOX].find(({ id }) => id === item.perfumeId);
           return (
             <li key={idx} className="flex items-center gap-4 py-3">
               {product && (

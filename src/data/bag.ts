@@ -1,6 +1,7 @@
 import type { CartItem, Fragrance } from '../types/fragrance';
 import { ATOMIZERS, sizesOf, type BagChoice } from './catalogDetails';
 import { FULL_CATALOG } from './fragrances';
+import { PREMIUM_BOX } from './premiumBox';
 import { findReward, type BazaarReward } from './rewards';
 import { NEW_YEAR_SET, type ScentSet } from './sets';
 
@@ -54,6 +55,19 @@ export function rewardItem(reward: BazaarReward, quantity = 1): CartItem {
     priceNpr: 0,
     pointsCost: reward.pointsCost,
     quantity,
+  };
+}
+
+/** The premium box, sent with an order as a line of its own. */
+export function boxItem(): CartItem {
+  const { id, brand, name, image, sizeId, sizeLabel, priceNpr } = PREMIUM_BOX;
+  return {
+    key: `${id}:${sizeId}`,
+    product: { id, brand, name, image },
+    sizeId,
+    sizeLabel,
+    priceNpr,
+    quantity: 1,
   };
 }
 

@@ -109,7 +109,6 @@ export interface OrderDetails {
 interface OrderRequest {
   items: CartItem[];
   details: OrderDetails;
-  giftWrap: boolean;
   /** The customer's points, if they want to use them. */
   rewards: Rewards | null;
 }
@@ -131,7 +130,6 @@ function idempotencyKeyFor(order: object): string {
 export async function placeOrder({
   items,
   details: { note, ...customer },
-  giftWrap,
   rewards,
 }: OrderRequest): Promise<{ reference: string }> {
   const subtotalNpr = items.reduce((sum, item) => sum + item.priceNpr * item.quantity, 0);
@@ -141,7 +139,8 @@ export async function placeOrder({
   const order = {
     customer,
     note,
-    giftWrap,
+    // The free gift wrap has given way to the premium box, which is one of the items.
+    giftWrap: false,
     items: items.map(({ product, sizeId, atomizer, scents, quantity }) => ({
       perfumeId: product.id,
       sizeId,
@@ -172,6 +171,7 @@ export interface TrackedOrder {
   placedAt: string;
   /** When the order reached each status, where the shop recorded it. */
   reachedAt: Partial<Record<OrderStatus, string>>;
+  /** Only on orders from when gift wrap was free. */
   giftWrap: boolean;
   totalNpr: number;
   /** Already taken off the total. */
