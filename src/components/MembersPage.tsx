@@ -1,13 +1,14 @@
 import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { formatNpr } from '../data/fragrances';
-import { POINT_RATES, pointsEarnedBy, toBazaarPoints } from '../data/rewards';
+import { formatPoints, POINT_RATES, pointsEarnedBy, toBazaarPoints } from '../data/rewards';
 import { refreshAccount, useAccount } from '../hooks/useAccount';
 import { ChevronOpen } from './fx/ChevronOpen';
 import { TextReveal } from './fx/TextReveal';
 import { TiltCard } from './fx/TiltCard';
 import { GoogleSignIn } from './GoogleSignIn';
 import { PageHero, PRIMARY_BUTTON, SECONDARY_BUTTON } from './PageHero';
+import { PurchaseHistory } from './PurchaseHistory';
 import { Reveal } from './Reveal';
 
 interface MembersPageProps {
@@ -17,7 +18,8 @@ interface MembersPageProps {
   onShop: () => void;
 }
 
-const points = (value: number) => `${value.toLocaleString('en-NP')} ${value === 1 ? 'point' : 'points'}`;
+/** How many orders this page shows. Your Account has the rest. */
+const RECENT_ORDERS = 3;
 
 const WAYS_TO_SPEND = [
   {
@@ -98,6 +100,28 @@ export function MembersPage({ onGoHome, onOpenBazaar, onOpenAccount, onShop }: M
           </div>
         }
       />
+
+      {account && (
+        <section aria-labelledby="purchases-heading" className="on-light bg-ivory pb-14 text-ink lg:pb-20">
+          <div className="page-shell">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <h2 id="purchases-heading" className="font-display text-[34px] leading-[1.1] sm:text-[42px]">
+                Purchase history
+              </h2>
+              {account.orders.length > RECENT_ORDERS && (
+                <button
+                  type="button"
+                  onClick={onOpenAccount}
+                  className="tap-area text-[13px] font-semibold underline underline-offset-4 hover:text-ochre"
+                >
+                  See all {account.orders.length} orders
+                </button>
+              )}
+            </div>
+            <PurchaseHistory orders={account.orders.slice(0, RECENT_ORDERS)} onShop={onShop} />
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="ways-heading" className="on-light bg-linen py-14 text-ink lg:py-20">
         <div className="page-shell">
@@ -227,7 +251,7 @@ function Status({ balance, pointValueNpr, onOpenAccount }: StatusProps) {
   return (
     <>
       <p className="eyebrow text-sand">Your points</p>
-      <p className="mt-2 text-4xl font-bold text-sand">{points(balance)}</p>
+      <p className="mt-2 text-4xl font-bold text-sand">{formatPoints(balance)}</p>
       <dl className="mt-5 space-y-2 text-[13.5px]">
         <div className="flex justify-between gap-3">
           <dt className="font-medium text-muted">As cashback</dt>

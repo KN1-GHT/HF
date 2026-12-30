@@ -28,6 +28,7 @@ database's address out of `.env.local`, so trying things out never touches real 
 | `GET /api/health` | anyone | Checks the server and its database |
 | `GET /api/account/google` | the website | The Google client id for the sign-in button |
 | `POST /api/account/sign-in`, `/sign-out` | the website | Starts and ends a customer's session |
+| `POST /api/account/refresh` | the website | Swaps a refresh token for a new pair of tokens |
 | `GET /api/account` | customers | Their name, reward points and past orders |
 | `POST /api/orders` | customers | Places an order |
 | `POST /api/orders/track` | the website | Shows an order's progress to someone who knows its number and phone |
@@ -64,8 +65,14 @@ Errors look like `{ "error": { "message": "…" } }`.
   address, so there are no passwords to store and no codes to email. The server
   checks Google's signature and that the credential was made for this shop.
 - **A customer's session travels in the `Authorization` header.** The website is on
-  another site, where browsers block our cookies, so it keeps the token itself.
+  another site, where browsers block our cookies, so it keeps the tokens itself.
   Customer and staff sessions are separate tables, and neither works for the other.
+- **A device stays signed in with two tokens.** An access token goes with each
+  request and lasts 15 minutes; a refresh token is swapped for a new pair after
+  that. With "Remember me" the session ends 30 days after the last visit, and
+  without it after one day, or when the tab closes. A refresh token is revoked once
+  its replacement is used, not before, since a visitor may leave before the answer
+  arrives. If a revoked one comes back it was copied, so the session ends.
 - **Points are worked out, not stored.** A balance is what an account's
   delivered orders earned, less what its orders have spent, so cancelling an
   order corrects it without a second record to keep in step. Changing a rate

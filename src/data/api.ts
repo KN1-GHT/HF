@@ -1,6 +1,6 @@
 import type { CartItem } from '../types/fragrance';
 import { bestUse, rewardPointsIn, type Rewards } from './rewards';
-import { getSession } from './session';
+import { getSession, setSession, type Session } from './session';
 
 /** Null when the site was built without an API, so forms can say so instead of pretending. */
 const API_URL: string | null =
@@ -47,17 +47,21 @@ async function fetchAwake(url: string, init: RequestInit = {}): Promise<Response
   }
 }
 
-async function request(method: 'GET' | 'POST', path: string, body?: unknown): Promise<Response> {
+async function request(
+  method: 'GET' | 'POST',
+  path: string,
+  body?: unknown,
+  token?: string,
+): Promise<Response> {
   if (API_URL === null) throw new RequestError('This is not available online yet.');
 
-  const session = getSession();
   let response: Response;
   try {
     response = await fetchAwake(`${API_URL}${path}`, {
       method,
       headers: {
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
-        ...(session && { Authorization: `Bearer ${session}` }),
+        ...(token && { Authorization: `Bearer ${token}` }),
       },
       body: JSON.stringify(body),
     });
@@ -76,6 +80,41 @@ async function request(method: 'GET' | 'POST', path: string, body?: unknown): Pr
 }
 
 const post = (path: string, body?: unknown) => request('POST', path, body);
+
+let refreshing: Promise<string | undefined> | null = null;
+
+/** Swaps this device's tokens for new ones, and returns the new access token. */
+async function refreshSession(usedToken: string): Promise<string | undefined> {
+  const session = getSession();
+  // Another tab may have swapped them already, or signed out.
+  if (!session || session.token !== usedToken) return session?.token;
+  const response = await post('/api/account/refresh', { refreshToken: session.refreshToken });
+  const next = (await response.json()) as Session;
+  // Do not sign someone back in who signed out while this was on its way.
+  const current = getSession();
+  if (current?.refreshToken !== session.refreshToken) return current?.token;
+  setSession({ ...next, remember: session.remember });
+  return next.token;
+}
+
+/** A request from the signed-in customer. Renews their session when its access has run out. */
+async function requestSignedIn(
+  method: 'GET' | 'POST',
+  path: string,
+  body?: unknown,
+): Promise<Response> {
+  const token = getSession()?.token;
+  try {
+    return await request(method, path, body, token);
+  } catch (error) {
+    if (!token || !isSignedOut(error)) throw error;
+    // Requests that fail together share one refresh.
+    refreshing ??= refreshSession(token).finally(() => {
+      refreshing = null;
+    });
+    return request(method, path, body, await refreshing);
+  }
+}
 
 /** Starts a sleeping server while the visitor is still typing. */
 export function wakeServer() {
@@ -151,7 +190,7 @@ export async function placeOrder({
     points: points > 0 ? points : undefined,
     expectedTotalNpr: subtotalNpr - discountNpr,
   };
-  const response = await post('/api/orders', { ...order, idempotencyKey: idempotencyKeyFor(order) });
+  const response = await requestSignedIn('POST', '/api/orders', { ...order, idempotencyKey: idempotencyKeyFor(order) });
   // The next order is a new one, even if it is for exactly the same things.
   lastAttempt = null;
   return (await response.json()) as { reference: string };
@@ -176,6 +215,8 @@ export interface TrackedOrder {
   totalNpr: number;
   /** Already taken off the total. */
   discountNpr: number;
+  /** Taken from the customer's balance to pay for the order. */
+  pointsSpent: number;
   /** Added to the customer's account once the order is delivered. */
   points: number;
   items: {
@@ -210,16 +251,16 @@ export async function fetchGoogleClientId(): Promise<string> {
 }
 
 /** Exchanges the credential from Google's button for a session with the shop. */
-export async function startSession(credential: string): Promise<string> {
-  const response = await post('/api/account/sign-in', { credential });
-  return ((await response.json()) as { token: string }).token;
+export async function startSession(credential: string, remember: boolean): Promise<Session> {
+  const response = await post('/api/account/sign-in', { credential, remember });
+  return (await response.json()) as Session;
 }
 
-export async function endSession(): Promise<void> {
-  await post('/api/account/sign-out');
+export async function endSession({ token, refreshToken }: Session): Promise<void> {
+  await request('POST', '/api/account/sign-out', { refreshToken }, token);
 }
 
 export async function fetchAccount(): Promise<Account> {
-  const response = await request('GET', '/api/account');
+  const response = await requestSignedIn('GET', '/api/account');
   return (await response.json()) as Account;
 }

@@ -168,6 +168,8 @@ export interface TrackedOrder extends PlacedOrder {
   placedAt: Date;
   giftWrap: boolean;
   discountNpr: number;
+  /** Taken from the customer's balance to pay for the order. */
+  pointsSpent: number;
   /** Added to the customer's account once the order is delivered. */
   points: number;
   /** When the order last reached each status, where we know. */
@@ -180,7 +182,7 @@ type OrderRow = Omit<TrackedOrder, 'points'> & { hasAccount: boolean };
 const TRACKED_COLUMNS = `
        o.customer_id is not null as "hasAccount",
        o.reference, o.status, o.created_at as "placedAt",
-       o.discount_npr as "discountNpr",
+       o.discount_npr as "discountNpr", o.points_spent as "pointsSpent",
        o.gift_wrap as "giftWrap", o.total_npr as "totalNpr",
        (
          select coalesce(json_object_agg(c.status, c.changed_at), '{}')

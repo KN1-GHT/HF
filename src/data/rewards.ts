@@ -22,6 +22,9 @@ export interface Rewards {
 export const pointsEarnedBy = (totalNpr: number) =>
   Math.floor((totalNpr * POINT_RATES.earnedPer100Npr) / 100);
 
+export const formatPoints = (points: number, more = '') =>
+  `${points.toLocaleString('en-NP')} ${more}${points === 1 ? 'point' : 'points'}`;
+
 /** What these points are worth in the Points Bazaar, where they go further. */
 export const toBazaarPoints = (points: number) =>
   Math.floor((points * POINT_RATES.bazaarPer100Npr) / POINT_RATES.earnedPer100Npr);

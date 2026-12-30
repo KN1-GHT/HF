@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { test, type TestContext } from 'node:test';
 import { loadConfig } from '../src/config.ts';
+import { refreshCustomerSession } from '../src/customers/sessions.ts';
+import { connectEmbedded } from '../src/db.ts';
+import { hashToken } from '../src/session-tokens.ts';
 import { anOrder, readJson, SITE_ORIGIN, startServer } from './support.ts';
 
 test('needs a signed-in customer to order', async (t) => {
@@ -77,6 +82,100 @@ test('ends a session on signing out, and after it expires', async (t) => {
   assert.equal(await status(later), 401);
 });
 
+/** Signs Asha in, with shorthands for what her device does next. */
+async function startWithDevice(t: TestContext, remember?: boolean) {
+  const server = await startServer(t);
+  const { request, db } = server;
+  const send = (path: string, body: unknown) => request('POST', `/api/account${path}`, body);
+  const signedIn = await readJson(await send('/sign-in', { credential: 'google:asha', remember }));
+  return {
+    ...server,
+    signedIn,
+    refresh: (refreshToken: string) => send('/refresh', { refreshToken }),
+    signOut: (refreshToken: string) => send('/sign-out', { refreshToken }),
+    status: async (token: string) =>
+      (await request('GET', '/api/account', undefined, { Authorization: `Bearer ${token}` })).status,
+    daysLeft: async () => {
+      const { rows } = await db.query<{ days: number }>(
+        'select extract(epoch from expires_at - now())::float / 86400 as days from customer_sessions',
+      );
+      return Math.round(rows[0]!.days);
+    },
+  };
+}
+
+test('remembers a device for 30 days from its last visit, and others for one', async (t) => {
+  const { signedIn, refresh, daysLeft, db } = await startWithDevice(t, true);
+  assert.equal(await daysLeft(), 30);
+  await db.query("update customer_sessions set expires_at = now() + interval '2 days'");
+  assert.equal((await refresh(signedIn.refreshToken)).status, 200);
+  assert.equal(await daysLeft(), 30);
+
+  const other = await startWithDevice(t);
+  assert.equal(await other.daysLeft(), 1);
+  await other.refresh(other.signedIn.refreshToken);
+  assert.equal(await other.daysLeft(), 1);
+});
+
+test('swaps a refresh token for new access once the old access runs out', async (t) => {
+  const { signedIn, refresh, status, db } = await startWithDevice(t, true);
+  await db.query("update customer_tokens set expires_at = now() - interval '1 second' where kind = 'access'");
+  assert.equal(await status(signedIn.token), 401);
+
+  const next = await readJson(await refresh(signedIn.refreshToken));
+  assert.equal(await status(next.token), 200);
+  assert.equal(await status(next.refreshToken), 401, 'a refresh token gives no access itself');
+  assert.equal((await refresh(next.token)).status, 401, 'an access token cannot be swapped');
+  assert.equal((await refresh('made-up')).status, 401);
+});
+
+test('forgives a lost answer, but ends the session when a used-up token returns', async (t) => {
+  const { signedIn, refresh, status } = await startWithDevice(t, true);
+  await refresh(signedIn.refreshToken); // The answer never arrived.
+  const second = await readJson(await refresh(signedIn.refreshToken));
+  const third = await readJson(await refresh(second.refreshToken));
+  assert.equal(await status(third.token), 200);
+
+  assert.equal((await refresh(signedIn.refreshToken)).status, 401);
+  assert.equal(await status(third.token), 401);
+  assert.equal((await refresh(third.refreshToken)).status, 401);
+});
+
+test('stops refreshing after the session expires or the customer signs out', async (t) => {
+  const { signedIn, refresh, signOut, status, db } = await startWithDevice(t, true);
+  assert.equal((await signOut(signedIn.refreshToken)).status, 204);
+  assert.equal(await status(signedIn.token), 401);
+  assert.equal((await refresh(signedIn.refreshToken)).status, 401);
+
+  const later = await startWithDevice(t, true);
+  await db.query("update customer_sessions set expires_at = now() - interval '1 second'");
+  assert.equal((await later.refresh(later.signedIn.refreshToken)).status, 401);
+});
+
+test('keeps devices signed in that were before there were refresh tokens', async () => {
+  const db = await connectEmbedded();
+  try {
+    const dir = join(import.meta.dirname, '../migrations');
+    const files = (await readdir(dir)).sort();
+    const run = async (names: string[]) => {
+      for (const name of names) await db.exec(await readFile(join(dir, name), 'utf8'));
+    };
+    await run(files.filter((name) => name < '006'));
+    await db.query("insert into customers (google_id, email, name) values ('a', 'a@b.example', 'Asha')");
+    await db.query(
+      "insert into customer_sessions values ($1, 1, now() + interval '9 days'), ('gone', 1, now() - interval '1 day')",
+      [hashToken('old-token')],
+    );
+    await run(files.filter((name) => name >= '006'));
+
+    const { rows } = await db.query('select kind from customer_tokens order by kind');
+    assert.deepEqual(rows, [{ kind: 'access' }, { kind: 'refresh' }]);
+    assert.ok((await refreshCustomerSession(db, 'old-token')).token);
+  } finally {
+    await db.close();
+  }
+});
+
 test('keeps customers and staff apart', async (t) => {
   const { request, signIn, signInCustomer } = await startServer(t);
   const customer = await signInCustomer();
@@ -88,8 +187,9 @@ test('keeps customers and staff apart', async (t) => {
 test('stores no usable session token', async (t) => {
   const { signInCustomer, db } = await startServer(t);
   const { Authorization } = await signInCustomer();
-  const { rows } = await db.query<{ token_hash: string }>('select token_hash from customer_sessions');
-  assert.notEqual(rows[0]!.token_hash, Authorization.slice('Bearer '.length));
+  const { rows } = await db.query<{ token_hash: string }>('select token_hash from customer_tokens');
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every(({ token_hash }) => token_hash !== Authorization.slice('Bearer '.length)));
 });
 
 test('lets the website send its session, and tells it the Google client', async (t) => {

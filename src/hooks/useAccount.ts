@@ -14,9 +14,11 @@ export interface AccountState {
   account: Account | null;
   loading: boolean;
   error: string | null;
+  /** Whether signing in should last on this device. */
+  remember: boolean;
 }
 
-let state: AccountState = { account: null, loading: false, error: null };
+let state: AccountState = { account: null, loading: false, error: null, remember: true };
 const listeners = new Set<() => void>();
 
 function update(next: Partial<AccountState>) {
@@ -31,17 +33,26 @@ function subscribe(listener: () => void) {
 
 export const useAccount = () => useSyncExternalStore(subscribe, () => state);
 
+export const setRemember = (remember: boolean) => update({ remember });
+
+/** Changes on signing in or out, unlike the tokens, which also change in between. */
+let visit = 0;
+
 /** Loads the latest orders and points of whoever is signed in. */
 export async function refreshAccount() {
-  const session = getSession();
-  if (session === null) return;
+  if (getSession() === null) {
+    // Another tab may have signed out.
+    if (state.account) update({ account: null });
+    return;
+  }
+  const startedIn = visit;
   update({ loading: true, error: null });
   try {
     const account = await fetchAccount();
     // They may have signed out while this was on its way.
-    if (getSession() === session) update({ account, loading: false });
+    if (visit === startedIn) update({ account, loading: false });
   } catch (error) {
-    if (getSession() !== session) return;
+    if (visit !== startedIn) return;
     if (isSignedOut(error)) {
       setSession(null);
       update({ account: null, loading: false });
@@ -54,7 +65,9 @@ export async function refreshAccount() {
 export async function signIn(credential: string) {
   update({ loading: true, error: null });
   try {
-    setSession(await startSession(credential));
+    const { remember } = state;
+    setSession({ ...(await startSession(credential, remember)), remember });
+    visit++;
   } catch (error) {
     update({ loading: false, error: errorMessage(error) });
     return;
@@ -63,8 +76,10 @@ export async function signIn(credential: string) {
 }
 
 export function signOut() {
-  // Sent while the session is still here. If it is lost, the session runs out by itself.
-  endSession().catch(() => {});
+  // If this is lost, the session runs out by itself.
+  const session = getSession();
+  if (session) endSession(session).catch(() => {});
   setSession(null);
+  visit++;
   update({ account: null, loading: false, error: null });
 }

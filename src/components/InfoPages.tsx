@@ -77,7 +77,7 @@ const PRIVACY = [
   {
     heading: 'What stays in your browser',
     text: [
-      'Your cart, your wishlist, your sign-in and some perfume descriptions are kept in your own browser, so they are still there when you return. Clearing your browser data removes them. We set no advertising or tracking cookies.',
+      'Your cart, your wishlist, your sign-in and some perfume descriptions are kept in your own browser, so they are still there when you return. Without “Remember me”, your sign-in goes when you close the tab. With it, you stay signed in for 30 days after your last visit. Clearing your browser data removes all of these. We set no advertising or tracking cookies.',
     ],
   },
   {

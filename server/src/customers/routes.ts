@@ -10,12 +10,17 @@ import {
   customerOf,
   endCustomerSession,
   readBearerToken,
+  refreshCustomerSession,
   requireCustomer,
   saveCustomer,
   startCustomerSession,
 } from './sessions.ts';
 
-const signInSchema = z.object({ credential: z.string().min(1).max(5000) });
+const signInSchema = z.object({
+  credential: z.string().min(1).max(5000),
+  remember: z.boolean().default(false),
+});
+const refreshSchema = z.object({ refreshToken: z.string().min(1).max(200) });
 
 export interface GoogleSignIn {
   clientId: string;
@@ -31,7 +36,7 @@ interface AccountRoutesOptions {
 
 /**
  * The website is on another site, where browsers block our cookies, so it holds
- * the session token itself and sends it in the Authorization header.
+ * the tokens itself and sends the access token in the Authorization header.
  */
 export function accountRoutes({ db, limits, google }: AccountRoutesOptions) {
   const router = Router();
@@ -51,14 +56,21 @@ export function accountRoutes({ db, limits, google }: AccountRoutesOptions) {
   });
 
   router.post('/sign-in', limits.signIn, async (req, res) => {
-    const { credential } = signInSchema.parse(req.body);
+    const { credential, remember } = signInSchema.parse(req.body);
     const customer = await saveCustomer(db, await requireGoogle().verify(credential));
-    res.json({ token: await startCustomerSession(db, customer.id) });
+    res.json(await startCustomerSession(db, customer.id, remember));
+  });
+
+  router.post('/refresh', async (req, res) => {
+    const { refreshToken } = refreshSchema.parse(req.body);
+    res.json(await refreshCustomerSession(db, refreshToken));
   });
 
   router.post('/sign-out', async (req, res) => {
+    // The access token may have run out, so the refresh token counts too.
+    const { refreshToken } = refreshSchema.partial().parse(req.body ?? {});
     const token = readBearerToken(req.get('Authorization'));
-    if (token) await endCustomerSession(db, token);
+    await endCustomerSession(db, [token, refreshToken].filter((value) => value !== undefined));
     res.status(204).end();
   });
 

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchGoogleClientId } from '../data/api';
 import { loadGoogle } from '../data/google';
-import { signIn, useAccount } from '../hooks/useAccount';
+import { setRemember, signIn, useAccount } from '../hooks/useAccount';
+import { Checkbox } from './fx/Checkbox';
 
 /** Google's own button. The account it leads to appears in `useAccount`. */
 export function GoogleSignIn() {
-  const { loading, error } = useAccount();
+  const { loading, error, remember } = useAccount();
   const buttonRef = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -38,6 +39,21 @@ export function GoogleSignIn() {
         ref={buttonRef}
         inert={loading}
         className={`min-h-11 [color-scheme:light] ${loading ? 'opacity-50' : ''}`}
+      />
+      <Checkbox
+        checked={remember}
+        onChange={setRemember}
+        className="min-h-11 text-left"
+        label={
+          <span>
+            Remember me
+            <span className="block text-xs text-muted">
+              {remember
+                ? 'Stays signed in for 30 days after each visit'
+                : 'Signs out when you close this tab'}
+            </span>
+          </span>
+        }
       />
       <p role="status" className="text-[13px] font-medium text-muted empty:hidden">
         {loading

@@ -1,29 +1,12 @@
-import { ChevronDown } from 'lucide-react';
 import { useEffect } from 'react';
-import type { Account, OrderStatus, TrackedOrder } from '../data/api';
+import type { Account } from '../data/api';
 import { formatNpr } from '../data/fragrances';
-import { toBazaarPoints } from '../data/rewards';
+import { formatPoints, toBazaarPoints } from '../data/rewards';
 import { refreshAccount, signOut, useAccount } from '../hooks/useAccount';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Breadcrumb } from './Breadcrumb';
 import { GoogleSignIn } from './GoogleSignIn';
-import { OrderSummary } from './OrderSummary';
-import { OrderTimeline } from './OrderTimeline';
-
-const BUTTON =
-  'flex h-12 items-center justify-center rounded-md bg-action px-7 text-[13px] font-semibold text-action-text uppercase transition-colors hover:bg-action-hover';
-
-const STATUS_LABELS: Record<OrderStatus, string> = {
-  new: 'Order received',
-  confirmed: 'Confirmed',
-  dispatched: 'On its way',
-  delivered: 'Delivered',
-  cancelled: 'Cancelled',
-};
-
-const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'Asia/Kathmandu' });
-const formatPoints = (points: number, more = '') =>
-  `${points.toLocaleString('en-NP')} ${more}${points === 1 ? 'point' : 'points'}`;
+import { PurchaseHistory } from './PurchaseHistory';
 
 interface AccountPageProps {
   onGoHome: () => void;
@@ -115,22 +98,7 @@ function SignedIn({ account, onShop, onOpenBazaar }: SignedInProps) {
         <h2 id="history-heading" className="font-display text-3xl">
           Purchase history
         </h2>
-        {orders.length === 0 ? (
-          <div className="mt-5 rounded-2xl border border-line/70 bg-paper p-6 sm:p-9">
-            <p className="text-[14px] text-muted">Your orders will appear here.</p>
-            <button type="button" onClick={onShop} className={`mt-5 ${BUTTON}`}>
-              Shop all perfumes
-            </button>
-          </div>
-        ) : (
-          <ul className="mt-5 space-y-4">
-            {orders.map((order) => (
-              <li key={order.reference}>
-                <PastOrder order={order} />
-              </li>
-            ))}
-          </ul>
-        )}
+        <PurchaseHistory orders={orders} onShop={onShop} />
       </section>
     </div>
   );
@@ -168,36 +136,5 @@ function Points({
         Spend points in the Points Bazaar
       </button>
     </div>
-  );
-}
-
-function PastOrder({ order }: { order: TrackedOrder }) {
-  return (
-    <details className="group rounded-2xl border border-line/70 bg-paper shadow-soft">
-      <summary className="flex cursor-pointer list-none items-center gap-4 rounded-2xl p-5 sm:px-7 [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 flex-1">
-          <span className="block font-bold tracking-wider">{order.reference}</span>
-          <span className="mt-0.5 block text-[13px] font-medium text-muted">
-            {date.format(new Date(order.placedAt))} · {STATUS_LABELS[order.status]}
-          </span>
-        </span>
-        <span className="font-bold whitespace-nowrap">{formatNpr(order.totalNpr)}</span>
-        <ChevronDown
-          aria-hidden="true"
-          className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
-        />
-      </summary>
-      <div className="border-t border-line px-5 py-7 sm:px-7">
-        <OrderTimeline order={order} />
-        <OrderSummary order={order} />
-        {order.points > 0 && order.status !== 'cancelled' && (
-          <p className="mt-4 text-[13px] font-semibold text-ochre">
-            {order.status === 'delivered'
-              ? `Earned ${formatPoints(order.points)}`
-              : `Adds ${formatPoints(order.points)} once delivered`}
-          </p>
-        )}
-      </div>
-    </details>
   );
 }
