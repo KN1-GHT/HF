@@ -260,6 +260,10 @@ export async function endSession({ token, refreshToken }: Session): Promise<void
   await request('POST', '/api/account/sign-out', { refreshToken }, token);
 }
 
+export async function endAllSessions(): Promise<void> {
+  await requestSignedIn('POST', '/api/account/sign-out-everywhere');
+}
+
 export async function fetchAccount(): Promise<Account> {
   const response = await requestSignedIn('GET', '/api/account');
   return (await response.json()) as Account;

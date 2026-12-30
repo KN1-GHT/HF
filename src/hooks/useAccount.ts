@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import {
+  endAllSessions,
   endSession,
   errorMessage,
   fetchAccount,
@@ -75,11 +76,29 @@ export async function signIn(credential: string) {
   await refreshAccount();
 }
 
+function forgetSession() {
+  setSession(null);
+  visit++;
+  update({ account: null, loading: false, error: null });
+}
+
 export function signOut() {
   // If this is lost, the session runs out by itself.
   const session = getSession();
   if (session) endSession(session).catch(() => {});
-  setSession(null);
-  visit++;
-  update({ account: null, loading: false, error: null });
+  forgetSession();
+}
+
+/** Waits for the shop, because the other devices stay signed in if it fails. */
+export async function signOutEverywhere() {
+  update({ loading: true, error: null });
+  try {
+    await endAllSessions();
+  } catch (error) {
+    if (!isSignedOut(error)) {
+      update({ loading: false, error: errorMessage(error) });
+      return;
+    }
+  }
+  forgetSession();
 }

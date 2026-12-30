@@ -2,6 +2,7 @@ import { Redis } from 'ioredis';
 import { pino } from 'pino';
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
+import { createCustomerEmails } from './customer-emails.ts';
 import { createGoogleVerifier } from './customers/google.ts';
 import { createOrderAlerts } from './order-alerts.ts';
 import { openDatabase } from './open-database.ts';
@@ -23,12 +24,13 @@ const server = createApp({
   redis,
   logger,
   alertStaff: createOrderAlerts(config, logger),
+  emailCustomer: createCustomerEmails(config, logger),
   google: config.googleClientId
     ? { clientId: config.googleClientId, verify: createGoogleVerifier(config.googleClientId) }
     : undefined,
 }).listen(config.port, (error) => {
   if (error) throw error;
-  logger.info({ port: config.port, orderAlerts: Boolean(config.alerts) }, 'listening');
+  logger.info({ port: config.port, orderAlerts: Boolean(config.alerts), customerEmails: Boolean(config.customerEmails) }, 'listening');
 });
 
 function shutDown() {

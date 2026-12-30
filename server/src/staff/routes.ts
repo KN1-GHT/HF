@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import { findStockItem } from '../catalogue.ts';
+import type { EmailCustomer } from '../customer-emails.ts';
 import type { Database } from '../db.ts';
 import { HttpError } from '../errors.ts';
 import { listSubscribers } from '../newsletter.ts';
@@ -70,9 +71,10 @@ interface StaffRoutesOptions {
   db: Database;
   isProduction: boolean;
   loginLimit: RequestHandler;
+  emailCustomer: EmailCustomer;
 }
 
-export function staffRoutes({ db, isProduction, loginLimit }: StaffRoutesOptions) {
+export function staffRoutes({ db, isProduction, loginLimit, emailCustomer }: StaffRoutesOptions) {
   const router = Router();
   const cookie = sessionCookie(isProduction);
 
@@ -135,8 +137,11 @@ export function staffRoutes({ db, isProduction, loginLimit }: StaffRoutesOptions
   router.patch('/orders/:id', requirePermission('orders:update'), async (req, res) => {
     const params = idParams.parse(req.params);
     const update = orderUpdate.parse(req.body);
-    if (!(await updateOrderStatus(db, params.id, update.status))) {
-      throw new HttpError(404, 'There is no such order.');
+    const order = await updateOrderStatus(db, params.id, update.status);
+    if (!order) throw new HttpError(404, 'There is no such order.');
+    const { changed, ...about } = order;
+    if (changed && update.status === 'dispatched') {
+      emailCustomer({ ...about, event: 'dispatched' });
     }
     res.status(204).end();
   });

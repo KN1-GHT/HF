@@ -129,6 +129,9 @@ export const endCustomerSession = (db: Database, tokens: string[]) =>
     [tokens.map(hashToken)],
   );
 
+export const endAllCustomerSessions = (db: Database, customerId: number) =>
+  db.query('delete from customer_sessions where customer_id = $1', [customerId]);
+
 export const readBearerToken = (header: string | undefined) =>
   /^Bearer ([\w-]+)$/.exec(header ?? '')?.[1];
 

@@ -42,3 +42,6 @@ services:
         sync: false
       - key: ORDER_ALERT_EMAIL
         sync: false
+      # Optional, for emails to customers about their orders.
+      - key: ORDER_FROM_EMAIL
+        sync: false

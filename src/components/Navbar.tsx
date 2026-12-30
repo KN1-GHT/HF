@@ -71,6 +71,9 @@ function presetFor(group: string, sub?: string): Partial<ShopFilters> {
 const SECTION_OF_LINK: Record<string, string> = { '#families': 'fragrance-family' };
 const sectionOf = (href: string) => SECTION_OF_LINK[href] ?? href.slice(1);
 
+/** The logo already leads home. */
+const DESKTOP_ITEMS = NAV_ITEMS.filter(({ href }) => href !== '#top');
+
 /** Pages listed in the phone menu only, where there is room. */
 const MOBILE_EXTRA_LINKS = [
   { label: 'Points Bazaar', page: 'bazaar', href: '#bazaar' },
@@ -139,7 +142,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-line bg-coal">
-      <div className="page-shell flex h-[84px] items-center justify-between gap-4 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+      <div className="page-shell flex h-[84px] items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <a
           href="#top"
           onClick={(e) => {
@@ -158,10 +161,10 @@ export function Navbar({
         </a>
 
         <nav
-          className="hidden items-center gap-6 xl:flex min-[1400px]:gap-9"
+          className="hidden items-center gap-9 lg:flex"
           aria-label="Main navigation"
         >
-          {NAV_ITEMS.map((item) => {
+          {DESKTOP_ITEMS.map((item) => {
             if (item.dropdown) {
               return (
                 <div
@@ -317,15 +320,7 @@ export function Navbar({
           })}
         </nav>
 
-        <div className="flex items-center justify-self-end lg:-mr-2.5">
-          <button
-            type="button"
-            onClick={onOpenQuiz}
-            aria-label="Find your scent with the quiz"
-            className={`${ICON_BUTTON} max-sm:hidden`}
-          >
-            <MessageCircleQuestionMark className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          </button>
+        <div className="flex items-center gap-1 justify-self-end lg:-mr-2.5">
           <button
             type="button"
             onClick={onOpenSearch}
@@ -334,18 +329,6 @@ export function Navbar({
           >
             <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </button>
-          <span aria-hidden="true" className="mx-3 h-7 w-px bg-white/80 max-sm:hidden" />
-          <a
-            href={pagePath('track')}
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('#track');
-            }}
-            aria-label="Track your order"
-            className={`${ICON_BUTTON} max-sm:hidden`}
-          >
-            <Package className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          </a>
           <a
             href={pagePath('account')}
             onClick={(e) => {
@@ -380,7 +363,7 @@ export function Navbar({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
-            className={`${ICON_BUTTON} xl:hidden`}
+            className={`${ICON_BUTTON} lg:hidden`}
           >
             <IconSwap swapKey={mobileOpen ? 'close' : 'open'}>
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -397,7 +380,7 @@ export function Navbar({
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.24 }}
-            className="absolute inset-x-0 top-full overflow-hidden border-t border-white/10 bg-coal shadow-overlay xl:hidden"
+            className="absolute inset-x-0 top-full overflow-hidden border-t border-white/10 bg-coal shadow-overlay lg:hidden"
           >
             <div className="max-h-[calc(100svh-84px)] space-y-1 overflow-y-auto px-2 py-4 sm:px-5">
               {NAV_ITEMS.map((item) => (
@@ -452,6 +435,17 @@ export function Navbar({
                 <Package className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
                 Track your order
               </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenQuiz();
+                }}
+                className="flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-[15px] font-medium text-white transition-colors hover:bg-white/10 hover:text-sand"
+              >
+                <MessageCircleQuestionMark className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                Find your scent
+              </button>
             </div>
           </motion.nav>
         )}

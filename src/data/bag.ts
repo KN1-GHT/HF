@@ -1,4 +1,5 @@
 import type { CartItem, Fragrance } from '../types/fragrance';
+import type { TrackedOrder } from './api';
 import { ATOMIZERS, sizesOf, type BagChoice } from './catalogDetails';
 import { FULL_CATALOG } from './fragrances';
 import { PREMIUM_BOX } from './premiumBox';
@@ -129,6 +130,44 @@ function restore(saved: SavedItem): CartItem | null {
   const atomizer = ATOMIZERS.find(({ id }) => id === saved.atomizerId);
   if (!fragrance || !size || (size.kind === 'decant') !== Boolean(atomizer)) return null;
   return perfumeItem(fragrance, { size, atomizer, quantity });
+}
+
+/** The scents in a set, from how `describeScents` wrote them on the order. */
+const readScents = (contents: string) =>
+  contents.split(', ').flatMap((part) => {
+    const [, name, count] = /^(.+?)(?: × (\d+))?$/.exec(part) ?? [];
+    const scent = NEW_YEAR_SET.scents.find((option) => option.name === name);
+    return Array<string>(Number(count ?? 1)).fill(scent?.id ?? '');
+  });
+
+/**
+ * What to put in the cart to buy a past order again, at today's prices, and the
+ * names of what is no longer sold. Leaves out rewards and the premium box, which
+ * are chosen at checkout.
+ */
+export function itemsToReorder(order: TrackedOrder): { items: CartItem[]; gone: string[] } {
+  const items: CartItem[] = [];
+  const gone: string[] = [];
+  for (const line of order.items) {
+    const { perfumeId, quantity } = line;
+    if (perfumeId === PREMIUM_BOX.id || line.sizeLabel === 'Reward') continue;
+    const fragrance = FULL_CATALOG.find(({ id }) => id === perfumeId);
+    const item = restore(
+      line.contents
+        ? { setId: perfumeId, scents: readScents(line.contents), quantity }
+        : {
+            perfumeId,
+            // Orders keep the wording of what was bought, not our ids.
+            sizeId:
+              (fragrance && sizesOf(fragrance).find(({ label }) => label === line.sizeLabel)?.id) ?? '',
+            atomizerId: ATOMIZERS.find(({ label }) => label === line.atomizerLabel)?.id,
+            quantity,
+          },
+    );
+    if (item) items.push(item);
+    else gone.push(line.perfumeName);
+  }
+  return { items, gone };
 }
 
 export const loadBag = (): CartItem[] =>

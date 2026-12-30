@@ -29,6 +29,7 @@ database's address out of `.env.local`, so trying things out never touches real 
 | `GET /api/account/google` | the website | The Google client id for the sign-in button |
 | `POST /api/account/sign-in`, `/sign-out` | the website | Starts and ends a customer's session |
 | `POST /api/account/refresh` | the website | Swaps a refresh token for a new pair of tokens |
+| `POST /api/account/sign-out-everywhere` | customers | Ends their sessions on all devices |
 | `GET /api/account` | customers | Their name, reward points and past orders |
 | `POST /api/orders` | customers | Places an order |
 | `POST /api/orders/track` | the website | Shows an order's progress to someone who knows its number and phone |
@@ -141,6 +142,13 @@ To get an email for each new order, create a [Resend](https://resend.com) accoun
 and set `RESEND_API_KEY` and `ORDER_ALERT_EMAIL` in Render. Without a domain of
 your own, Resend only delivers to the address you signed up with. Leave them empty
 to turn alerts off.
+
+### Emails to customers
+
+Customers can get an email when they order and when it is dispatched. This needs a
+domain of your own that Resend has verified. Set `ORDER_FROM_EMAIL` to an address on
+it, along with `RESEND_API_KEY`, and mention Resend in the privacy policy
+(`src/components/InfoPages.tsx`), since it will then handle their addresses.
 
 ### Client addresses
 

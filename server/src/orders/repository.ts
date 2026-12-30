@@ -249,21 +249,22 @@ export async function listCustomerOrders(
 
 /**
  * Records when the status changed, and keeps the counted stock in step with
- * cancellations. False when there is no such order.
+ * cancellations. Undefined when there is no such order.
  */
 export async function updateOrderStatus(
   db: Database,
   id: number,
   status: OrderStatus,
-): Promise<boolean> {
+): Promise<(PlacedOrder & { email: string | null; changed: boolean }) | undefined> {
   return db.transaction(async (tx) => {
-    const { rows } = await tx.query<{ status: OrderStatus }>(
-      'select status from orders where id = $1 for update',
+    const { rows } = await tx.query<PlacedOrder & { status: OrderStatus; email: string | null }>(
+      `select status, reference, total_npr as "totalNpr", email
+       from orders where id = $1 for update`,
       [id],
     );
-    const previous = rows[0]?.status;
-    if (!previous) return false;
-    if (previous === status) return true;
+    if (!rows[0]) return undefined;
+    const { status: previous, ...order } = rows[0];
+    if (previous === status) return { ...order, changed: false };
 
     if (status === 'cancelled') await returnStock(tx, id);
     if (previous === 'cancelled') await retakeStock(tx, id);
@@ -272,7 +273,7 @@ export async function updateOrderStatus(
       id,
       status,
     ]);
-    return true;
+    return { ...order, changed: true };
   });
 }
 

@@ -6,6 +6,7 @@ import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.ts';
+import type { EmailCustomer } from './customer-emails.ts';
 import { accountRoutes, type GoogleSignIn } from './customers/routes.ts';
 import type { Database } from './db.ts';
 import { handleError, notFound } from './errors.ts';
@@ -25,10 +26,20 @@ interface AppDependencies {
   logger: Logger;
   /** Told about each new order, after it is saved. */
   alertStaff: AlertStaff;
+  /** Told when an order is placed and when it is dispatched. */
+  emailCustomer: EmailCustomer;
   google?: GoogleSignIn;
 }
 
-export function createApp({ config, db, redis, logger, alertStaff, google }: AppDependencies) {
+export function createApp({
+  config,
+  db,
+  redis,
+  logger,
+  alertStaff,
+  emailCustomer,
+  google,
+}: AppDependencies) {
   const app = express();
   const limits = createRateLimits(redis);
 
@@ -57,14 +68,19 @@ export function createApp({ config, db, redis, logger, alertStaff, google }: App
     await db.query('select 1');
     res.json({ status: 'ok' });
   });
-  app.use('/api/orders', orderRoutes({ db, limits, alertStaff }));
+  app.use('/api/orders', orderRoutes({ db, limits, alertStaff, emailCustomer }));
   app.use('/api/account', accountRoutes({ db, limits, google }));
   app.use('/api/stock', limits.stock, stockRoutes(db));
   app.use('/api/newsletter', limits.newsletter, newsletterRoutes(db));
   app.use(
     '/api/staff',
     limits.staff,
-    staffRoutes({ db, isProduction: config.isProduction, loginLimit: limits.login }),
+    staffRoutes({
+      db,
+      isProduction: config.isProduction,
+      loginLimit: limits.login,
+      emailCustomer,
+    }),
   );
 
   app.use('/staff', express.static(PUBLIC_DIR));

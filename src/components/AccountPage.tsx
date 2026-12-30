@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import type { Account } from '../data/api';
+import type { Account, TrackedOrder } from '../data/api';
 import { formatNpr } from '../data/fragrances';
 import { formatPoints, toBazaarPoints } from '../data/rewards';
-import { refreshAccount, signOut, useAccount } from '../hooks/useAccount';
+import { refreshAccount, signOut, signOutEverywhere, useAccount } from '../hooks/useAccount';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Breadcrumb } from './Breadcrumb';
 import { GoogleSignIn } from './GoogleSignIn';
@@ -10,11 +10,12 @@ import { PurchaseHistory } from './PurchaseHistory';
 
 interface AccountPageProps {
   onGoHome: () => void;
+  onReorder: (order: TrackedOrder) => void;
   onShop: () => void;
   onOpenBazaar: () => void;
 }
 
-export function AccountPage({ onGoHome, onShop, onOpenBazaar }: AccountPageProps) {
+export function AccountPage({ onGoHome, onShop, onOpenBazaar, onReorder }: AccountPageProps) {
   const headingRef = usePageTitle('Your account');
   const { account, loading, error } = useAccount();
 
@@ -40,7 +41,13 @@ export function AccountPage({ onGoHome, onShop, onOpenBazaar }: AccountPageProps
                 {error} You are seeing what we last loaded.
               </p>
             )}
-            <SignedIn account={account} onShop={onShop} onOpenBazaar={onOpenBazaar} />
+            <SignedIn
+              account={account}
+              busy={loading}
+              onShop={onShop}
+              onOpenBazaar={onOpenBazaar}
+              onReorder={onReorder}
+            />
           </>
         ) : loading ? (
           <p role="status" className="mt-8 text-[15px] text-muted">
@@ -69,11 +76,13 @@ function SignedOut() {
 
 interface SignedInProps {
   account: Account;
+  busy: boolean;
+  onReorder: (order: TrackedOrder) => void;
   onShop: () => void;
   onOpenBazaar: () => void;
 }
 
-function SignedIn({ account, onShop, onOpenBazaar }: SignedInProps) {
+function SignedIn({ account, busy, onShop, onOpenBazaar, onReorder }: SignedInProps) {
   const { email, name, orders } = account;
   return (
     <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-12 lg:gap-14">
@@ -92,13 +101,24 @@ function SignedIn({ account, onShop, onOpenBazaar }: SignedInProps) {
           </button>
         </div>
         <Points account={account} onOpenBazaar={onOpenBazaar} />
+        <p className="text-[13px] leading-relaxed font-medium text-muted">
+          Lost a phone, or used a shared computer?{' '}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void signOutEverywhere()}
+            className="tap-area font-semibold text-ink underline underline-offset-4 hover:text-ochre disabled:opacity-50"
+          >
+            Sign out of all devices
+          </button>
+        </p>
       </div>
 
       <section aria-labelledby="history-heading" className="lg:col-span-8">
         <h2 id="history-heading" className="font-display text-3xl">
           Purchase history
         </h2>
-        <PurchaseHistory orders={orders} onShop={onShop} />
+        <PurchaseHistory orders={orders} onShop={onShop} onReorder={onReorder} />
       </section>
     </div>
   );

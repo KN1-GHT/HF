@@ -176,6 +176,23 @@ test('keeps devices signed in that were before there were refresh tokens', async
   }
 });
 
+test('signs a customer out of all their devices, and nobody else', async (t) => {
+  const { request, signInCustomer } = await startServer(t);
+  const status = async (headers: Record<string, string>) =>
+    (await request('GET', '/api/account', undefined, headers)).status;
+  const [phone, laptop, bina] = [
+    await signInCustomer('asha'),
+    await signInCustomer('asha'),
+    await signInCustomer('bina'),
+  ];
+  const signOut = (headers = {}) =>
+    request('POST', '/api/account/sign-out-everywhere', undefined, headers);
+
+  assert.equal((await signOut()).status, 401);
+  assert.equal((await signOut(phone)).status, 204);
+  assert.deepEqual([await status(phone), await status(laptop), await status(bina)], [401, 401, 200]);
+});
+
 test('keeps customers and staff apart', async (t) => {
   const { request, signIn, signInCustomer } = await startServer(t);
   const customer = await signInCustomer();

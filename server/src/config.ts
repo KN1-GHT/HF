@@ -12,6 +12,7 @@ const schema = z
     GOOGLE_CLIENT_ID: z.preprocess(emptyAsUndefined, z.string().trim().optional()),
     RESEND_API_KEY: z.preprocess(emptyAsUndefined, z.string().optional()),
     ORDER_ALERT_EMAIL: z.preprocess(emptyAsUndefined, z.email().optional()),
+    ORDER_FROM_EMAIL: z.preprocess(emptyAsUndefined, z.email().optional()),
     /** Set by Render. */
     RENDER_EXTERNAL_URL: z.preprocess(emptyAsUndefined, z.url().optional()),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
@@ -27,6 +28,13 @@ const schema = z
 function readAlerts({ RESEND_API_KEY, ORDER_ALERT_EMAIL }: z.infer<typeof schema>) {
   return RESEND_API_KEY && ORDER_ALERT_EMAIL
     ? { apiKey: RESEND_API_KEY, email: ORDER_ALERT_EMAIL }
+    : undefined;
+}
+
+/** Emails to customers need a sender on a domain that Resend has verified. */
+function readCustomerEmails({ RESEND_API_KEY, ORDER_FROM_EMAIL }: z.infer<typeof schema>) {
+  return RESEND_API_KEY && ORDER_FROM_EMAIL
+    ? { apiKey: RESEND_API_KEY, from: ORDER_FROM_EMAIL }
     : undefined;
 }
 
@@ -47,6 +55,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     redisUrl: values.REDIS_URL,
     googleClientId: values.GOOGLE_CLIENT_ID,
     alerts: readAlerts(values),
+    customerEmails: readCustomerEmails(values),
     publicUrl: values.RENDER_EXTERNAL_URL,
     trustProxyHops: values.TRUST_PROXY_HOPS,
   };

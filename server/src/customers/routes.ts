@@ -8,6 +8,7 @@ import { findRewards } from '../rewards.ts';
 import type { VerifyGoogle } from './google.ts';
 import {
   customerOf,
+  endAllCustomerSessions,
   endCustomerSession,
   readBearerToken,
   refreshCustomerSession,
@@ -71,6 +72,11 @@ export function accountRoutes({ db, limits, google }: AccountRoutesOptions) {
     const { refreshToken } = refreshSchema.partial().parse(req.body ?? {});
     const token = readBearerToken(req.get('Authorization'));
     await endCustomerSession(db, [token, refreshToken].filter((value) => value !== undefined));
+    res.status(204).end();
+  });
+
+  router.post('/sign-out-everywhere', requireCustomer(db), async (_req, res) => {
+    await endAllCustomerSessions(db, customerOf(res).id);
     res.status(204).end();
   });
 

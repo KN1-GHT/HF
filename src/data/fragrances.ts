@@ -39,8 +39,8 @@ export const NAV_ITEMS: NavItem[] = [
       },
     ],
   },
-  { label: 'Fragrance families', href: '#families' },
-  { label: 'Fragrance guide', href: '#guide' },
+  { label: 'Families', href: '#families' },
+  { label: 'Guide', href: '#guide' },
   { label: 'Members', href: '#members' },
 ];
 

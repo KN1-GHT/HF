@@ -6,6 +6,7 @@ import { pino } from 'pino';
 import { createApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
 import { connectEmbedded, migrate } from '../src/db.ts';
+import type { OrderNews } from '../src/customer-emails.ts';
 import { HttpError } from '../src/errors.ts';
 import type { PlacedOrder } from '../src/orders/repository.ts';
 import { createStaff, type Role } from '../src/staff/accounts.ts';
@@ -40,12 +41,14 @@ export async function startServer(t: TestContext, { redis, production = false }:
     GOOGLE_CLIENT_ID: 'test-client',
   });
   const alerts: PlacedOrder[] = [];
+  const customerNews: OrderNews[] = [];
   const app = createApp({
     config,
     db,
     redis,
     logger: pino({ level: 'silent' }),
     alertStaff: (order) => alerts.push(order),
+    emailCustomer: (news) => customerNews.push(news),
     google: { clientId: 'test-client', verify: verifyTestAccount },
   });
   const server = app.listen(0);
@@ -82,7 +85,7 @@ export async function startServer(t: TestContext, { redis, production = false }:
   const placeOrder = async (body: unknown = anOrder(), headers?: Record<string, string>) =>
     request('POST', '/api/orders', body, headers ?? (await (asha ??= signInCustomer())));
 
-  return { db, url, alerts, request, signIn, signInCustomer, placeOrder };
+  return { db, url, alerts, customerNews, request, signIn, signInCustomer, placeOrder };
 }
 
 // oxlint-disable-next-line typescript/no-explicit-any -- the assertions check the shape

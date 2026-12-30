@@ -16,9 +16,10 @@ import { ProductSkeleton, ShopSkeleton, TrackSkeleton } from './components/PageS
 import { ScrollProgress } from './components/ScrollProgress';
 import { Toast, type ToastMessage } from './components/Toast';
 import { TrustBar } from './components/TrustBar';
-import { subscribe, type OrderLookup } from './data/api';
+import { subscribe, type OrderLookup, type TrackedOrder } from './data/api';
 import {
   addItem,
+  itemsToReorder,
   loadBag,
   loadWishlist,
   perfumeItem,
@@ -392,6 +393,23 @@ export function App() {
     if (addToCart(perfumeItem(fragrance, choice))) openCart();
   };
 
+  /** Adds what we still have of a past order, and names anything left out. */
+  const handleReorder = (order: TrackedOrder) => {
+    const { items, gone } = itemsToReorder(order);
+    const missing = [...gone];
+    let next = cart;
+    for (const item of items) {
+      const more = addItem(next, item);
+      if (hasStockFor(stock, more)) next = more;
+      else missing.push(item.product.name);
+    }
+    if (next !== cart) {
+      setCart(next);
+      openCart();
+    }
+    if (missing.length > 0) showToast(`Not available now: ${missing.join(', ')}.`);
+  };
+
   const handleUpdateQty = (key: string, delta: number) => {
     setCart((prev) =>
       prev
@@ -615,6 +633,7 @@ export function App() {
             <LoadBoundary resetKey="account" fallback={PAGE_LOAD_FAILED}>
               <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
                 <AccountPage
+                  onReorder={handleReorder}
                   onGoHome={() => goToSection('top')}
                   onShop={() => openShop({})}
                   onOpenBazaar={() => navigate({ name: 'bazaar' })}
