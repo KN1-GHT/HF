@@ -8,7 +8,6 @@ import { TextReveal } from './fx/TextReveal';
 import { TiltCard } from './fx/TiltCard';
 import { GoogleSignIn } from './GoogleSignIn';
 import { PageHero, PRIMARY_BUTTON, SECONDARY_BUTTON } from './PageHero';
-import { PurchaseHistory } from './PurchaseHistory';
 import { Reveal } from './Reveal';
 
 interface MembersPageProps {
@@ -17,9 +16,6 @@ interface MembersPageProps {
   onOpenAccount: () => void;
   onShop: () => void;
 }
-
-/** How many orders this page shows. Your Account has the rest. */
-const RECENT_ORDERS = 3;
 
 const WAYS_TO_SPEND = [
   {
@@ -100,28 +96,6 @@ export function MembersPage({ onGoHome, onOpenBazaar, onOpenAccount, onShop }: M
           </div>
         }
       />
-
-      {account && (
-        <section aria-labelledby="purchases-heading" className="on-light bg-ivory pb-14 text-ink lg:pb-20">
-          <div className="page-shell">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-              <h2 id="purchases-heading" className="font-display text-[34px] leading-[1.1] sm:text-[42px]">
-                Purchase history
-              </h2>
-              {account.orders.length > RECENT_ORDERS && (
-                <button
-                  type="button"
-                  onClick={onOpenAccount}
-                  className="tap-area text-[13px] font-semibold underline underline-offset-4 hover:text-ochre"
-                >
-                  See all {account.orders.length} orders
-                </button>
-              )}
-            </div>
-            <PurchaseHistory orders={account.orders.slice(0, RECENT_ORDERS)} onShop={onShop} />
-          </div>
-        </section>
-      )}
 
       <section aria-labelledby="ways-heading" className="on-light bg-linen py-14 text-ink lg:py-20">
         <div className="page-shell">
