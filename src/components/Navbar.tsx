@@ -89,7 +89,7 @@ const dropdownGroups = (NAV_ITEMS.find((item) => item.dropdown)?.dropdown ?? [])
 }));
 
 const ICON_BUTTON =
-  'relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition-colors hover:bg-white/10 hover:text-sand';
+  'relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition-colors duration-200 hover:bg-sand/15 hover:text-sand';
 
 /** Reserves the bold width, so the bar does not shift when the weight changes. */
 function NavLabel({ label, bold }: { label: string; bold: boolean }) {
@@ -135,9 +135,12 @@ export function Navbar({
     setMobileOpen(false);
   });
 
-  const linkClass = (isCurrent: boolean) =>
-    `py-2 text-[13px] transition-colors ${
-      isCurrent ? 'text-white' : 'text-white/75 hover:text-white'
+  /** Turns gold on hover, with a line that draws itself underneath. */
+  const linkClass = (isCurrent: boolean, isOpen = false) =>
+    `relative py-2 text-[13px] transition-colors duration-200 hover:text-sand after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:origin-left after:bg-sand after:transition-transform after:duration-300 hover:after:scale-x-100 motion-reduce:after:transition-none ${
+      isOpen
+        ? 'text-sand after:scale-x-100'
+        : `after:scale-x-0 ${isCurrent ? 'text-white' : 'text-white/75'}`
     }`;
 
   return (
@@ -199,7 +202,7 @@ export function Navbar({
                       setPerfumesOpen(true);
                     }}
                     aria-expanded={perfumesOpen}
-                    className={`block ${linkClass(perfumesOpen)}`}
+                    className={`block ${linkClass(false, perfumesOpen)}`}
                   >
                     <NavLabel label={item.label} bold={false} />
                   </a>
