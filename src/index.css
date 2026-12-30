@@ -1,6 +1,18 @@
 @import "tailwindcss";
 
 /*
+ * Tailwind only applies hover styles when the main input can hover. A laptop with
+ * a touchscreen may name touch as its main input, so accept any mouse or trackpad.
+ */
+@custom-variant hover {
+  @media (any-hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+/*
  * Black theme. Sections alternate between black
  * and light tints (blush, linen, cream). Text and button tokens default to the
  * black page; .on-light flips them for light surfaces, .on-dark flips them back.
@@ -385,7 +397,7 @@
   );
 }
 
-@media (hover: hover) {
+@media (any-hover: hover) {
   .tilt-card:hover .card-glare {
     opacity: 1;
   }
@@ -499,7 +511,7 @@
   animation-play-state: paused;
 }
 
-@media (hover: hover) {
+@media (any-hover: hover) {
   .marquee:hover .marquee-track {
     animation-play-state: paused;
   }
